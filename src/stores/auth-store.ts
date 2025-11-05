@@ -1,28 +1,17 @@
 import { create } from 'zustand'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
+import { ServicesUserResponse } from '@varaha/erp-client'
 
 const ACCESS_TOKEN = 'verp_access_token' // life 24 hours
 const REFRESH_TOKEN = 'verp_refresh_token' // life 7 days
 const EXPIRES_AT = 'verp_expires_at'
 
-interface User {
-  id: string
-  full_name: string
-  email: string
-  employee_id: string
-  role: {
-    id: string
-    name: string
-    permissions: string[]
-  }
-  status: string
-  created_at: string
-}
+
 
 export interface AuthState {
   auth: {
-    user: User | null
-    setUser: (user: User | null) => void
+    user: ServicesUserResponse | null
+    setUser: (user: ServicesUserResponse | null) => void
     accessToken: string
     setAccessToken: (accessToken: string) => void
     resetAccessToken: () => void

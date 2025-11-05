@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/stores/auth-store'
 import { AuthClient } from '@/lib/api-client'
+import { postAuthRefresh } from '@varaha/erp-client'
 
 let refreshInFlight: Promise<boolean> | null = null
 
@@ -25,10 +26,11 @@ export async function refreshAccessToken(): Promise<boolean> {
 
     // REFRESH ACCESS TOKEN
     try {
-      const { authentication } = AuthClient()
+      const client = AuthClient()
 
-      const { data } = await authentication.postAuthRefresh({
-        refresh_token: refreshToken,
+      const { data } = await postAuthRefresh({
+        client: client,
+        body: { refresh_token: refreshToken },
       })
 
       // GET BODY

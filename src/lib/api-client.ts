@@ -1,23 +1,25 @@
 // lib/apiClient.ts
-import { VarahaERPClient } from '@varaha/erp-client'
+import { createClient, Client } from '@varaha/erp-client'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { refreshAccessToken } from './auth-refresh'
 import { getCookie } from './cookies'
 
 export function AuthClient() {
-  return new VarahaERPClient({
-    BASE: import.meta.env.VITE_API_URL,
+  return createClient({
+    baseUrl: import.meta.env.VITE_API_URL,
+    throwOnError: true,
   })
 }
 
 export function AuthenticatedClient() {
   const Token = getCookie('verp_access_token')
 
-  const base = new VarahaERPClient({
-    BASE: import.meta.env.VITE_API_URL,
-    HEADERS: { Authorization: `Bearer ${Token}` },
-    WITH_CREDENTIALS: true,
+  const client = createClient({
+    baseUrl: import.meta.env.VITE_API_URL,
+    headers: { Authorization: `Bearer ${Token}` },
+    credentials: 'include',
+    throwOnError: true,
   })
 
   // RESOLVE PATH
@@ -30,10 +32,7 @@ export function AuthenticatedClient() {
   // would return client.users.getAll()
 
   // WRAP CLIENT
-  const wrap = (
-    target: VarahaERPClient,
-    path: (string | symbol)[] = []
-  ): VarahaERPClient =>
+  const wrap = (target: Client, path: (string | symbol)[] = []): Client =>
     new Proxy(target, {
       // GET
       get(obj, prop, receiver) {
@@ -49,9 +48,10 @@ export function AuthenticatedClient() {
               return await value.apply(obj, args)
             } catch (err: any) {
               // GET STATUS
-              const status = err?.response?.status || err?.status || err?.code
+              console.log(err)
+              const status = err?.error?.code
               // CHECK IF STATUS IS 401
-              if (status === 401) {
+              if (status === 'TOKEN_INVALID') {
                 // REFRESH ACCESS TOKEN
                 const ok = await refreshAccessToken()
                 if (ok) {
@@ -82,5 +82,5 @@ export function AuthenticatedClient() {
     })
 
   // RETURN WRAPPED BASE
-  return wrap(base)
+  return wrap(client)
 }

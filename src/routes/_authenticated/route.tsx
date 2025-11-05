@@ -1,17 +1,23 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
+import { getAuthMe, ServicesUserResponse } from '@varaha/erp-client'
 import { useAuthStore } from '@/stores/auth-store'
 import { AuthenticatedClient } from '@/lib/api-client'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 
 // Fetch current user and set it in the store (safe outside React via getState)
-const fetchUser = async () => {
+const fetchUser = async (): Promise<ServicesUserResponse | void> => {
   const { setUser, refreshToken } = useAuthStore.getState().auth
   if (!refreshToken) return
   const client = AuthenticatedClient()
 
-  const { data } = await client.authentication.getAuthMe()
-  setUser(data)
-  return data
+  const { data } = await getAuthMe({
+    client: client,
+  })
+
+  if (data?.data) {
+    setUser(data.data)
+  }
+  return data?.data
 }
 
 export const Route = createFileRoute('/_authenticated')({

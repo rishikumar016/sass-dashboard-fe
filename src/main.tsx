@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import ReactDOM from 'react-dom/client'
 import { AxiosError } from 'axios'
-import { refreshAccessToken } from '@/lib/auth-refresh'
 import {
   QueryCache,
   QueryClient,
@@ -52,16 +51,6 @@ const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error) => {
       if (error instanceof AxiosError) {
-        if (error.response?.status === 401) {
-          refreshAccessToken().then((ok) => {
-            if (!ok) {
-              toast.error('Session expired!')
-              useAuthStore.getState().auth.reset()
-              const redirect = `${router.history.location.href}`
-              router.navigate({ to: '/sign-in', search: { redirect } })
-            }
-          })
-        }
         if (error.response?.status === 500) {
           toast.error('Internal Server Error!')
           router.navigate({ to: '/500' })

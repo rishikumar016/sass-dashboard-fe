@@ -1,23 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
+import { getAuthMe, ServicesUserResponse } from '@varaha/erp-client'
 import { AuthenticatedClient } from '@/lib/api-client'
 
-type User = {
-  id: string
-  full_name: string
-  email: string
-  employee_id: string
-  role: {
-    id: string
-    name: string
-    permissions: string[]
-  }
-  status: string
-  created_at: string
-}
-
-const fetchUser = async (): Promise<User> => {
+const fetchUser = async (): Promise<ServicesUserResponse | null> => {
   const client = AuthenticatedClient()
-  const data = await client.authentication.getAuthMe()
+  const { data, error } = await getAuthMe({
+    client: client,
+  })
+
+  if (error) {
+    throw error
+  }
   return data?.data ?? null
 }
 
@@ -25,6 +18,6 @@ export const useUser = () => {
   return useQuery({
     queryKey: ['user'],
     queryFn: fetchUser,
-    // enabled: !!getCookie('verp_access_token'),
+    retry: 2,
   })
 }

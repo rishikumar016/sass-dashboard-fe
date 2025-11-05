@@ -1,12 +1,20 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
+import { postAuthLogout, PostAuthLogoutResponse } from '@varaha/erp-client'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { AuthenticatedClient } from '@/lib/api-client'
 
-const Logout = async (): Promise<any> => {
+const Logout = async (): Promise<PostAuthLogoutResponse> => {
   const client = AuthenticatedClient()
-  const { data } = await client.authentication.postAuthLogout()
+  const { data, error } = await postAuthLogout({
+    client: client,
+  })
+
+  if (error) {
+    throw error
+  }
+
   return data
 }
 

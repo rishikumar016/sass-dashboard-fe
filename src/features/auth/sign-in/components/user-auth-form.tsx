@@ -53,15 +53,15 @@ export function UserAuthForm({
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     try {
-      const response = await login({
+      const { data: response } = await login({
         email: data.email,
         password: data.password,
       })
 
-      auth.setUser(response?.user)
-      auth.setAccessToken(response?.access_token)
-      auth.setRefreshToken(response?.refresh_token)
-      auth.setExpiresAt(response?.expires_at)
+      auth.setUser(response?.user ?? null)
+      auth.setAccessToken(response?.access_token ?? '')
+      auth.setRefreshToken(response?.refresh_token ?? '')
+      auth.setExpiresAt(response?.expires_at ?? '')
 
       const targetPath = redirectTo || '/'
       navigate({ to: targetPath, replace: true })

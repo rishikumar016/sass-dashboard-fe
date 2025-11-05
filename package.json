@@ -36,6 +36,7 @@
     "@tanstack/react-query": "^5.90.2",
     "@tanstack/react-router": "^1.132.47",
     "@tanstack/react-table": "^8.21.3",
+    "@varaha-erp/typescript-sdk": "link:../../Library/pnpm/global/5/node_modules/@varaha/erp-client",
     "@varaha/erp-client": "link:../../Library/pnpm/global/5/node_modules/@varaha/erp-client",
     "axios": "^1.12.2",
     "class-variance-authority": "^0.7.1",
@@ -79,5 +80,6 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.0",
     "vite": "^7.1.9"
-  }
+  },
+  "packageManager": "pnpm@10.13.1+sha512.37ebf1a5c7a30d5fabe0c5df44ee8da4c965ca0c5af3dbab28c3a1681b70a256218d05c81c9c0dcf767ef6b8551eb5b960042b9ed4300c59242336377e01cfad"
 }
