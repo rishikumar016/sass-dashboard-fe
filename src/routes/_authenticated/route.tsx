@@ -10,13 +10,15 @@ const fetchUser = async (): Promise<ServicesUserResponse | void> => {
   if (!refreshToken) return
   const client = AuthenticatedClient()
 
-  const { data } = await getAuthMe({
+  const { data, error } = await getAuthMe({
     client: client,
   })
 
-  if (data?.data) {
-    setUser(data.data)
+  if (error) {
+    throw error
   }
+
+  setUser(data?.data ?? null)
   return data?.data
 }
 
