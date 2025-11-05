@@ -1,0 +1,3 @@
+overrides:
+  '@varaha/erp-client': link:../../Library/pnpm/global/5/node_modules/@varaha/erp-client
+  erp-client: link:../../Library/pnpm/global/5/node_modules/@varaha/erp-client
