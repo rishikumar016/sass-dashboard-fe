@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
+import { zServicesRegisterRequest } from '@varaha-erp/typescript-sdk/zod.gen'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
 import { useSignUp } from '@/api/mutations/register-mutation'
@@ -19,27 +20,36 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 
-const formSchema = z
-  .object({
-    full_name: z
-      .string()
-      .min(2, 'Full name must be at least 2 characters')
-      .max(255, 'Full name must be at most 255 characters'),
-    email: z.email({
-      error: (iss) =>
-        iss.input === '' ? 'Please enter your email' : undefined,
-    }),
-    password: z
-      .string()
-      .min(1, 'Please enter your password')
-      .min(8, 'Password must be at least 8 characters long'),
+// const formSchema = z
+//   .object({
+//     full_name: z
+//       .string()
+//       .min(2, 'Full name must be at least 2 characters')
+//       .max(255, 'Full name must be at most 255 characters'),
+//     email: z.email({
+//       error: (iss) =>
+//         iss.input === '' ? 'Please enter your email' : undefined,
+//     }),
+//     password: z
+//       .string()
+//       .min(1, 'Please enter your password')
+//       .min(8, 'Password must be at least 8 characters long'),
+//     confirmPassword: z.string().min(1, 'Please confirm your password'),
+//     employee_id: z.string().optional().or(z.literal('')),
+//     department_id: z
+//       .string()
+//       .uuid('Department ID must be a valid UUID')
+//       .optional()
+//       .or(z.literal('')),
+//   })
+//   .refine((data) => data.password === data.confirmPassword, {
+//     message: "Passwords don't match.",
+//     path: ['confirmPassword'],
+//   })
+
+const formSchema = zServicesRegisterRequest
+  .extend({
     confirmPassword: z.string().min(1, 'Please confirm your password'),
-    employee_id: z.string().optional().or(z.literal('')),
-    department_id: z
-      .string()
-      .uuid('Department ID must be a valid UUID')
-      .optional()
-      .or(z.literal('')),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match.",
@@ -59,29 +69,31 @@ export function SignUpForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      full_name: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-      employee_id: '',
-      department_id: '',
+      full_name: undefined,
+      email: undefined,
+      password: undefined,
+      confirmPassword: undefined,
+      employee_id: undefined,
+      department_id: undefined,
     },
   })
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    const { access_token, refresh_token, expires_at } = await register({
-      fullName: data.full_name,
+
+    
+    const { data: response } = await register({
+      full_name: data.full_name,
       email: data.email,
       password: data.password,
-      employee_id: data.employee_id || undefined,
-      department_id: data.department_id || undefined,
+      employee_id: data.employee_id ?? undefined,
+      department_id: data.department_id ?? undefined,
     })
-    auth.setAccessToken(access_token)
-    auth.setRefreshToken(refresh_token)
-    auth.setExpiresAt(expires_at)
 
-    const targetPath = '/'
-    navigate({ to: targetPath, replace: true })
+    auth.setAccessToken(response?.access_token!)
+    auth.setRefreshToken(response?.refresh_token!)
+    auth.setExpiresAt(response?.expires_at!)
+
+    navigate({ to: '/', replace: true })
     toast.success(`Welcome, ${data.email}!`)
   }
 
