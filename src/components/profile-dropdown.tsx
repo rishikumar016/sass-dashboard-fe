@@ -18,7 +18,6 @@ import { SignOutDialog } from '@/components/sign-out-dialog'
 export function ProfileDropdown() {
   const [open, setOpen] = useDialogState()
   const { user } = useAuthStore.getState().auth
-  console.log(user)
 
   return (
     <>

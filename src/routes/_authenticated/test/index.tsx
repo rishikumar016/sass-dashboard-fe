@@ -1,6 +1,6 @@
 /* eslint-disable no-use-before-define */
 import { createFileRoute } from '@tanstack/react-router'
-import { useUser } from '@/api/queries/user-query'
+import { useUsers } from '@/api/queries/user-query'
 import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
 
@@ -18,10 +18,10 @@ function RouteComponent() {
 }
 
 const Test = () => {
-  const { data: user } = useUser()
+  const { data: users } = useUsers()
   const { openDialog } = useDialog()
 
-  console.log(user)
+  console.log(users)
 
   function openDemoDialog() {
     openDialog('deleteDialog', {

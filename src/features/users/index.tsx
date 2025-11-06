@@ -10,12 +10,17 @@ import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersProvider } from './components/users-provider'
 import { UsersTable } from './components/users-table'
 import { users } from './data/users'
+import { useUsers } from '@/api/queries/user-query'
 
 const route = getRouteApi('/_authenticated/users/')
 
 export function Users() {
+  const { data: usersData } = useUsers()
   const search = route.useSearch()
   const navigate = route.useNavigate()
+
+  console.log(usersData)
+
 
   return (
     <UsersProvider>
