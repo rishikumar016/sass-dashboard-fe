@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { zServicesLoginRequest } from '@varaha-erp/typescript-sdk/zod.gen'
 import { Loader2, LogIn } from 'lucide-react'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
@@ -20,15 +21,15 @@ import {
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
 
-const formSchema = z.object({
-  email: z.email({
-    error: (iss) => (iss.input === '' ? 'Please enter your email' : undefined),
-  }),
-  password: z
-    .string()
-    .min(1, 'Please enter your password')
-    .min(7, 'Password must be at least 7 characters long'),
-})
+// const formSchema = z.object({
+//   email: z.email({
+//     error: (iss) => (iss.input === '' ? 'Please enter your email' : undefined),
+//   }),
+//   password: z
+//     .string()
+//     .min(1, 'Please enter your password')
+//     .min(7, 'Password must be at least 7 characters long'),
+// })
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLFormElement> {
   redirectTo?: string
@@ -43,35 +44,29 @@ export function UserAuthForm({
   const { auth } = useAuthStore()
   const { mutateAsync: login, isPending } = useLogin()
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof zServicesLoginRequest>>({
+    resolver: zodResolver(zServicesLoginRequest),
     defaultValues: {
-      email: 'rajiv840704@gmail.com',
-      password: '12345678',
+      email: undefined,
+      password: undefined,
     },
   })
 
-  async function onSubmit(data: z.infer<typeof formSchema>) {
-    try {
-      const { data: response } = await login({
-        email: data.email,
-        password: data.password,
-      })
+  async function onSubmit(data: z.infer<typeof zServicesLoginRequest>) {
+    const { data: response } = await login({
+      email: data.email,
+      password: data.password,
+    })
 
-      auth.setUser(response?.user ?? null)
-      auth.setAccessToken(response?.access_token ?? '')
-      auth.setRefreshToken(response?.refresh_token ?? '')
-      auth.setExpiresAt(response?.expires_at ?? '')
+    auth.setUser(response?.user ?? null)
+    auth.setAccessToken(response?.access_token ?? '')
+    auth.setRefreshToken(response?.refresh_token ?? '')
+    auth.setExpiresAt(response?.expires_at ?? '')
 
-      const targetPath = redirectTo || '/'
-      navigate({ to: targetPath, replace: true })
-      toast.success(`Welcome back, ${data.email}!`)
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to sign in')
-    }
+    const targetPath = redirectTo || '/'
+    navigate({ to: targetPath, replace: true })
+    toast.success(`Welcome back, ${data.email}!`)
   }
-
-  console.log(auth.user)
 
   return (
     <Form {...form}>

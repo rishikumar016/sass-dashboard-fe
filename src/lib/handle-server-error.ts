@@ -1,4 +1,3 @@
-import { AxiosError } from 'axios'
 import { toast } from 'sonner'
 
 export function handleServerError(error: unknown) {
@@ -6,7 +5,7 @@ export function handleServerError(error: unknown) {
   console.log(error)
 
   let errMsg = 'Something went wrong!'
-
+  let errCode = 'UNKNOWN_ERROR'
   if (
     error &&
     typeof error === 'object' &&
@@ -16,9 +15,12 @@ export function handleServerError(error: unknown) {
     errMsg = 'Content not found.'
   }
 
-  if (error instanceof AxiosError) {
-    errMsg = error.response?.data.title
+  if ((error as any).error) {
+    errMsg = (error as any).error.message
+    errCode = (error as any).error.code ?? 'UNKNOWN_ERROR'
   }
 
-  toast.error(errMsg)
+  toast.error(errCode, {
+    description: errMsg,
+  })
 }
