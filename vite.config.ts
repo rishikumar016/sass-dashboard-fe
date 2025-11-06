@@ -15,7 +15,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   optimizeDeps: {
-    include: ['@varaha/erp-client', 'axios'],
+    include: ['@varaha-erp/typescript-sdk', 'axios'],
   },
   resolve: {
     alias: {

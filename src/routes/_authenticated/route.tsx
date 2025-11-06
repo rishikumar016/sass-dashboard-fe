@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { getAuthMe, ServicesUserResponse } from '@varaha/erp-client'
+import { getAuthMe, ServicesUserResponse } from '@varaha-erp/typescript-sdk'
 import { useAuthStore } from '@/stores/auth-store'
 import { AuthenticatedClient } from '@/lib/api-client'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'

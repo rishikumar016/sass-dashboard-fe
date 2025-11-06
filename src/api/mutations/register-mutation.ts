@@ -1,6 +1,6 @@
 import { useMutation, type UseMutationResult } from '@tanstack/react-query'
 import { AuthClient } from '@/lib/api-client'
-import { postAuthRegister } from '@varaha/erp-client'
+import { postAuthRegister } from '@varaha-erp/typescript-sdk'
 
 type RegisterInput = {
   fullName: string

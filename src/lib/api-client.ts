@@ -1,5 +1,5 @@
 // lib/apiClient.ts
-import { createClient, Client } from '@varaha/erp-client'
+import { createClient, Client } from '@varaha-erp/typescript-sdk'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { refreshAccessToken } from './auth-refresh'

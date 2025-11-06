@@ -18,11 +18,11 @@ function RouteComponent() {
 }
 
 const Test = () => {
-  const { data: users } = useUsers()
   const { openDialog } = useDialog()
-
+  
+  const { data: users, error } = useUsers()
   console.log(users)
-
+  console.log(error)
   function openDemoDialog() {
     openDialog('deleteDialog', {
       title: 'Delete file',

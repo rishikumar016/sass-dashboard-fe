@@ -1,11 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { zGetUsersData } from '@varaha-erp/typescript-sdk/zod.gen'
 import {
   getAuthMe,
   ServicesUserResponse,
   getUsers,
   GetUsersResponse,
-} from '@varaha/erp-client'
+} from '@varaha-erp/typescript-sdk'
 import { AuthenticatedClient } from '@/lib/api-client'
 
 // GET CURRENT USER

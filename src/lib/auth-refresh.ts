@@ -1,6 +1,6 @@
 import { useAuthStore } from '@/stores/auth-store'
 import { AuthClient } from '@/lib/api-client'
-import { postAuthRefresh } from '@varaha/erp-client'
+import { postAuthRefresh } from '@varaha-erp/typescript-sdk'
 
 let refreshInFlight: Promise<boolean> | null = null
 

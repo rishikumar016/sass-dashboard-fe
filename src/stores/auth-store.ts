@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
-import { ServicesUserResponse } from '@varaha/erp-client'
+import { ServicesUserResponse } from '@varaha-erp/typescript-sdk'
 
 const ACCESS_TOKEN = 'verp_access_token' // life 24 hours
 const REFRESH_TOKEN = 'verp_refresh_token' // life 7 days

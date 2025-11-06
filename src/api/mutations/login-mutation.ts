@@ -4,7 +4,7 @@ import {
   postAuthLogin,
   ServicesLoginRequest,
   PostAuthLoginResponse,
-} from '@varaha/erp-client'
+} from '@varaha-erp/typescript-sdk'
 import { AuthClient } from '@/lib/api-client'
 
 const login = async ({

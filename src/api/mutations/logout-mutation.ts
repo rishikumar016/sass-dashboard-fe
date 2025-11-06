@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { postAuthLogout, PostAuthLogoutResponse } from '@varaha/erp-client'
+import { postAuthLogout, PostAuthLogoutResponse } from '@varaha-erp/typescript-sdk'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
 import { AuthenticatedClient } from '@/lib/api-client'
