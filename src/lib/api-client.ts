@@ -48,9 +48,16 @@ export function AuthenticatedClient() {
               return await value.apply(obj, args)
             } catch (err: any) {
               // GET STATUS
-              console.log(err)
               const status = err?.error?.code
               // CHECK IF STATUS IS 401
+
+              if (status === 'TOKEN_EXPIRED') {
+                toast.error('Unauthorized!')
+                useAuthStore.getState().auth.reset()
+                const redirect = window.location.href
+                window.location.href = `/sign-in?redirect=${encodeURIComponent(redirect)}`
+              }
+
               if (status === 'TOKEN_INVALID') {
                 // REFRESH ACCESS TOKEN
                 const ok = await refreshAccessToken()

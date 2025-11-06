@@ -1,5 +1,6 @@
 import { useMutation, type UseMutationResult } from '@tanstack/react-query'
 import { AuthClient } from '@/lib/api-client'
+import { postAuthRegister } from '@varaha/erp-client'
 
 type RegisterInput = {
   fullName: string
@@ -23,13 +24,21 @@ const register = async ({
   department_id,
 }: RegisterInput): Promise<AuthTokens> => {
   const client = AuthClient()
-  const { data } = await client.authentication.postAuthRegister({
-    full_name: fullName,
-    email,
-    password,
-    employee_id: employee_id || undefined,
-    department_id: department_id || undefined,
+  const { data, error } = await postAuthRegister({
+    client: client,
+    body: {
+      full_name: fullName,
+      email,
+      password,
+      employee_id: employee_id || undefined,
+      department_id: department_id || undefined,
+    },
   })
+
+  if (error) {
+    throw error
+  }
+
   return {
     access_token: data.data?.access_token!,
     refresh_token: data.data?.refresh_token!,
