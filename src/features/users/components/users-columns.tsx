@@ -1,14 +1,36 @@
+import { format, isSameMonth, isSameYear } from 'date-fns'
 import { type ColumnDef } from '@tanstack/react-table'
+import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { ModelsRole } from '@varaha-erp/typescript-sdk'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
-import { callTypes, roles } from '../data/data'
-import { type User } from '../data/schema'
+import { callTypes } from '../data/data'
+import { PredefinedRoles } from '../data/data'
 import { DataTableRowActions } from './data-table-row-actions'
 
-export const usersColumns: ColumnDef<User>[] = [
+// type ModelsUser = {
+//   created_at?: string;
+//   created_by?: string;
+//   deleted_at?: string;
+//   department?: ModelsDepartment;
+//   email?: string;
+//   employee_id?: string;
+//   full_name?: string;
+//   id?: string;
+//   last_login?: string;
+//   role?: ModelsRole;
+//   status?: string;
+//   two_factor_enabled?: boolean;
+//   updated_at?: string;
+//   updated_by?: string;
+// }
+
+// import { DataTableRowActions } from './data-table-row-actions'
+
+export const usersColumns: ColumnDef<ModelsUser>[] = [
   {
     id: 'select',
     header: ({ table }) => (
@@ -37,30 +59,13 @@ export const usersColumns: ColumnDef<User>[] = [
     enableHiding: false,
   },
   {
-    accessorKey: 'username',
+    id: 'full_name',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Username' />
-    ),
-    cell: ({ row }) => (
-      <LongText className='max-w-36 ps-3'>{row.getValue('username')}</LongText>
-    ),
-    meta: {
-      className: cn(
-        'drop-shadow-[0_1px_2px_rgb(0_0_0_/_0.1)] dark:drop-shadow-[0_1px_2px_rgb(255_255_255_/_0.1)]',
-        'ps-0.5 max-md:sticky start-6 @4xl/content:table-cell @4xl/content:drop-shadow-none'
-      ),
-    },
-    enableHiding: false,
-  },
-  {
-    id: 'fullName',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Name' />
+      <DataTableColumnHeader column={column} title='Full Name' />
     ),
     cell: ({ row }) => {
-      const { firstName, lastName } = row.original
-      const fullName = `${firstName} ${lastName}`
-      return <LongText className='max-w-36'>{fullName}</LongText>
+      const { full_name } = row.original
+      return <LongText className='max-w-36'>{full_name}</LongText>
     },
     meta: { className: 'w-36' },
   },
@@ -74,13 +79,30 @@ export const usersColumns: ColumnDef<User>[] = [
     ),
   },
   {
-    accessorKey: 'phoneNumber',
+    accessorKey: 'employee_id',
+    id: 'employee_id',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Phone Number' />
+      <DataTableColumnHeader column={column} title='Employee ID' />
     ),
-    cell: ({ row }) => <div>{row.getValue('phoneNumber')}</div>,
-    enableSorting: false,
+    cell: ({ row }) => (
+      <div className='w-fit ps-2 text-nowrap'>
+        {row.getValue('employee_id') || '-'}
+      </div>
+    ),
   },
+  // {
+  //   accessorKey: 'department',
+  //   id: 'Department',
+  //   header: ({ column }) => (
+  //     <DataTableColumnHeader column={column} title='Department' />
+  //   ),
+  //   cell: ({ row }) => (
+  //     <div className='w-fit ps-2 text-nowrap'>
+  //       {row.getValue('department') || '-'}
+  //     </div>
+  //   ),
+  // },
+
   {
     accessorKey: 'status',
     header: ({ column }) => (
@@ -88,7 +110,8 @@ export const usersColumns: ColumnDef<User>[] = [
     ),
     cell: ({ row }) => {
       const { status } = row.original
-      const badgeColor = callTypes.get(status)
+      // @ts-ignore
+      const badgeColor = callTypes.get(status as UserStatus)
       return (
         <div className='flex space-x-2'>
           <Badge variant='outline' className={cn('capitalize', badgeColor)}>
@@ -98,20 +121,27 @@ export const usersColumns: ColumnDef<User>[] = [
       )
     },
     filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id))
+      const rowValue = String(row.getValue(id)).toLowerCase()
+      return value.some((filterValue: string) =>
+        filterValue.toLowerCase() === rowValue
+      )
     },
     enableHiding: false,
     enableSorting: false,
   },
   {
     accessorKey: 'role',
+    accessorFn: (row) => (row.role as ModelsRole)?.name,
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Role' />
     ),
     cell: ({ row }) => {
-      const { role } = row.original
-      const userType = roles.find(({ value }) => value === role)
-
+      const role = row.original.role as ModelsRole
+      const roleName = role?.name
+      if (!roleName) {
+        return null
+      }
+      const userType = PredefinedRoles.find(({ value }) => value === roleName)
       if (!userType) {
         return null
       }
@@ -121,15 +151,49 @@ export const usersColumns: ColumnDef<User>[] = [
           {userType.icon && (
             <userType.icon size={16} className='text-muted-foreground' />
           )}
-          <span className='text-sm capitalize'>{row.getValue('role')}</span>
+          <span className='text-sm capitalize'>{userType.label}</span>
         </div>
       )
     },
     filterFn: (row, id, value) => {
-      return value.includes(row.getValue(id))
+      const roleName = row.getValue(id) as string | undefined
+      if (!roleName) {
+        return false
+      }
+      return value.includes(roleName)
     },
     enableSorting: false,
     enableHiding: false,
+  },
+
+  {
+    accessorKey: 'last_login',
+    id: 'last_login',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Last Login' />
+    ),
+    cell: ({ row }) => {
+      const lastLogin = row.getValue('last_login')
+      if (!lastLogin) {
+        return '-'
+      }
+
+      const parsedDate = new Date(lastLogin as string)
+      if (Number.isNaN(parsedDate.getTime())) {
+        return '-'
+      }
+
+      const now = new Date()
+      const isSameMonthAndYear =
+        isSameYear(parsedDate, now) && isSameMonth(parsedDate, now)
+
+      const formatString = isSameMonthAndYear
+        ? 'dd MMM hh:mm a'
+        : 'dd MMM yyyy hh:mm a'
+
+      return format(parsedDate, formatString)
+    },
+    enableSorting: false,
   },
   {
     id: 'actions',

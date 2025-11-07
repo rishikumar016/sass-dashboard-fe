@@ -1,4 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
+import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { useUsers } from '@/api/queries/user-query'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -9,18 +11,28 @@ import { UsersDialogs } from './components/users-dialogs'
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersProvider } from './components/users-provider'
 import { UsersTable } from './components/users-table'
-import { users } from './data/users'
-import { useUsers } from '@/api/queries/user-query'
 
 const route = getRouteApi('/_authenticated/users/')
 
 export function Users() {
-  const { data: usersData } = useUsers()
+  const { data: usersData, isLoading, isError, error } = useUsers()
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  console.log(usersData)
+  console.log(usersData?.data)
 
+  if (isLoading) {
+    return <div>Loading...</div>
+  }
+
+  if (isError) {
+    return <div>Error: {error?.message}</div>
+  }
+
+
+  const users: ModelsUser[] = Array.isArray(usersData?.data)
+    ? (usersData.data as ModelsUser[])
+    : []
 
   return (
     <UsersProvider>

@@ -1,10 +1,11 @@
+import { z } from 'zod'
 import { useQuery } from '@tanstack/react-query'
 import {
   getAuthMe,
   ServicesUserResponse,
   getUsers,
-  GetUsersResponse,
 } from '@varaha-erp/typescript-sdk'
+import { zResponsePaginatedResponse } from '@varaha-erp/typescript-sdk/zod.gen'
 import { AuthenticatedClient } from '@/lib/api-client'
 
 // GET CURRENT USER
@@ -21,7 +22,9 @@ const fetchUser = async (): Promise<ServicesUserResponse | null> => {
 }
 
 // GET ALL USERS
-const fetchUsers = async (): Promise<GetUsersResponse | null> => {
+const fetchUsers = async (): Promise<z.infer<
+  typeof zResponsePaginatedResponse
+> | null> => {
   const client = AuthenticatedClient()
   const { data, error } = await getUsers({
     client: client,
@@ -30,7 +33,6 @@ const fetchUsers = async (): Promise<GetUsersResponse | null> => {
       page_size: 10,
     },
   })
-  console.log(data)
 
   if (error) {
     throw error
