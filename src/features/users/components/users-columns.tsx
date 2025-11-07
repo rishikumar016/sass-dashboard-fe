@@ -106,6 +106,7 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
 
   {
     accessorKey: 'status',
+    accessorFn: (row) => row.status?.toLowerCase(),
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Status' />
     ),
