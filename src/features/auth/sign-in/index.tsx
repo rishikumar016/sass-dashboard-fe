@@ -1,4 +1,4 @@
-import { useSearch } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import {
   Card,
   CardContent,
@@ -27,7 +27,7 @@ export function SignIn() {
           <UserAuthForm redirectTo={redirect} />
         </CardContent>
         <CardFooter>
-          <p className='text-muted-foreground px-8 text-center text-sm'>
+          {/* <p className='text-muted-foreground px-8 text-center text-sm'>
             By clicking sign in, you agree to our{' '}
             <a
               href='/terms'
@@ -43,6 +43,14 @@ export function SignIn() {
               Privacy Policy
             </a>
             .
+          </p> */}
+
+          {/* // Dont have an account? Create an account */}
+          <p className='text-muted-foreground px-8 text-center text-sm'>
+            Dont have an account?{' '}
+            <Link to='/sign-up' className='text-primary underline underline-offset-4'>
+              Create an account
+            </Link>
           </p>
         </CardFooter>
       </Card>

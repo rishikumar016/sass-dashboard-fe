@@ -10,7 +10,6 @@ const register = async (
   body: ServicesRegisterRequest
 ): Promise<PostAuthRegisterResponse> => {
   const client = AuthClient()
-  console.log(body)
   const { data, error } = await postAuthRegister({
     client: client,
     body,
