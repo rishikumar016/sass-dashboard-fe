@@ -2,12 +2,21 @@ import { Shield, UserCheck, Users, CreditCard, Eye } from 'lucide-react'
 import { type UserStatus } from './schema'
 
 export const callTypes = new Map<UserStatus, string>([
-  ['active', 'bg-teal-100/30 text-teal-900 dark:text-teal-200 border-teal-200'],
-  ['inactive', 'bg-neutral-300/40 border-neutral-300'],
-  ['invited', 'bg-sky-200/40 text-sky-900 dark:text-sky-100 border-sky-300'],
+  [
+    'active',
+    'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 dark:border-emerald-500/50',
+  ],
+  [
+    'inactive',
+    'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30 dark:border-slate-500/50',
+  ],
+  [
+    'invited',
+    'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30 dark:border-blue-500/50',
+  ],
   [
     'suspended',
-    'bg-destructive/10 dark:bg-destructive/50 text-destructive dark:text-primary border-destructive/10',
+    'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30 dark:border-red-500/50',
   ],
 ])
 
@@ -41,6 +50,8 @@ export const PredefinedRoles = [
     label: 'Super Admin',
     priority: 100,
     icon: Shield,
+    badgeClass:
+      'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30 dark:border-purple-500/50',
   },
   {
     id: 'admin',
@@ -48,6 +59,8 @@ export const PredefinedRoles = [
     label: 'Admin',
     priority: 90,
     icon: UserCheck,
+    badgeClass:
+      'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/30 dark:border-indigo-500/50',
   },
   {
     id: 'production_manager',
@@ -55,6 +68,8 @@ export const PredefinedRoles = [
     label: 'Production Manager',
     priority: 70,
     icon: Users,
+    badgeClass:
+      'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 dark:border-amber-500/50',
   },
   {
     id: 'inventory_manager',
@@ -62,6 +77,8 @@ export const PredefinedRoles = [
     label: 'Inventory Manager',
     priority: 70,
     icon: CreditCard,
+    badgeClass:
+      'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/30 dark:border-cyan-500/50',
   },
   {
     id: 'procurement_manager',
@@ -69,6 +86,8 @@ export const PredefinedRoles = [
     label: 'Procurement Manager',
     priority: 70,
     icon: Users,
+    badgeClass:
+      'bg-teal-500/10 text-teal-700 dark:text-teal-400 border-teal-500/30 dark:border-teal-500/50',
   },
   {
     id: 'quality_inspector',
@@ -76,6 +95,8 @@ export const PredefinedRoles = [
     label: 'Quality Inspector',
     priority: 60,
     icon: Users,
+    badgeClass:
+      'bg-pink-500/10 text-pink-700 dark:text-pink-400 border-pink-500/30 dark:border-pink-500/50',
   },
   {
     id: 'operator',
@@ -83,6 +104,8 @@ export const PredefinedRoles = [
     label: 'Operator',
     priority: 40,
     icon: Users,
+    badgeClass:
+      'bg-orange-500/10 text-orange-700 dark:text-orange-400 border-orange-500/30 dark:border-orange-500/50',
   },
   {
     id: 'viewer',
@@ -90,5 +113,7 @@ export const PredefinedRoles = [
     label: 'Viewer',
     priority: 10,
     icon: Eye,
+    badgeClass:
+      'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30 dark:border-slate-500/50',
   },
 ] as const

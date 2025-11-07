@@ -59,6 +59,7 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
     enableHiding: false,
   },
   {
+    accessorKey: 'full_name',
     id: 'full_name',
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Full Name' />
@@ -109,21 +110,22 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
       <DataTableColumnHeader column={column} title='Status' />
     ),
     cell: ({ row }) => {
-      const { status } = row.original
+      const status = row.original.status
       // @ts-ignore
-      const badgeColor = callTypes.get(status as UserStatus)
+      const badgeColor = callTypes.get(status?.toLowerCase() as string)
+
       return (
         <div className='flex space-x-2'>
           <Badge variant='outline' className={cn('capitalize', badgeColor)}>
-            {row.getValue('status')}
+            {status}
           </Badge>
         </div>
       )
     },
     filterFn: (row, id, value) => {
       const rowValue = String(row.getValue(id)).toLowerCase()
-      return value.some((filterValue: string) =>
-        filterValue.toLowerCase() === rowValue
+      return value.some(
+        (filterValue: string) => filterValue.toLowerCase() === rowValue
       )
     },
     enableHiding: false,
@@ -147,12 +149,13 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
       }
 
       return (
-        <div className='flex items-center gap-x-2'>
-          {userType.icon && (
-            <userType.icon size={16} className='text-muted-foreground' />
-          )}
-          <span className='text-sm capitalize'>{userType.label}</span>
-        </div>
+        <Badge
+          variant='outline'
+          className={cn('gap-1.5', userType.badgeClass)}
+        >
+          {userType.icon && <userType.icon size={14} />}
+          {userType.label}
+        </Badge>
       )
     },
     filterFn: (row, id, value) => {
