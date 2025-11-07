@@ -1,4 +1,5 @@
 import { format, isSameMonth, isSameYear } from 'date-fns'
+import { useState } from 'react'
 import { type ColumnDef } from '@tanstack/react-table'
 import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { ModelsRole } from '@varaha-erp/typescript-sdk'
@@ -7,6 +8,13 @@ import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { callTypes } from '../data/data'
 import { PredefinedRoles } from '../data/data'
 import { DataTableRowActions } from './data-table-row-actions'
@@ -139,6 +147,8 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
       <DataTableColumnHeader column={column} title='Role' />
     ),
     cell: ({ row }) => {
+      const ENABLE_ROLE_DROPDOWN = true // Set to true to enable dropdown
+
       const role = row.original.role as ModelsRole
       const roleName = role?.name
       if (!roleName) {
@@ -149,14 +159,49 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
         return null
       }
 
+      const handleRoleChange = (newRole: string) => {
+        console.log('Changing role for user:', {
+          userId: row.original.id,
+          userName: row.original.full_name,
+          currentRole: roleName,
+          newRole: newRole,
+        })
+        // API call will go here
+      }
+
+      // Badge only view (original)
+      if (!ENABLE_ROLE_DROPDOWN) {
+        return (
+          <Badge
+            variant='outline'
+            className={cn('gap-1.5', userType.badgeClass)}
+          >
+            {userType.icon && <userType.icon size={14} />}
+            {userType.label}
+          </Badge>
+        )
+      }
+
+      // Dropdown view (new)
       return (
-        <Badge
-          variant='outline'
-          className={cn('gap-1.5', userType.badgeClass)}
-        >
-          {userType.icon && <userType.icon size={14} />}
-          {userType.label}
-        </Badge>
+        <Select value={roleName} onValueChange={handleRoleChange}>
+          <SelectTrigger className='h-9 w-[180px] gap-2'>
+            <div className='flex items-center gap-2'>
+              {userType.icon && <userType.icon size={16} />}
+              <span>{userType.label}</span>
+            </div>
+          </SelectTrigger>
+          <SelectContent>
+            {PredefinedRoles.map((roleOption) => (
+              <SelectItem key={roleOption.value} value={roleOption.value}>
+                <div className='flex items-center gap-2'>
+                  {roleOption.icon && <roleOption.icon size={16} />}
+                  <span>{roleOption.label}</span>
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       )
     },
     filterFn: (row, id, value) => {
