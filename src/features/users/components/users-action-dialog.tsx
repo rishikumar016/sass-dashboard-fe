@@ -40,7 +40,7 @@ import {
 import { PasswordInput } from '@/components/password-input'
 import { useRoles } from '@/api/others/roles-query'
 import { PredefinedRoles } from '../data/data'
-import { type User } from '../data/schema'
+import { ModelsUser } from '@varaha-erp/typescript-sdk'
 
 // Schema for creating new user (with password)
 const createUserSchema = zServicesCreateUserRequest
@@ -63,7 +63,7 @@ const updateUserSchema = zServicesUpdateUserRequest.extend({
 type UserActionDialogProps = {
   dialogId?: string
   dialogData?: {
-    user?: User
+    user?: ModelsUser
     mode?: 'add' | 'edit'
   }
 }
@@ -100,12 +100,12 @@ export function UsersActionDialog({
 
     // currentRow is ModelsUser from the SDK
     return {
-      full_name: (currentRow as any).full_name || '',
-      email: (currentRow as any).email || '',
-      employee_id: (currentRow as any).employee_id || '',
-      department_id: (currentRow as any).department?.id || '',
-      role_id: (currentRow as any).role?.id || '',
-      status: ((currentRow as any).status as 'Active' | 'Inactive') || 'Active',
+      full_name: currentRow?.full_name || '',
+      email: currentRow?.email || '',
+      employee_id: currentRow?.employee_id || '',
+      department_id: currentRow?.department?.id || '',
+      role_id: currentRow?.role?.id || '',
+      status: currentRow?.status as 'Active' | 'Inactive' || 'Active',
       password: '',
       confirmPassword: '',
     }
