@@ -7,7 +7,7 @@ export function UsersPrimaryButtons() {
   return (
     <div className='flex gap-2'>
       <Button
-        variant='outline'
+        variant='outline' 
         className='space-x-1'
         onClick={() => setOpen('bulk-import')}
       >
