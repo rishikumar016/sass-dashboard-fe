@@ -1,9 +1,11 @@
 import { z } from 'zod'
-import { useFieldArray, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from '@tanstack/react-router'
-import { showSubmittedData } from '@/lib/show-submitted-data'
-import { cn } from '@/lib/utils'
+import { useLoaderData } from '@tanstack/react-router'
+import { useApi } from '@/api'
+import { ModelsRole } from '@varaha-erp/typescript-sdk'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -15,162 +17,159 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
+import { PredefinedRoles } from '@/features/users/data/data'
 
 const profileFormSchema = z.object({
-  username: z
-    .string('Please enter your username.')
-    .min(2, 'Username must be at least 2 characters.')
-    .max(30, 'Username must not be longer than 30 characters.'),
-  email: z.email({
-    error: (iss) =>
-      iss.input === undefined
-        ? 'Please select an email to display.'
-        : undefined,
-  }),
-  bio: z.string().max(160).min(4),
-  urls: z
-    .array(
-      z.object({
-        value: z.url('Please enter a valid URL.'),
-      })
-    )
-    .optional(),
+  full_name: z
+    .string()
+    .min(2, 'Full name must be at least 2 characters.')
+    .max(100, 'Full name must not be longer than 100 characters.'),
+  email: z.string().email('Please enter a valid email address.'),
+  employee_id: z.string().optional(),
 })
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>
 
-// This can come from your database or API.
-const defaultValues: Partial<ProfileFormValues> = {
-  bio: 'I own a computer.',
-  urls: [
-    { value: 'https://shadcn.com' },
-    { value: 'http://twitter.com/shadcn' },
-  ],
-}
-
 export function ProfileForm() {
+  const { user: currentUser } = useLoaderData({ from: '/_authenticated' })
+  const { useUpdateCurrentUser } = useApi()
+  const { mutateAsync: updateProfile } = useUpdateCurrentUser()
+
+  const role = currentUser?.role as ModelsRole
+  const userType = PredefinedRoles.find(({ value }) => value === role?.name)
+
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
-    defaultValues,
+    defaultValues: {
+      full_name: currentUser?.full_name || '',
+      email: currentUser?.email || '',
+      employee_id: currentUser?.employee_id || '',
+    },
     mode: 'onChange',
   })
 
-  const { fields, append } = useFieldArray({
-    name: 'urls',
-    control: form.control,
-  })
+  const onSubmit = (data: ProfileFormValues) => {
+    if (!currentUser?.id) return
+
+    const promise = updateProfile({
+      path: {
+        id: currentUser.id,
+      },
+      body: {
+        full_name: data.full_name,
+        employee_id: data.employee_id || undefined,
+      },
+    })
+
+    toast.promise(promise, {
+      loading: 'Updating profile...',
+      success: 'Profile updated successfully!',
+      error: 'Failed to update profile',
+    })
+  }
 
   return (
     <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit((data) => showSubmittedData(data))}
-        className='space-y-8'
-      >
+      <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
+        {/* Display-only Role Field */}
+        <div className='space-y-2'>
+          <FormLabel>Role</FormLabel>
+          <div className='flex items-center gap-2'>
+            {userType && (
+              <Badge variant='outline' className='gap-1.5'>
+                {userType.icon && <userType.icon size={14} />}
+                {userType.label}
+              </Badge>
+            )}
+          </div>
+          <FormDescription>
+            Your role is managed by administrators.
+          </FormDescription>
+        </div>
+
+        {/* Display-only Status Field */}
+        <div className='space-y-2'>
+          <FormLabel>Status</FormLabel>
+          <div className='flex items-center gap-2'>
+            <Badge
+              variant='outline'
+              className={
+                currentUser?.status === 'Active'
+                  ? 'border-green-500/30 bg-green-500/10 text-green-700 dark:text-green-400'
+                  : 'border-gray-500/30 bg-gray-500/10 text-gray-700 dark:text-gray-400'
+              }
+            >
+              {currentUser?.status}
+            </Badge>
+          </div>
+          <FormDescription>
+            Your account status is managed by administrators.
+          </FormDescription>
+        </div>
+
         <FormField
           control={form.control}
-          name='username'
+          name='full_name'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Username</FormLabel>
+              <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder='shadcn' {...field} />
+                <Input placeholder='John Doe' {...field} />
               </FormControl>
               <FormDescription>
-                This is your public display name. It can be your real name or a
-                pseudonym. You can only change this once every 30 days.
+                This is your display name visible to other users.
               </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name='email'
           render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder='Select a verified email to display' />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  <SelectItem value='m@example.com'>m@example.com</SelectItem>
-                  <SelectItem value='m@google.com'>m@google.com</SelectItem>
-                  <SelectItem value='m@support.com'>m@support.com</SelectItem>
-                </SelectContent>
-              </Select>
-              <FormDescription>
-                You can manage verified email addresses in your{' '}
-                <Link to='/'>email settings</Link>.
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name='bio'
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Bio</FormLabel>
               <FormControl>
-                <Textarea
-                  placeholder='Tell us a little bit about yourself'
-                  className='resize-none'
+                <Input
+                  type='email'
+                  placeholder='john.doe@example.com'
                   {...field}
+                  disabled
+                  className='cursor-not-allowed opacity-60'
                 />
               </FormControl>
               <FormDescription>
-                You can <span>@mention</span> other users and organizations to
-                link to them.
+                Email cannot be changed. Contact an administrator if needed.
               </FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
-        <div>
-          {fields.map((field, index) => (
-            <FormField
-              control={form.control}
-              key={field.id}
-              name={`urls.${index}.value`}
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={cn(index !== 0 && 'sr-only')}>
-                    URLs
-                  </FormLabel>
-                  <FormDescription className={cn(index !== 0 && 'sr-only')}>
-                    Add links to your website, blog, or social media profiles.
-                  </FormDescription>
-                  <FormControl className={cn(index !== 0 && 'mt-1.5')}>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          ))}
-          <Button
-            type='button'
-            variant='outline'
-            size='sm'
-            className='mt-2'
-            onClick={() => append({ value: '' })}
-          >
-            Add URL
-          </Button>
-        </div>
-        <Button type='submit'>Update profile</Button>
+
+        <FormField
+          control={form.control}
+          name='employee_id'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>
+                Employee ID{' '}
+                <span className='text-muted-foreground text-xs'>
+                  (Optional)
+                </span>
+              </FormLabel>
+              <FormControl>
+                <Input placeholder='EMP001' {...field} />
+              </FormControl>
+              <FormDescription>
+                Your unique employee identifier.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <Button type='submit'>Update Profile</Button>
       </form>
     </Form>
   )
