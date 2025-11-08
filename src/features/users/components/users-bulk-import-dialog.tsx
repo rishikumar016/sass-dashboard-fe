@@ -4,9 +4,9 @@ import { useState, useRef } from 'react'
 import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { sleep } from '@/lib/utils'
+import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -16,14 +16,13 @@ import {
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 type UsersBulkImportDialogProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  dialogId?: string
 }
 
 export function UsersBulkImportDialog({
-  open,
-  onOpenChange,
+  dialogId,
 }: UsersBulkImportDialogProps) {
+  const { closeDialog, closeDialogById } = useDialog()
   const [file, setFile] = useState<File | null>(null)
   const [uploading, setUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
@@ -111,11 +110,17 @@ export function UsersBulkImportDialog({
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
-    onOpenChange(false)
+    
+    // Close the dialog
+    if (dialogId) {
+      closeDialogById(dialogId)
+    } else {
+      closeDialog()
+    }
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
+    <>
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader>
           <DialogTitle className='flex items-center gap-2'>
@@ -224,7 +229,7 @@ export function UsersBulkImportDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
+    </>
   )
 }
 

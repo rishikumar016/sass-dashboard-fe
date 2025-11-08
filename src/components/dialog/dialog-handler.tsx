@@ -1,12 +1,19 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'
-import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Dialog } from '@/components/ui/dialog'
 import { DeleteDialog } from '@/components/dialog/delete-dialog'
+import { UsersActionDialog } from '@/features/users/components/users-action-dialog'
+import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
+import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-import-dialog'
 import React from 'react'
 
-export type DialogType = 'deleteDialog'
+export type DialogType = 
+  | 'deleteDialog'
+  | 'usersAdd'
+  | 'usersEdit'
+  | 'usersDelete'
+  | 'usersBulkImport'
 
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{ dialogId?: string; dialogData?: any }>
@@ -14,6 +21,10 @@ type DialogContentComponents = {
 
 const dialogContentComponents: DialogContentComponents = {
   deleteDialog: DeleteDialog,
+  usersAdd: UsersActionDialog,
+  usersEdit: UsersActionDialog,
+  usersDelete: UsersDeleteDialog,
+  usersBulkImport: UsersBulkImportDialog,
 }
 
 export const DialogHandler = () => {
@@ -30,7 +41,7 @@ export const DialogHandler = () => {
         return (
           <Dialog
             key={dialog.id}
-            open={true}
+            open={!dialog.isClosing}
             onOpenChange={() => {
               if (index === dialogs.length - 1) {
                 closeDialog()
@@ -39,24 +50,12 @@ export const DialogHandler = () => {
               }
             }}
           >
-            <DialogContent
-              className={cn(
-                'w-full max-w-xl px-4',
-                dialog.fullScreen && 'max-w-full h-screen max-h-screen'
-              )}
-              style={{
-                zIndex: 50 + index * 10,
-              }}
-            >
-              {DialogContentComponent && (
-                <div className='m-3 max-h-[700px] overflow-y-auto'>
-                  <DialogContentComponent
-                    dialogId={dialog.id}
-                    dialogData={dialog.data}
-                  />
-                </div>
-              )}
-            </DialogContent>
+            {DialogContentComponent && (
+              <DialogContentComponent
+                dialogId={dialog.id}
+                dialogData={dialog.data}
+              />
+            )}
           </Dialog>
         )
       })}

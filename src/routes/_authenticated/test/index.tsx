@@ -1,9 +1,9 @@
 /* eslint-disable no-use-before-define */
 import { createFileRoute, useLoaderData } from '@tanstack/react-router'
 import { useApi } from '@/api'
+import { useRoles } from '@/api/others/roles-query'
 import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
-
 
 export const Route = createFileRoute('/_authenticated/test/')({
   component: RouteComponent,
@@ -25,13 +25,18 @@ const Test = () => {
   const { mutate: updateCurrentUserMutation } = useUpdateCurrentUser()
   const { mutate: updateUserMutation } = useUpdateUser()
 
+  // Fetch roles using TanStack Query
+  const { data: rolesData } = useRoles()
+
   // Get the current user from the loader data
   const { user: currentUser } = useLoaderData({ from: '/_authenticated' })
 
-  console.log(currentUser)
+  console.log('Current User:', currentUser)
+  console.log(
+    'Roles Data:',
+    rolesData?.data.map((role) => role.name)
+  )
 
-  // console.log(users)
-  // console.log(error)
   function openDemoDialog() {
     openDialog('deleteDialog', {
       title: 'Delete file',
@@ -61,27 +66,31 @@ const Test = () => {
 
           <button
             className='mb-4 w-full rounded bg-blue-600 py-2 text-white'
-            onClick={() => updateUserMutation({
-              body: {
-                full_name: 'John Doe',
-              },
-              path: {
-                id: "e65bf22f-284a-4688-9572-dcb9e5076ab2"
-              },
-            })}
+            onClick={() =>
+              updateUserMutation({
+                body: {
+                  full_name: 'John Doe',
+                },
+                path: {
+                  id: 'e65bf22f-284a-4688-9572-dcb9e5076ab2',
+                },
+              })
+            }
           >
             Update User
           </button>
           <button
             className='mb-4 w-full rounded bg-blue-600 py-2 text-white'
-            onClick={() => updateCurrentUserMutation({
-              body: {
-                full_name: 'John Doe',
-              },
-              path: {
-                id: user?.data?.id ?? ''
-              },
-            })}
+            onClick={() =>
+              updateCurrentUserMutation({
+                body: {
+                  full_name: 'John Doe',
+                },
+                path: {
+                  id: user?.data?.id ?? '',
+                },
+              })
+            }
           >
             Update Current User (use mutation)
           </button>

@@ -14,9 +14,105 @@ import {
   SelectTrigger,
   // SelectValue,
 } from '@/components/ui/select'
+import { toast } from 'sonner'
+import { useApi } from '@/api'
+import { useRoles } from '@/api/others/roles-query'
 import { callTypes } from '../data/data'
 import { PredefinedRoles } from '../data/data'
 import { DataTableRowActions } from './data-table-row-actions'
+
+// Component for Role cell with dropdown
+function RoleCell({ user }: { user: ModelsUser }) {
+  const ENABLE_ROLE_DROPDOWN = true
+  const { useUpdateUser } = useApi()
+  const { mutateAsync: updateUser } = useUpdateUser()
+  const { data: rolesData } = useRoles()
+
+  const role = user.role as ModelsRole
+  const roleName = role?.name
+  
+  if (!roleName) {
+    return null
+  }
+
+  const userType = PredefinedRoles.find(({ value }) => value === roleName)
+  if (!userType) {
+    return null
+  }
+
+  const handleRoleChange = async (newRoleName: string) => {
+    if (!user.id) return
+
+    // Find the role ID from the API roles data
+    const selectedRole = rolesData?.data.find((r) => r.name === newRoleName)
+    if (!selectedRole?.id) return
+
+    const predefinedRole = PredefinedRoles.find((pr) => pr.value === newRoleName)
+    const displayName = predefinedRole?.label || newRoleName
+
+    await toast.promise(
+      updateUser({
+        path: {
+          id: user.id,
+        },
+        body: {
+          role_id: selectedRole.id,
+        },
+      }),
+      {
+        loading: 'Changing user role...',
+        success: `Successfully changed role to ${displayName} for ${user.full_name}`,
+        error: 'Failed to change user role',
+      }
+    )
+  }
+
+  // Badge only view (original)
+  if (!ENABLE_ROLE_DROPDOWN) {
+    return (
+      <Badge
+        variant='outline'
+        className={cn('gap-1.5', userType.badgeClass)}
+      >
+        {userType.icon && <userType.icon size={14} />}
+        {userType.label}
+      </Badge>
+    )
+  }
+
+  // Dropdown view (new)
+  return (
+    <Select value={roleName} onValueChange={handleRoleChange}>
+      <SelectTrigger className='h-9 w-[180px] gap-2'>
+        <div className='flex items-center gap-2'>
+          {userType.icon && <userType.icon size={16} />}
+          <span>{userType.label}</span>
+        </div>
+      </SelectTrigger>
+      <SelectContent>
+        {rolesData?.data.map((roleOption) => {
+          const predefinedRole = PredefinedRoles.find(
+            (pr) => pr.value === roleOption.name
+          )
+          const isCurrentRole = roleOption.name === roleName
+
+          return (
+            <SelectItem
+              key={roleOption.id}
+              value={roleOption.name || ''}
+              disabled={isCurrentRole}
+            >
+              <div className='flex items-center gap-2'>
+                {predefinedRole?.icon && <predefinedRole.icon size={16} />}
+                <span>{predefinedRole?.label || roleOption.name}</span>
+              </div>
+            </SelectItem>
+          )
+        })}
+      </SelectContent>
+    </Select>
+  )
+}
 
 // type ModelsUser = {
 //   created_at?: string;
@@ -145,64 +241,7 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Role' />
     ),
-    cell: ({ row }) => {
-      const ENABLE_ROLE_DROPDOWN = true // Set to true to enable dropdown
-
-      const role = row.original.role as ModelsRole
-      const roleName = role?.name
-      if (!roleName) {
-        return null
-      }
-      const userType = PredefinedRoles.find(({ value }) => value === roleName)
-      if (!userType) {
-        return null
-      }
-
-      const handleRoleChange = (newRole: string) => {
-        console.log('Changing role for user:', {
-          userId: row.original.id,
-          userName: row.original.full_name,
-          currentRole: roleName,
-          newRole: newRole,
-        })
-        // API call will go here
-      }
-
-      // Badge only view (original)
-      if (!ENABLE_ROLE_DROPDOWN) {
-        return (
-          <Badge
-            variant='outline'
-            className={cn('gap-1.5', userType.badgeClass)}
-          >
-            {userType.icon && <userType.icon size={14} />}
-            {userType.label}
-          </Badge>
-        )
-      }
-
-      // Dropdown view (new)
-      return (
-        <Select value={roleName} onValueChange={handleRoleChange}>
-          <SelectTrigger className='h-9 w-[180px] gap-2'>
-            <div className='flex items-center gap-2'>
-              {userType.icon && <userType.icon size={16} />}
-              <span>{userType.label}</span>
-            </div>
-          </SelectTrigger>
-          <SelectContent>
-            {PredefinedRoles.map((roleOption) => (
-              <SelectItem key={roleOption.value} value={roleOption.value}>
-                <div className='flex items-center gap-2'>
-                  {roleOption.icon && <roleOption.icon size={16} />}
-                  <span>{roleOption.label}</span>
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )
-    },
+    cell: ({ row }) => <RoleCell user={row.original} />,
     filterFn: (row, id, value) => {
       const roleName = row.getValue(id) as string | undefined
       if (!roleName) {

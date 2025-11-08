@@ -1,20 +1,23 @@
 import { UserPlus, Upload } from 'lucide-react'
+import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
-import { useUsers } from './users-provider'
 
 export function UsersPrimaryButtons() {
-  const { setOpen } = useUsers()
+  const { openDialog } = useDialog()
+
   return (
     <div className='flex gap-2'>
       <Button
-        variant='outline' 
+        variant='outline'
         className='space-x-1'
-        onClick={() => setOpen('bulk-import')}
+        onClick={() => openDialog('usersBulkImport')}
       >
         <span>Bulk Import</span> <Upload size={18} />
       </Button>
-
-      <Button className='space-x-1' onClick={() => setOpen('add')}>
+      <Button
+        className='space-x-1'
+        onClick={() => openDialog('usersAdd', { mode: 'add' })}
+      >
         <span>Add User</span> <UserPlus size={18} />
       </Button>
     </div>

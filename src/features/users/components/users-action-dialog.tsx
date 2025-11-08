@@ -1,12 +1,20 @@
 'use client'
 
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { useApi } from '@/api'
+import '@varaha-erp/typescript-sdk/zod.gen'
+import {
+  zServicesCreateUserRequest,
+  zServicesUpdateUserRequest,
+} from '@varaha-erp/typescript-sdk/zod.gen'
+import { UserPlus } from 'lucide-react'
+import { toast } from 'sonner'
+import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -22,328 +30,420 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { PasswordInput } from '@/components/password-input'
-import { SelectDropdown } from '@/components/select-dropdown'
-import { roles } from '../data/data'
+import { useRoles } from '@/api/others/roles-query'
+import { PredefinedRoles } from '../data/data'
 import { type User } from '../data/schema'
 
-const formSchema = z
-  .object({
-    firstName: z.string().min(1, 'First Name is required.'),
-    lastName: z.string().min(1, 'Last Name is required.'),
-    username: z.string().min(1, 'Username is required.'),
-    phoneNumber: z.string().min(1, 'Phone number is required.'),
-    email: z.email({
-      error: (iss) => (iss.input === '' ? 'Email is required.' : undefined),
-    }),
-    password: z.string().transform((pwd) => pwd.trim()),
-    role: z.string().min(1, 'Role is required.'),
-    confirmPassword: z.string().transform((pwd) => pwd.trim()),
-    isEdit: z.boolean(),
+// Schema for creating new user (with password)
+const createUserSchema = zServicesCreateUserRequest
+  .extend({
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
   })
-  .refine(
-    (data) => {
-      if (data.isEdit && !data.password) return true
-      return data.password.length > 0
-    },
-    {
-      message: 'Password is required.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password }) => {
-      if (isEdit && !password) return true
-      return password.length >= 8
-    },
-    {
-      message: 'Password must be at least 8 characters long.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password }) => {
-      if (isEdit && !password) return true
-      return /[a-z]/.test(password)
-    },
-    {
-      message: 'Password must contain at least one lowercase letter.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password }) => {
-      if (isEdit && !password) return true
-      return /\d/.test(password)
-    },
-    {
-      message: 'Password must contain at least one number.',
-      path: ['password'],
-    }
-  )
-  .refine(
-    ({ isEdit, password, confirmPassword }) => {
-      if (isEdit && !password) return true
-      return password === confirmPassword
-    },
-    {
-      message: "Passwords don't match.",
-      path: ['confirmPassword'],
-    }
-  )
-type UserForm = z.infer<typeof formSchema>
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match.",
+    path: ['confirmPassword'],
+  })
+
+// Schema for updating user (without password, can't change email)
+const updateUserSchema = zServicesUpdateUserRequest.extend({
+  // Add email field for form display (but won't be sent to API)
+  email: z.string().email('Please enter a valid email').optional(),
+  password: z.string().optional(),
+  confirmPassword: z.string().optional(),
+})
 
 type UserActionDialogProps = {
-  currentRow?: User
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  mode?: 'add' | 'edit' | 'duplicate'
+  dialogId?: string
+  dialogData?: {
+    user?: User
+    mode?: 'add' | 'edit'
+  }
 }
 
 export function UsersActionDialog({
-  currentRow,
-  open,
-  onOpenChange,
-  mode = 'add',
+  dialogId,
+  dialogData,
 }: UserActionDialogProps) {
+  const { closeDialog, closeDialogById } = useDialog()
+  const currentRow = dialogData?.user
+  const mode = dialogData?.mode || 'add'
   const isEdit = mode === 'edit' && !!currentRow
-  const isDuplicate = mode === 'duplicate' && !!currentRow
-  const form = useForm<UserForm>({
-    resolver: zodResolver(formSchema),
-    defaultValues:
-      isEdit
-        ? {
-            ...currentRow,
-            password: '',
-            confirmPassword: '',
-            isEdit,
-          }
-        : isDuplicate
-          ? {
-              ...currentRow,
-              username: `${currentRow.username}_copy`,
-              email: `copy_${currentRow.email}`,
-              password: '',
-              confirmPassword: '',
-              isEdit: false,
-            }
-          : {
-              firstName: '',
-              lastName: '',
-              username: '',
-              email: '',
-              role: '',
-              phoneNumber: '',
-              password: '',
-              confirmPassword: '',
-              isEdit: false,
-            },
-  })
+  const { useCreateUser, useUpdateUser } = useApi()
+  const { mutateAsync: createUser } = useCreateUser()
+  const { mutateAsync: updateUser } = useUpdateUser()
+  
+  // Fetch roles from API
+  const { data: rolesData, isLoading: rolesLoading } = useRoles()
 
-  const onSubmit = (values: UserForm) => {
-    form.reset()
-    showSubmittedData(values)
-    onOpenChange(false)
+  // Get user data from ModelsUser type
+  const getUserData = () => {
+    if (!isEdit || !currentRow) {
+      return {
+        full_name: '',
+        email: '',
+        employee_id: '',
+        department_id: '',
+        role_id: '',
+        status: 'Active' as const,
+        password: '',
+        confirmPassword: '',
+      }
+    }
+
+    // currentRow is ModelsUser from the SDK
+    return {
+      full_name: (currentRow as any).full_name || '',
+      email: (currentRow as any).email || '',
+      employee_id: (currentRow as any).employee_id || '',
+      department_id: (currentRow as any).department?.id || '',
+      role_id: (currentRow as any).role?.id || '',
+      status: ((currentRow as any).status as 'Active' | 'Inactive') || 'Active',
+      password: '',
+      confirmPassword: '',
+    }
   }
 
-  const isPasswordTouched = !!form.formState.dirtyFields.password
+  const form = useForm<any>({
+    resolver: zodResolver(isEdit ? updateUserSchema : createUserSchema),
+    defaultValues: getUserData(),
+  })
+
+  // Update form values when user data changes (for edit mode)
+  useEffect(() => {
+    if (isEdit && currentRow) {
+      const userData = getUserData()
+      form.reset(userData)
+    }
+  }, [isEdit, currentRow])
+
+  const onSubmit = async (values: any) => {
+    // Helper function to convert empty strings to undefined
+    const cleanData = (data: any) => {
+      const cleaned: any = {}
+      for (const key in data) {
+        if (data[key] === '') {
+          cleaned[key] = undefined
+        } else {
+          cleaned[key] = data[key]
+        }
+      }
+      return cleaned
+    }
+
+    const actionText = isEdit ? 'update' : 'create'
+    const actioningText = isEdit ? 'Updating' : 'Creating'
+
+    // Close dialog immediately
+    form.reset()
+    if (dialogId) {
+      closeDialogById(dialogId)
+    } else {
+      closeDialog()
+    }
+
+    // Handle API call with toast feedback
+    const promise = async () => {
+      if (isEdit && currentRow) {
+        // Update existing user (email cannot be changed)
+        const { email, password, confirmPassword, ...updateData } = values
+        const cleanedData = cleanData(updateData)
+
+        await updateUser({
+          path: {
+            id: (currentRow as any).id || '',
+          },
+          body: cleanedData,
+        })
+      } else {
+        // Create new user
+        const { confirmPassword, ...createData } = values
+        const cleanedData = cleanData(createData)
+
+        await createUser({
+          body: cleanedData,
+        })
+      }
+    }
+
+    toast.promise(promise(), {
+      loading: `${actioningText} user...`,
+      success: `User ${actionText}d successfully! ${values.full_name} has been ${actionText}d.`,
+      error: `Failed to ${actionText} user. Please try again or contact support.`,
+    })
+  }
+
+  const handleCancel = () => {
+    form.reset()
+    if (dialogId) {
+      closeDialogById(dialogId)
+    } else {
+      closeDialog()
+    }
+  }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(state) => {
-        form.reset()
-        onOpenChange(state)
-      }}
-    >
-      <DialogContent className='sm:max-w-lg'>
-        <DialogHeader className='text-start'>
-          <DialogTitle>
-            {isEdit
-              ? 'Edit User'
-              : isDuplicate
-                ? 'Duplicate User'
-                : 'Add New User'}
+    <>
+      <DialogContent className='flex max-h-[90vh] flex-col overflow-hidden sm:max-w-2xl'>
+        <DialogHeader>
+          <DialogTitle className='flex items-center gap-2 text-xl'>
+            <UserPlus className='h-5 w-5' />
+            {isEdit ? 'Edit User' : 'Add New User'}
           </DialogTitle>
-          <DialogDescription>
-            {isEdit
-              ? 'Update the user here. '
-              : isDuplicate
-                ? 'Create a copy of this user. '
-                : 'Create new user here. '}
-            Click save when you&apos;re done.
-          </DialogDescription>
+          {isEdit && (
+            <DialogDescription>
+              Leave password fields empty to keep current password.
+            </DialogDescription>
+          )}
         </DialogHeader>
-        <div className='h-[26.25rem] w-[calc(100%+0.75rem)] overflow-y-auto py-1 pe-3'>
+
+        <div className='flex-1 overflow-y-auto px-1'>
           <Form {...form}>
             <form
               id='user-form'
               onSubmit={form.handleSubmit(onSubmit)}
-              className='space-y-4 px-0.5'
+              className='space-y-6'
             >
-              <FormField
-                control={form.control}
-                name='firstName'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      First Name
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='John'
-                        className='col-span-4'
-                        autoComplete='off'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='lastName'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Last Name
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='Doe'
-                        className='col-span-4'
-                        autoComplete='off'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='username'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Username
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='john_doe'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='email'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='john.doe@gmail.com'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='phoneNumber'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Phone Number
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder='+123456789'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='role'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>Role</FormLabel>
-                    <SelectDropdown
-                      defaultValue={field.value}
-                      onValueChange={field.onChange}
-                      placeholder='Select a role'
-                      className='col-span-4'
-                      items={roles.map(({ label, value }) => ({
-                        label,
-                        value,
-                      }))}
+              {/* Personal Information Section */}
+              <div className='space-y-4'>
+                <h3 className='text-muted-foreground text-sm font-semibold tracking-wide uppercase'>
+                  Personal Information
+                </h3>
+
+                <FormField
+                  control={form.control}
+                  name='full_name'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder='John Doe'
+                          autoComplete='name'
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='employee_id'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Employee ID{' '}
+                        <span className='text-muted-foreground text-xs'>
+                          (Optional)
+                        </span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder='EMP001' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Contact & Department Section */}
+              <div className='space-y-4'>
+                <h3 className='text-muted-foreground text-sm font-semibold tracking-wide uppercase'>
+                  Contact & Department
+                </h3>
+
+                <FormField
+                  control={form.control}
+                  name='email'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Email
+                        {isEdit && (
+                          <span className='text-muted-foreground ml-1 text-xs'>
+                            (Cannot be changed)
+                          </span>
+                        )}
+                      </FormLabel>
+                      <FormControl>
+                        <Input
+                          type='email'
+                          placeholder='john.doe@example.com'
+                          autoComplete='email'
+                          disabled={isEdit}
+                          className={
+                            isEdit ? 'cursor-not-allowed opacity-60' : ''
+                          }
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name='department_id'
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        Department{' '}
+                        <span className='text-muted-foreground text-xs'>
+                          (Optional)
+                        </span>
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder='Department ID' {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Role & Permissions Section */}
+              <div className='space-y-4'>
+                <h3 className='text-muted-foreground text-sm font-semibold tracking-wide uppercase'>
+                  Role & Permissions
+                </h3>
+
+                <div className='grid grid-cols-2 gap-4'>
+                  <FormField
+                    control={form.control}
+                    name='status'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Status</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder='Select status' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value='Active'>Active</SelectItem>
+                            <SelectItem value='Inactive'>Inactive</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='role_id'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>User Role</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          disabled={rolesLoading}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder={rolesLoading ? 'Loading roles...' : 'Select a role'} />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {rolesData?.data.map((role) => {
+                              // Find matching predefined role for styling
+                              const predefinedRole = PredefinedRoles.find(
+                                (pr) => pr.value === role.name
+                              )
+                              const Icon = predefinedRole?.icon
+                              
+                              return (
+                                <SelectItem key={role.id} value={role.id || ''}>
+                                  <div className='flex items-center gap-2'>
+                                    {Icon && <Icon className='h-4 w-4' />}
+                                    <span>{predefinedRole?.label || role.name}</span>
+                                  </div>
+                                </SelectItem>
+                              )
+                            })}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+
+              {/* Security Section - Only show when adding new user */}
+              {!isEdit && (
+                <div className='space-y-4'>
+                  <h3 className='text-muted-foreground text-sm font-semibold tracking-wide uppercase'>
+                    Security
+                  </h3>
+
+                  <div className='grid grid-cols-2 gap-4'>
+                    <FormField
+                      control={form.control}
+                      name='password'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Password</FormLabel>
+                          <FormControl>
+                            <PasswordInput
+                              placeholder='••••••••'
+                              autoComplete='new-password'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
                     />
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='password'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Password
-                    </FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        placeholder='e.g., S3cur3P@ssw0rd'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name='confirmPassword'
-                render={({ field }) => (
-                  <FormItem className='grid grid-cols-6 items-center space-y-0 gap-x-4 gap-y-1'>
-                    <FormLabel className='col-span-2 text-end'>
-                      Confirm Password
-                    </FormLabel>
-                    <FormControl>
-                      <PasswordInput
-                        disabled={!isPasswordTouched}
-                        placeholder='e.g., S3cur3P@ssw0rd'
-                        className='col-span-4'
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage className='col-span-4 col-start-3' />
-                  </FormItem>
-                )}
-              />
+
+                    <FormField
+                      control={form.control}
+                      name='confirmPassword'
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Confirm Password</FormLabel>
+                          <FormControl>
+                            <PasswordInput
+                              placeholder='••••••••'
+                              autoComplete='new-password'
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+              )}
             </form>
           </Form>
         </div>
-        <DialogFooter>
+
+        <DialogFooter className='gap-2'>
+          <Button type='button' variant='outline' onClick={handleCancel}>
+            Cancel
+          </Button>
           <Button type='submit' form='user-form'>
-            Save changes
+            {isEdit ? 'Update User' : 'Create User'}
           </Button>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
+    </>
   )
 }

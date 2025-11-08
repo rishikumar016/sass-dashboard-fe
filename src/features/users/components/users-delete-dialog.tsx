@@ -1,81 +1,114 @@
 'use client'
 
 import { useState } from 'react'
+import { useApi } from '@/api'
+import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { AlertTriangle } from 'lucide-react'
-import { showSubmittedData } from '@/lib/show-submitted-data'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { toast } from 'sonner'
+import { useDialog } from '@/context/dialog-context'
+import { Button } from '@/components/ui/button'
+import {
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ConfirmDialog } from '@/components/confirm-dialog'
-import { type User } from '../data/schema'
 
 type UserDeleteDialogProps = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  currentRow: User
+  dialogId?: string
+  dialogData?: { user?: ModelsUser }
 }
 
 export function UsersDeleteDialog({
-  open,
-  onOpenChange,
-  currentRow,
+  dialogId,
+  dialogData,
 }: UserDeleteDialogProps) {
+  const { closeDialog, closeDialogById } = useDialog()
   const [value, setValue] = useState('')
+  const currentRow = dialogData?.user
+  const { useDeleteUser } = useApi()
+  const { mutateAsync: deleteUser } = useDeleteUser()
+  if (!currentRow) return null
 
-  const handleDelete = () => {
-    if (value.trim() !== currentRow.username) return
+  const handleDelete = async () => {
+    if (value.trim() !== currentRow.email) return
 
-    onOpenChange(false)
-    showSubmittedData(currentRow, 'The following user has been deleted:')
+    await deleteUser({
+      path: {
+        id: currentRow.id || '',
+      },
+    })
+
+   toast.success(`User ${currentRow.full_name} deleted successfully`)
+
+    if (dialogId) {
+      closeDialogById(dialogId)
+    } else {
+      closeDialog()
+    }
   }
 
   return (
-    <ConfirmDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      handleConfirm={handleDelete}
-      disabled={value.trim() !== currentRow.username}
-      title={
-        <span className='text-destructive'>
-          <AlertTriangle
-            className='stroke-destructive me-1 inline-block'
-            size={18}
-          />{' '}
-          Delete User
-        </span>
-      }
-      desc={
+    <>
+      <DialogContent className='sm:max-w-md'>
+        <DialogHeader className='space-y-2'>
+          <DialogTitle className='text-destructive flex items-center gap-2 text-lg'>
+            <AlertTriangle className='h-5 w-5' />
+            Delete User
+          </DialogTitle>
+        </DialogHeader>
+
         <div className='space-y-4'>
-          <p className='mb-2'>
-            Are you sure you want to delete{' '}
-            <span className='font-bold'>{currentRow.username}</span>?
-            <br />
-            This action will permanently remove the user with the role of{' '}
-            <span className='font-bold'>
-              {currentRow.role.toUpperCase()}
+          <p className='text-muted-foreground text-sm'>
+            This will permanently remove{' '}
+            <span className='text-foreground font-medium'>
+              {currentRow.email}
             </span>{' '}
-            from the system. This cannot be undone.
+            from the system.
           </p>
 
-          <Label className='my-2'>
-            Username:
+          <p className='text-sm leading-relaxed'>
+            Are you sure you want to delete{' '}
+            <span className='font-semibold'>{currentRow.full_name}</span>?
+          </p>
+
+          <div className='space-y-2'>
+            <Label htmlFor='confirm-email' className='text-sm'>
+              Type email to confirm
+            </Label>
             <Input
+              id='confirm-email'
               value={value}
               onChange={(e) => setValue(e.target.value)}
-              placeholder='Enter username to confirm deletion.'
+              placeholder='Enter email address'
+              className='font-mono text-sm'
+              autoComplete='off'
             />
-          </Label>
-
-          <Alert variant='destructive'>
-            <AlertTitle>Warning!</AlertTitle>
-            <AlertDescription>
-              Please be careful, this operation can not be rolled back.
-            </AlertDescription>
-          </Alert>
+          </div>
         </div>
-      }
-      confirmText='Delete'
-      destructive
-    />
+
+        <DialogFooter className='gap-2 sm:gap-2'>
+          <Button
+            type='button'
+            variant='outline'
+            onClick={() =>
+              dialogId ? closeDialogById(dialogId) : closeDialog()
+            }
+          >
+            Cancel
+          </Button>
+          <Button
+            type='button'
+            variant='destructive'
+            onClick={handleDelete}
+            disabled={value.trim() !== currentRow.email}
+          >
+            Delete User
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </>
   )
 }
