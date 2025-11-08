@@ -1,12 +1,13 @@
 import { format, isSameMonth, isSameYear } from 'date-fns'
 import { type ColumnDef } from '@tanstack/react-table'
+import { useApi } from '@/api'
 import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { ModelsRole } from '@varaha-erp/typescript-sdk'
+import { toast } from 'sonner'
+import { useRoles } from '@/api/others/roles-query'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { DataTableColumnHeader } from '@/components/data-table'
-import { LongText } from '@/components/long-text'
 import {
   Select,
   SelectContent,
@@ -14,9 +15,8 @@ import {
   SelectTrigger,
   // SelectValue,
 } from '@/components/ui/select'
-import { toast } from 'sonner'
-import { useApi } from '@/api'
-import { useRoles } from '@/api/others/roles-query'
+import { DataTableColumnHeader } from '@/components/data-table'
+import { LongText } from '@/components/long-text'
 import { callTypes } from '../data/data'
 import { PredefinedRoles } from '../data/data'
 import { DataTableRowActions } from './data-table-row-actions'
@@ -30,7 +30,7 @@ function RoleCell({ user }: { user: ModelsUser }) {
 
   const role = user.role as ModelsRole
   const roleName = role?.name
-  
+
   if (!roleName) {
     return null
   }
@@ -47,7 +47,9 @@ function RoleCell({ user }: { user: ModelsUser }) {
     const selectedRole = rolesData?.data.find((r) => r.name === newRoleName)
     if (!selectedRole?.id) return
 
-    const predefinedRole = PredefinedRoles.find((pr) => pr.value === newRoleName)
+    const predefinedRole = PredefinedRoles.find(
+      (pr) => pr.value === newRoleName
+    )
     const displayName = predefinedRole?.label || newRoleName
 
     await toast.promise(
@@ -70,10 +72,7 @@ function RoleCell({ user }: { user: ModelsUser }) {
   // Badge only view (original)
   if (!ENABLE_ROLE_DROPDOWN) {
     return (
-      <Badge
-        variant='outline'
-        className={cn('gap-1.5', userType.badgeClass)}
-      >
+      <Badge variant='outline' className={cn('gap-1.5', userType.badgeClass)}>
         {userType.icon && <userType.icon size={14} />}
         {userType.label}
       </Badge>
@@ -84,9 +83,9 @@ function RoleCell({ user }: { user: ModelsUser }) {
   return (
     <Select value={roleName} onValueChange={handleRoleChange}>
       <SelectTrigger className='h-9 w-[180px] gap-2'>
-        <div className='flex items-center gap-2'>
-          {userType.icon && <userType.icon size={16} />}
-          <span>{userType.label}</span>
+        <div className='flex items-center gap-2 overflow-hidden text-xs'>
+          {userType.icon && <userType.icon size={16} className='shrink-0' />}
+          <span className='truncate'>{userType.label}</span>
         </div>
       </SelectTrigger>
       <SelectContent>
@@ -114,24 +113,11 @@ function RoleCell({ user }: { user: ModelsUser }) {
   )
 }
 
-// type ModelsUser = {
-//   created_at?: string;
-//   created_by?: string;
-//   deleted_at?: string;
-//   department?: ModelsDepartment;
-//   email?: string;
-//   employee_id?: string;
-//   full_name?: string;
-//   id?: string;
-//   last_login?: string;
-//   role?: ModelsRole;
-//   status?: string;
-//   two_factor_enabled?: boolean;
-//   updated_at?: string;
-//   updated_by?: string;
-// }
-
-// import { DataTableRowActions } from './data-table-row-actions'
+declare module '@tanstack/react-table' {
+  interface ColumnMeta<TData, TValue> {
+    title?: string
+  }
+}
 
 export const usersColumns: ColumnDef<ModelsUser>[] = [
   {
@@ -185,6 +171,7 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
   {
     accessorKey: 'employee_id',
     id: 'employee_id',
+    meta: { title: 'Employee ID' },
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Employee ID' />
     ),
