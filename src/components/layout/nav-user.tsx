@@ -1,6 +1,5 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLoaderData } from '@tanstack/react-router'
 import { BadgeCheck, ChevronsUpDown, LogOut, Settings } from 'lucide-react'
-import { useUser } from '@/api/queries/user-query'
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -23,7 +22,10 @@ import { SignOutDialog } from '@/components/sign-out-dialog'
 export function NavUser() {
   const { isMobile } = useSidebar()
   const [open, setOpen] = useDialogState()
-  const { data: user } = useUser()
+
+  // Get the current user from the loader data
+  const { user } = useLoaderData({ from: '/_authenticated' })
+  console.log(user)
 
   return (
     <>

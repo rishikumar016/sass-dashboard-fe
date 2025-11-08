@@ -1,6 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { ModelsUser } from '@varaha-erp/typescript-sdk'
-import { useUsers } from '@/api/queries/user-query'
+import { useApi } from '@/api'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
@@ -17,6 +17,7 @@ import { UsersTable } from './components/users-table'
 const route = getRouteApi('/_authenticated/users/')
 
 export function Users() {
+  const { useUsers } = useApi()
   const { data: usersData, isLoading, isError, error, refetch } = useUsers()
   const search = route.useSearch()
   const navigate = route.useNavigate()

@@ -1,6 +1,6 @@
 /* eslint-disable no-use-before-define */
 import { createFileRoute, useLoaderData } from '@tanstack/react-router'
-import { useUser, updateUser, updateCurrentUser } from '@/api/queries/user-query'
+import { useApi } from '@/api'
 import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
 
@@ -20,10 +20,10 @@ function RouteComponent() {
 
 const Test = () => {
   const { openDialog } = useDialog()
+  const { useUser, useUpdateCurrentUser, useUpdateUser } = useApi()
   const { data: user, refetch } = useUser()
-  const { mutate: updateCurrentUserMutation } = updateCurrentUser()
-  // const { data: users, error } = useUsers()
-  const { mutate: updateUserMutation } = updateUser()
+  const { mutate: updateCurrentUserMutation } = useUpdateCurrentUser()
+  const { mutate: updateUserMutation } = useUpdateUser()
 
   // Get the current user from the loader data
   const { user: currentUser } = useLoaderData({ from: '/_authenticated' })

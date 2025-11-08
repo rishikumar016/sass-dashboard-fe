@@ -1,12 +1,8 @@
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from '@tanstack/react-router'
+import { useApi } from '@/api'
 import { zServicesRegisterRequest } from '@varaha-erp/typescript-sdk/zod.gen'
-import { toast } from 'sonner'
-import { IconFacebook, IconGithub } from '@/assets/brand-icons'
-import { useSignUp } from '@/api/mutations/register-mutation'
-import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,33 +15,6 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { PasswordInput } from '@/components/password-input'
-
-// const formSchema = z
-//   .object({
-//     full_name: z
-//       .string()
-//       .min(2, 'Full name must be at least 2 characters')
-//       .max(255, 'Full name must be at most 255 characters'),
-//     email: z.email({
-//       error: (iss) =>
-//         iss.input === '' ? 'Please enter your email' : undefined,
-//     }),
-//     password: z
-//       .string()
-//       .min(1, 'Please enter your password')
-//       .min(8, 'Password must be at least 8 characters long'),
-//     confirmPassword: z.string().min(1, 'Please confirm your password'),
-//     employee_id: z.string().optional().or(z.literal('')),
-//     department_id: z
-//       .string()
-//       .uuid('Department ID must be a valid UUID')
-//       .optional()
-//       .or(z.literal('')),
-//   })
-//   .refine((data) => data.password === data.confirmPassword, {
-//     message: "Passwords don't match.",
-//     path: ['confirmPassword'],
-//   })
 
 const formSchema = zServicesRegisterRequest
   .extend({
@@ -60,11 +29,9 @@ export function SignUpForm({
   className,
   ...props
 }: React.HTMLAttributes<HTMLFormElement>) {
-  const navigate = useNavigate()
+  const { useRegister } = useApi()
+  const { mutateAsync: register, isPending } = useRegister()
 
-  const { mutateAsync: register, isPending } = useSignUp()
-
-  const { auth } = useAuthStore()
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -79,22 +46,15 @@ export function SignUpForm({
   })
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-
-    
-    const { data: response } = await register({
-      full_name: data.full_name,
-      email: data.email,
-      password: data.password,
-      employee_id: data.employee_id ?? undefined,
-      department_id: data.department_id ?? undefined,
+    await register({
+      body: {
+        full_name: data.full_name,
+        email: data.email,
+        password: data.password,
+        employee_id: data.employee_id ?? undefined,
+        department_id: data.department_id ?? undefined,
+      },
     })
-
-    auth.setAccessToken(response?.access_token!)
-    auth.setRefreshToken(response?.refresh_token!)
-    auth.setExpiresAt(response?.expires_at!)
-
-    navigate({ to: '/', replace: true })
-    toast.success(`Welcome, ${data.email}!`)
   }
 
   return (

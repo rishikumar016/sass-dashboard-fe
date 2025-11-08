@@ -17,7 +17,7 @@ type DataTableRowActionsProps = {
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
-  // console.log(row)
+  console.log(row)
 
   return (
     <>

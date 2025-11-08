@@ -1,4 +1,4 @@
-import { useLogout } from '@/api/mutations/logout-mutation'
+import { useApi } from '@/api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 
 interface SignOutDialogProps {
@@ -7,9 +7,10 @@ interface SignOutDialogProps {
 }
 
 export function SignOutDialog({ open, onOpenChange }: SignOutDialogProps) {
+  const { useLogout } = useApi()
   const { mutate: logout } = useLogout()
   const handleSignOut = () => {
-    logout()
+    logout({})
   }
 
   return (

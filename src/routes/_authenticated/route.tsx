@@ -24,7 +24,7 @@ export const Route = createFileRoute('/_authenticated')({
     if (user.data) {
       setUser(user.data)
     }
-    return { user }
+    return { user: user.data }
   },
 
   beforeLoad: async ({ context, location }) => {

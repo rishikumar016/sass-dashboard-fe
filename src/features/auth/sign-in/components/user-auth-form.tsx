@@ -2,11 +2,11 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
+import { useApi } from '@/api'
 import { zServicesLoginRequest } from '@varaha-erp/typescript-sdk/zod.gen'
 import { Loader2, LogIn } from 'lucide-react'
 import { toast } from 'sonner'
 import { IconFacebook, IconGithub } from '@/assets/brand-icons'
-import { useLogin } from '@/api/mutations/login-mutation'
 import { useAuthStore } from '@/stores/auth-store'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -42,6 +42,7 @@ export function UserAuthForm({
 }: UserAuthFormProps) {
   const navigate = useNavigate()
   const { auth } = useAuthStore()
+  const { useLogin } = useApi()
   const { mutateAsync: login, isPending } = useLogin()
 
   const form = useForm<z.infer<typeof zServicesLoginRequest>>({
@@ -54,8 +55,10 @@ export function UserAuthForm({
 
   async function onSubmit(data: z.infer<typeof zServicesLoginRequest>) {
     const { data: response } = await login({
-      email: data.email,
-      password: data.password,
+      body: {
+        email: data.email,
+        password: data.password,
+      },
     })
 
     auth.setUser(response?.user ?? null)

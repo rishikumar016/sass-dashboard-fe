@@ -1,5 +1,4 @@
 import { format, isSameMonth, isSameYear } from 'date-fns'
-import { useState } from 'react'
 import { type ColumnDef } from '@tanstack/react-table'
 import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { ModelsRole } from '@varaha-erp/typescript-sdk'
@@ -13,7 +12,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
+  // SelectValue,
 } from '@/components/ui/select'
 import { callTypes } from '../data/data'
 import { PredefinedRoles } from '../data/data'
