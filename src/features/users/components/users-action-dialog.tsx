@@ -97,34 +97,47 @@ type UserActionDialogProps = {
   currentRow?: User
   open: boolean
   onOpenChange: (open: boolean) => void
+  mode?: 'add' | 'edit' | 'duplicate'
 }
 
 export function UsersActionDialog({
   currentRow,
   open,
   onOpenChange,
+  mode = 'add',
 }: UserActionDialogProps) {
-  const isEdit = !!currentRow
+  const isEdit = mode === 'edit' && !!currentRow
+  const isDuplicate = mode === 'duplicate' && !!currentRow
   const form = useForm<UserForm>({
     resolver: zodResolver(formSchema),
-    defaultValues: isEdit
-      ? {
-          ...currentRow,
-          password: '',
-          confirmPassword: '',
-          isEdit,
-        }
-      : {
-          firstName: '',
-          lastName: '',
-          username: '',
-          email: '',
-          role: '',
-          phoneNumber: '',
-          password: '',
-          confirmPassword: '',
-          isEdit,
-        },
+    defaultValues:
+      isEdit
+        ? {
+            ...currentRow,
+            password: '',
+            confirmPassword: '',
+            isEdit,
+          }
+        : isDuplicate
+          ? {
+              ...currentRow,
+              username: `${currentRow.username}_copy`,
+              email: `copy_${currentRow.email}`,
+              password: '',
+              confirmPassword: '',
+              isEdit: false,
+            }
+          : {
+              firstName: '',
+              lastName: '',
+              username: '',
+              email: '',
+              role: '',
+              phoneNumber: '',
+              password: '',
+              confirmPassword: '',
+              isEdit: false,
+            },
   })
 
   const onSubmit = (values: UserForm) => {
@@ -145,9 +158,19 @@ export function UsersActionDialog({
     >
       <DialogContent className='sm:max-w-lg'>
         <DialogHeader className='text-start'>
-          <DialogTitle>{isEdit ? 'Edit User' : 'Add New User'}</DialogTitle>
+          <DialogTitle>
+            {isEdit
+              ? 'Edit User'
+              : isDuplicate
+                ? 'Duplicate User'
+                : 'Add New User'}
+          </DialogTitle>
           <DialogDescription>
-            {isEdit ? 'Update the user here. ' : 'Create new user here. '}
+            {isEdit
+              ? 'Update the user here. '
+              : isDuplicate
+                ? 'Create a copy of this user. '
+                : 'Create new user here. '}
             Click save when you&apos;re done.
           </DialogDescription>
         </DialogHeader>

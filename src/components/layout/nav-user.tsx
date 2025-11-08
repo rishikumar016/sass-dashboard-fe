@@ -25,7 +25,6 @@ export function NavUser() {
 
   // Get the current user from the loader data
   const { user } = useLoaderData({ from: '/_authenticated' })
-  console.log(user)
 
   return (
     <>
