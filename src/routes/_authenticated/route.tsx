@@ -10,7 +10,14 @@ import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 export const Route = createFileRoute('/_authenticated')({
   component: AuthenticatedLayout,
 
-  loader: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
+    const { accessToken, refreshToken } = context.authGet()
+    const token = accessToken || refreshToken
+    if (!token) {
+      throw redirect({ to: '/sign-in', search: { redirect: location.href } })
+    }
+
+    // Load user data BEFORE child routes check permissions
     const { setUser } = useAuthStore.getState().auth
 
     const user = await context.queryClient.ensureQueryData({
@@ -21,17 +28,16 @@ export const Route = createFileRoute('/_authenticated')({
       }),
       queryKey: getAuthMeQueryKey(),
     })
+
     if (user.data) {
       setUser(user.data)
     }
-    return { user: user.data }
   },
 
-  beforeLoad: async ({ context, location }) => {
-    const { accessToken, refreshToken } = context.authGet()
-    const token = accessToken || refreshToken
-    if (!token) {
-      throw redirect({ to: '/sign-in', search: { redirect: location.href } })
-    }
+  loader: async () => {
+    // User is already loaded in beforeLoad, just return it for components that use useLoaderData
+    const { user } = useAuthStore.getState().auth
+
+    return { user }
   },
 })

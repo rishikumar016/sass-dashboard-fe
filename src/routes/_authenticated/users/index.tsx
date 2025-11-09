@@ -2,6 +2,7 @@ import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { Users } from '@/features/users'
 import { PredefinedRoles } from '@/features/users/data/data'
+import { requirePermissions } from '@/lib/route-guards'
 
 const usersSearchSchema = z.object({
   page: z.number().optional().catch(1),
@@ -28,12 +29,6 @@ const usersSearchSchema = z.object({
 export const Route = createFileRoute('/_authenticated/users/')({
   validateSearch: usersSearchSchema,
   component: Users,
-  // before load check if the user has the permission to access the users page
-  beforeLoad: async ({ context }) => {
-    const { user } = context.authGet()
-    console.log(user?.role?.name)
-    // if (user?.role?.name?.toLowerCase() !== 'superadmin') {
-    //   throw redirect({ to: '/' })
-    // }
-  },
+  // Protect route: requires 'user:read' permission
+  beforeLoad: requirePermissions('/users'),
 })

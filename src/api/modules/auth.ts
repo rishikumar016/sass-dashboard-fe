@@ -27,6 +27,7 @@ export function createAuthHooks() {
         onSettled: () => {
           toast.success('Logged out successfully')
           navigate({ to: '/sign-in' })
+          window.location.reload()
         },
       })
     },

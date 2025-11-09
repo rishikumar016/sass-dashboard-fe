@@ -6,6 +6,7 @@ import { ModelsRole } from '@varaha-erp/typescript-sdk'
 import { toast } from 'sonner'
 import { useRoles } from '@/api/others/roles-query'
 import { cn } from '@/lib/utils'
+import { usePermissions } from '@/hooks/use-permissions'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -23,7 +24,12 @@ import { DataTableRowActions } from './data-table-row-actions'
 
 // Component for Role cell with dropdown
 function RoleCell({ user }: { user: ModelsUser }) {
-  const ENABLE_ROLE_DROPDOWN = true
+  const permissions = usePermissions()
+
+  const canAddUser = permissions.can('user:create')
+  const canBulkImport = permissions.canAll(['user:create', 'user:update'])
+
+  const ENABLE_ROLE_DROPDOWN = canAddUser && canBulkImport
   const { useUpdateUser } = useApi()
   const { mutateAsync: updateUser } = useUpdateUser()
   const { data: rolesData } = useRoles()
@@ -40,7 +46,7 @@ function RoleCell({ user }: { user: ModelsUser }) {
     return null
   }
 
-  const handleRoleChange = async (newRoleName: string) => {
+  const handleRoleChange = (newRoleName: string) => {
     if (!user.id) return
 
     // Find the role ID from the API roles data
@@ -52,7 +58,7 @@ function RoleCell({ user }: { user: ModelsUser }) {
     )
     const displayName = predefinedRole?.label || newRoleName
 
-    await toast.promise(
+    toast.promise(
       updateUser({
         path: {
           id: user.id,

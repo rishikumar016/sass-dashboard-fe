@@ -21,6 +21,7 @@ dist-ssr
 /build
 /.next/
 /out/
+/docs/
 
 # misc
 *.local

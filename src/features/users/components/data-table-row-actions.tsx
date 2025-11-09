@@ -26,6 +26,8 @@ import {
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { PredefinedRoles } from '../data/data'
+import { usePermissions } from '@/hooks/use-permissions'
+import { cn } from '@/lib/utils'
 
 const StatusOptions = [
   { value: 'Active', label: 'Active', color: 'text-green-600' },
@@ -37,6 +39,9 @@ type DataTableRowActionsProps = {
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
+  const permissions = usePermissions()
+  const canAllActions = permissions.canAll(['user:update', 'user:delete', 'user:delete'])
+
   const { openDialog } = useDialog()
   const user = row.original
   const { useDeleteUser, useReactivateUser, useResetPassword, useUpdateUser } =
@@ -55,7 +60,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     }
   }
 
-  const handleRoleChange = async (roleId: string) => {
+  const handleRoleChange = (roleId: string) => {
     if (!user.id) return
 
     // Find the role name for the toast message
@@ -82,7 +87,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     )
   }
 
-  const handleStatusChange = async (statusValue: string) => {
+  const handleStatusChange = (statusValue: string) => {
     if (!user.id) return
 
     const statusAction =
@@ -102,7 +107,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     )
   }
 
-  const handleResetPassword = async () => {
+  const handleResetPassword = () => {
     if (!user.id) return
 
     // Generate a temporary password
@@ -130,7 +135,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   return (
-    <div className='flex items-center gap-2'>
+    <div className={cn('flex items-center gap-2', !canAllActions && 'hidden')}>
       <Button
         variant='ghost'
         size='icon'
