@@ -25,9 +25,8 @@ import {
   DropdownMenuTrigger,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
+import { Can } from '@/components/auth/can'
 import { PredefinedRoles } from '../data/data'
-import { usePermissions } from '@/hooks/use-permissions'
-import { cn } from '@/lib/utils'
 
 const StatusOptions = [
   { value: 'Active', label: 'Active', color: 'text-green-600' },
@@ -39,9 +38,6 @@ type DataTableRowActionsProps = {
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
-  const permissions = usePermissions()
-  const canAllActions = permissions.canAll(['user:update', 'user:delete', 'user:delete'])
-
   const { openDialog } = useDialog()
   const user = row.original
   const { useDeleteUser, useReactivateUser, useResetPassword, useUpdateUser } =
@@ -135,106 +131,109 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   return (
-    <div className={cn('flex items-center gap-2', !canAllActions && 'hidden')}>
-      <Button
-        variant='ghost'
-        size='icon'
-        className='h-8 w-8'
-        onClick={() => openDialog('usersEdit', { user, mode: 'edit' })}
-      >
-        <UserPen className='h-4 w-4' />
-        <span className='sr-only'>Edit user</span>
-      </Button>
+    <Can permissions={['user:update', 'user:delete', 'user:delete']}>
+      <div className='flex items-center gap-2'>
+        <Button
+          variant='ghost'
+          size='icon'
+          className='h-8 w-8'
+          onClick={() => openDialog('usersEdit', { user, mode: 'edit' })}
+        >
+          <UserPen className='h-4 w-4' />
+          <span className='sr-only'>Edit user</span>
+        </Button>
 
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant='ghost'
-            className='data-[state=open]:bg-muted flex h-8 w-8 p-0'
-          >
-            <DotsHorizontalIcon className='h-4 w-4' />
-            <span className='sr-only'>Open menu</span>
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className='w-[200px]'>
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          <DropdownMenuItem
-            onClick={() => openDialog('usersEdit', { user, mode: 'edit' })}
-          >
-            <UserPen className='mr-2 h-4 w-4' />
-            Edit user
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleCopyUserId}>
-            <Copy className='mr-2 h-4 w-4' />
-            Copy user ID
-          </DropdownMenuItem>
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant='ghost'
+              className='data-[state=open]:bg-muted flex h-8 w-8 p-0'
+            >
+              <DotsHorizontalIcon className='h-4 w-4' />
+              <span className='sr-only'>Open menu</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align='end' className='w-[200px]'>
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuItem
+              onClick={() => openDialog('usersEdit', { user, mode: 'edit' })}
+            >
+              <UserPen className='mr-2 h-4 w-4' />
+              Edit user
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleCopyUserId}>
+              <Copy className='mr-2 h-4 w-4' />
+              Copy user ID
+            </DropdownMenuItem>
 
-          <DropdownMenuSeparator />
+            <DropdownMenuSeparator />
 
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <ShieldCheck className='mr-2 h-4 w-4' />
-              <span>Change Role</span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className='w-[200px]'>
-              {rolesData?.data.map((role) => {
-                // Find matching predefined role for icon and label
-                const predefinedRole = PredefinedRoles.find(
-                  (pr) => pr.value === role.name
-                )
-                const Icon = predefinedRole?.icon
-                const isCurrentRole = (user.role as ModelsRole)?.id === role.id
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <ShieldCheck className='mr-2 h-4 w-4' />
+                <span>Change Role</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className='w-[200px]'>
+                {rolesData?.data.map((role) => {
+                  // Find matching predefined role for icon and label
+                  const predefinedRole = PredefinedRoles.find(
+                    (pr) => pr.value === role.name
+                  )
+                  const Icon = predefinedRole?.icon
+                  const isCurrentRole =
+                    (user.role as ModelsRole)?.id === role.id
 
-                return (
+                  return (
+                    <DropdownMenuItem
+                      key={role.id}
+                      onClick={() => handleRoleChange(role.id || '')}
+                      disabled={isCurrentRole}
+                    >
+                      {Icon && <Icon className='mr-2 h-4 w-4' />}
+                      {predefinedRole?.label || role.name}
+                    </DropdownMenuItem>
+                  )
+                })}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <CircleDot className='mr-2 h-4 w-4' />
+                <span>Change Status</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className='w-[160px]'>
+                {StatusOptions.map((status) => (
                   <DropdownMenuItem
-                    key={role.id}
-                    onClick={() => handleRoleChange(role.id || '')}
-                    disabled={isCurrentRole}
+                    key={status.value}
+                    onClick={() => handleStatusChange(status.value)}
+                    disabled={user.status === status.value}
                   >
-                    {Icon && <Icon className='mr-2 h-4 w-4' />}
-                    {predefinedRole?.label || role.name}
+                    <CircleDot className={`mr-2 h-4 w-4 ${status.color}`} />
+                    {status.label}
                   </DropdownMenuItem>
-                )
-              })}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
 
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <CircleDot className='mr-2 h-4 w-4' />
-              <span>Change Status</span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className='w-[160px]'>
-              {StatusOptions.map((status) => (
-                <DropdownMenuItem
-                  key={status.value}
-                  onClick={() => handleStatusChange(status.value)}
-                  disabled={user.status === status.value}
-                >
-                  <CircleDot className={`mr-2 h-4 w-4 ${status.color}`} />
-                  {status.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+            <DropdownMenuSeparator />
 
-          <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleResetPassword}>
+              <KeyRound className='mr-2 h-4 w-4' />
+              Reset Password
+            </DropdownMenuItem>
 
-          <DropdownMenuItem onClick={handleResetPassword}>
-            <KeyRound className='mr-2 h-4 w-4' />
-            Reset Password
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            onClick={() => openDialog('usersDelete', { user })}
-            className='text-red-600 focus:text-red-600'
-          >
-            <Trash2 className='mr-2 h-4 w-4' />
-            Delete user
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => openDialog('usersDelete', { user })}
+              className='text-red-600 focus:text-red-600'
+            >
+              <Trash2 className='mr-2 h-4 w-4' />
+              Delete user
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </Can>
   )
 }

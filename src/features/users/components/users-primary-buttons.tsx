@@ -1,22 +1,14 @@
 import { UserPlus, Upload } from 'lucide-react'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
-import { usePermissions } from '@/hooks/use-permissions'
+import { Can } from '@/components/auth/can'
 
 export function UsersPrimaryButtons() {
   const { openDialog } = useDialog()
-  const permissions = usePermissions()
-
-  const canAddUser = permissions.can('user:create')
-  const canBulkImport = permissions.canAll(['user:create', 'user:update'])
-
-  if (!canAddUser && !canBulkImport) {
-    return null
-  }
 
   return (
     <div className='flex gap-2'>
-      {canBulkImport && (
+      <Can permissions={['user:create', 'user:update']}>
         <Button
           variant='outline'
           className='space-x-1'
@@ -24,15 +16,15 @@ export function UsersPrimaryButtons() {
         >
           <span>Bulk Import</span> <Upload size={18} />
         </Button>
-      )}
-      {canAddUser && (
+      </Can>
+      <Can permission='user:create'>
         <Button
           className='space-x-1'
           onClick={() => openDialog('usersAdd', { mode: 'add' })}
         >
           <span>Add User</span> <UserPlus size={18} />
         </Button>
-      )}
+      </Can>
     </div>
   )
 }

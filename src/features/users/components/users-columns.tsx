@@ -6,7 +6,6 @@ import { ModelsRole } from '@varaha-erp/typescript-sdk'
 import { toast } from 'sonner'
 import { useRoles } from '@/api/others/roles-query'
 import { cn } from '@/lib/utils'
-import { usePermissions } from '@/hooks/use-permissions'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -16,6 +15,7 @@ import {
   SelectTrigger,
   // SelectValue,
 } from '@/components/ui/select'
+import { Can } from '@/components/auth/can'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
 import { callTypes } from '../data/data'
@@ -24,12 +24,6 @@ import { DataTableRowActions } from './data-table-row-actions'
 
 // Component for Role cell with dropdown
 function RoleCell({ user }: { user: ModelsUser }) {
-  const permissions = usePermissions()
-
-  const canAddUser = permissions.can('user:create')
-  const canBulkImport = permissions.canAll(['user:create', 'user:update'])
-
-  const ENABLE_ROLE_DROPDOWN = canAddUser && canBulkImport
   const { useUpdateUser } = useApi()
   const { mutateAsync: updateUser } = useUpdateUser()
   const { data: rolesData } = useRoles()
@@ -75,47 +69,47 @@ function RoleCell({ user }: { user: ModelsUser }) {
     )
   }
 
-  // Badge only view (original)
-  if (!ENABLE_ROLE_DROPDOWN) {
-    return (
-      <Badge variant='outline' className={cn('gap-1.5', userType.badgeClass)}>
-        {userType.icon && <userType.icon size={14} />}
-        {userType.label}
-      </Badge>
-    )
-  }
-
-  // Dropdown view (new)
+  // Use Can component for conditional rendering
   return (
-    <Select value={roleName} onValueChange={handleRoleChange}>
-      <SelectTrigger className='h-9 w-[180px] gap-2'>
-        <div className='flex items-center gap-2 overflow-hidden text-xs'>
-          {userType.icon && <userType.icon size={16} className='shrink-0' />}
-          <span className='truncate'>{userType.label}</span>
-        </div>
-      </SelectTrigger>
-      <SelectContent>
-        {rolesData?.data.map((roleOption) => {
-          const predefinedRole = PredefinedRoles.find(
-            (pr) => pr.value === roleOption.name
-          )
-          const isCurrentRole = roleOption.name === roleName
+    <Can
+      permissions={['user:create', 'user:update']}
+      fallback={
+        <Badge variant='outline' className={cn('gap-1.5', userType.badgeClass)}>
+          {userType.icon && <userType.icon size={14} />}
+          {userType.label}
+        </Badge>
+      }
+    >
+      <Select value={roleName} onValueChange={handleRoleChange}>
+        <SelectTrigger className='h-9 w-[180px] gap-2'>
+          <div className='flex items-center gap-2 overflow-hidden text-xs'>
+            {userType.icon && <userType.icon size={16} className='shrink-0' />}
+            <span className='truncate'>{userType.label}</span>
+          </div>
+        </SelectTrigger>
+        <SelectContent>
+          {rolesData?.data.map((roleOption) => {
+            const predefinedRole = PredefinedRoles.find(
+              (pr) => pr.value === roleOption.name
+            )
+            const isCurrentRole = roleOption.name === roleName
 
-          return (
-            <SelectItem
-              key={roleOption.id}
-              value={roleOption.name || ''}
-              disabled={isCurrentRole}
-            >
-              <div className='flex items-center gap-2'>
-                {predefinedRole?.icon && <predefinedRole.icon size={16} />}
-                <span>{predefinedRole?.label || roleOption.name}</span>
-              </div>
-            </SelectItem>
-          )
-        })}
-      </SelectContent>
-    </Select>
+            return (
+              <SelectItem
+                key={roleOption.id}
+                value={roleOption.name || ''}
+                disabled={isCurrentRole}
+              >
+                <div className='flex items-center gap-2'>
+                  {predefinedRole?.icon && <predefinedRole.icon size={16} />}
+                  <span>{predefinedRole?.label || roleOption.name}</span>
+                </div>
+              </SelectItem>
+            )
+          })}
+        </SelectContent>
+      </Select>
+    </Can>
   )
 }
 
