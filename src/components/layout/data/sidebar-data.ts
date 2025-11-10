@@ -1,28 +1,35 @@
 import {
-  Construction,
-  LayoutDashboard,
-  Monitor,
-  Bug,
-  ListTodo,
-  FileX,
-  HelpCircle,
-  Lock,
-  Bell,
-  Package,
-  Palette,
-  ServerOff,
-  Settings,
-  Wrench,
-  UserCog,
-  UserX,
-  Users,
-  MessagesSquare,
-  ShieldCheck,
+  ArrowLeftRight,
   AudioWaveform,
+  BarChart3,
+  Boxes,
+  Box,
+  Building2,
+  Calculator,
+  CheckCircle2,
+  ClipboardCheck,
+  ClipboardList,
+  Cog,
   Command,
+  Database,
+  Factory,
+  FileText,
+  FileX,
   GalleryVerticalEnd,
+  GitBranch,
+  ListTree,
+  Package,
+  Route,
+  Settings,
+  Shapes,
+  ShieldCheck,
+  SlidersHorizontal,
+  Star,
+  Store,
+  Timer,
+  UserCog,
+  Users,
 } from 'lucide-react'
-import { ClerkLogo } from '@/assets/clerk-logo'
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
@@ -50,154 +57,240 @@ export const sidebarData: SidebarData = {
   ],
   navGroups: [
     {
-      title: 'General',
+      title: '🧩 General',
+
+      // icon: Users,
       items: [
-        {
-          title: 'Dashboard',
-          url: '/',
-          icon: LayoutDashboard,
-        },
-        {
-          title: 'Tasks',
-          url: '/tasks',
-          icon: ListTodo,
-        },
-        {
-          title: 'Apps',
-          url: '/apps',
-          icon: Package,
-        },
-        {
-          title: 'Chats',
-          url: '/chats',
-          badge: '3',
-          icon: MessagesSquare,
-        },
         {
           title: 'Users',
           url: '/users',
           icon: Users,
         },
         {
-          title: 'Secured by Clerk',
-          icon: ClerkLogo,
-          items: [
-            {
-              title: 'Sign In',
-              url: '/clerk/sign-in',
-            },
-            {
-              title: 'Sign Up',
-              url: '/clerk/sign-up',
-            },
-            {
-              title: 'User Management',
-              url: '/clerk/user-management',
-            },
-          ],
-        },
-      ],
-    },
-    {
-      title: 'Pages',
-      items: [
-        {
-          title: 'Auth',
+          title: 'Roles & Permissions',
+          url: '/roles',
           icon: ShieldCheck,
-          items: [
-            {
-              title: 'Sign In',
-              url: '/sign-in',
-            },
-            {
-              title: 'Sign In (2 Col)',
-              url: '/sign-in-2',
-            },
-            {
-              title: 'Sign Up',
-              url: '/sign-up',
-            },
-            {
-              title: 'Forgot Password',
-              url: '/forgot-password',
-            },
-            {
-              title: 'OTP',
-              url: '/otp',
-            },
-          ],
         },
         {
-          title: 'Errors',
-          icon: Bug,
+          title: 'Departments',
+          url: '/departments',
+          icon: Building2,
+        },
+        {
+          title: 'Artifact Masters',
+          url: '/artifact-masters',
+          icon: Box,
+        },
+        {
+          title: 'Work Centers',
+          url: '/work-centers',
+          icon: Factory,
+        },
+        {
+          title: 'Processes',
+          url: '/processes',
+          icon: GitBranch,
+        },
+        {
+          title: 'BOM',
+          url: '/bom',
+          icon: ListTree,
+        },
+        {
+          title: 'Routings',
+          url: '/routings',
+          icon: Route,
+        },
+      ],
+    },
+    {
+      title: '📦 Inventory & Materials',
+      items: [
+        {
+          title: 'Inventory & Materials',
+          icon: Boxes,
           items: [
             {
-              title: 'Unauthorized',
-              url: '/errors/unauthorized',
-              icon: Lock,
+              title: 'Items',
+              url: '/inventory/items',
+              icon: Package,
             },
             {
-              title: 'Forbidden',
-              url: '/errors/forbidden',
-              icon: UserX,
+              title: 'Stock Overview',
+              url: '/inventory/stock-overview',
+              icon: BarChart3,
             },
             {
-              title: 'Not Found',
-              url: '/errors/not-found',
-              icon: FileX,
+              title: 'Transfers',
+              url: '/inventory/transfers',
+              icon: ArrowLeftRight,
             },
             {
-              title: 'Internal Server Error',
-              url: '/errors/internal-server-error',
-              icon: ServerOff,
+              title: 'Adjustments',
+              url: '/inventory/adjustments',
+              icon: SlidersHorizontal,
             },
             {
-              title: 'Maintenance Error',
-              url: '/errors/maintenance-error',
-              icon: Construction,
+              title: 'Cost Planning',
+              url: '/inventory/cost-planning',
+              icon: Calculator,
+            },
+            {
+              title: 'Molds',
+              url: '/inventory/molds',
+              icon: Shapes,
             },
           ],
         },
       ],
     },
     {
-      title: 'Other',
+      title: '💼 Procurement',
       items: [
         {
-          title: 'Settings',
-          icon: Settings,
+          title: 'Procurement',
+          icon: ClipboardList,
           items: [
             {
-              title: 'Profile',
-              url: '/settings',
+              title: 'Purchase Orders',
+              url: '/procurement/purchase-orders',
+              icon: ClipboardList,
+            },
+            {
+              title: 'Vendors',
+              url: '/procurement/vendors',
+              icon: Store,
+            },
+            {
+              title: 'Vendor Evaluations',
+              url: '/procurement/vendor-evaluations',
+              icon: Star,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: '🧰 Production',
+      items: [
+        {
+          title: 'Production',
+          icon: Factory,
+          items: [
+            {
+              title: 'Work Orders',
+              url: '/production/work-orders',
+              icon: ClipboardCheck,
+            },
+            {
+              title: 'Operations',
+              url: '/production/operations',
+              icon: Cog,
+            },
+            {
+              title: 'Job Assignments',
+              url: '/production/job-assignments',
               icon: UserCog,
             },
             {
-              title: 'Account',
-              url: '/settings/account',
-              icon: Wrench,
-            },
-            {
-              title: 'Appearance',
-              url: '/settings/appearance',
-              icon: Palette,
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: Bell,
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: Monitor,
+              title: 'Time Logs',
+              url: '/production/time-logs',
+              icon: Timer,
             },
           ],
         },
+      ],
+    },
+    {
+      title: '🧪 Quality & Inspection',
+      items: [
         {
-          title: 'Help Center',
-          url: '/help-center',
-          icon: HelpCircle,
+          title: 'Quality & Inspection',
+          icon: ShieldCheck,
+          items: [
+            {
+              title: 'Inspection Plans',
+              url: '/quality/inspection-plans',
+              icon: ClipboardCheck,
+            },
+            {
+              title: 'Checkpoints',
+              url: '/quality/checkpoints',
+              icon: ShieldCheck,
+            },
+            {
+              title: 'NCRs',
+              url: '/quality/ncrs',
+              icon: FileX,
+            },
+            {
+              title: 'Approvals',
+              url: '/quality/approvals',
+              icon: CheckCircle2,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: '📈 Reports & Analytics',
+      items: [
+        {
+          title: 'Reports & Analytics',
+          icon: BarChart3,
+          items: [
+            {
+              title: 'Production',
+              url: '/reports/production',
+              icon: BarChart3,
+            },
+            {
+              title: 'Procurement',
+              url: '/reports/procurement',
+              icon: ClipboardList,
+            },
+            {
+              title: 'Inventory',
+              url: '/reports/inventory',
+              icon: Boxes,
+            },
+            {
+              title: 'Quality',
+              url: '/reports/quality',
+              icon: CheckCircle2,
+            },
+            {
+              title: 'Cost',
+              url: '/reports/cost',
+              icon: Calculator,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: '⚙️ System Administration',
+      items: [
+        {
+          title: 'System Administration',
+          icon: Settings,
+          items: [
+            {
+              title: 'Settings',
+              url: '/admin/settings',
+              icon: Settings,
+            },
+            {
+              title: 'Backup & Restore',
+              url: '/admin/backup-restore',
+              icon: Database,
+            },
+            {
+              title: 'Audit Logs',
+              url: '/admin/audit-logs',
+              icon: FileText,
+            },
+          ],
         },
       ],
     },
