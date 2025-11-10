@@ -1,7 +1,7 @@
 /* eslint-disable no-use-before-define */
-import { createFileRoute, useLoaderData } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { useRoles } from '@/api/others/roles-query'
+// import { useRoles } from '@/api/others/roles-query'
 import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
 
@@ -20,22 +20,24 @@ function RouteComponent() {
 
 const Test = () => {
   const { openDialog } = useDialog()
-  const { useUser, useUpdateCurrentUser, useUpdateUser } = useApi()
+  const { useUser, useUpdateCurrentUser, useUpdateUser, useDepartments } =
+    useApi()
   const { data: user, refetch } = useUser()
   const { mutate: updateCurrentUserMutation } = useUpdateCurrentUser()
   const { mutate: updateUserMutation } = useUpdateUser()
-
+  const { data: departments } = useDepartments()
+  console.log('Departments:', departments)
   // Fetch roles using TanStack Query
-  const { data: rolesData } = useRoles()
+  // const { data: rolesData } = useRoles()
 
-  // Get the current user from the loader data
-  const { user: currentUser } = useLoaderData({ from: '/_authenticated' })
+  // // Get the current user from the loader data
+  // const { user: currentUser } = useLoaderData({ from: '/_authenticated' })
 
-  console.log('Current User:', currentUser)
-  console.log(
-    'Roles Data:',
-    rolesData?.data.map((role) => role.name)
-  )
+  // console.log('Current User:', currentUser)
+  // console.log(
+  //   'Roles Data:',
+  //   rolesData?.data.map((role) => role.name)
+  // )
 
   function openDemoDialog() {
     openDialog('deleteDialog', {

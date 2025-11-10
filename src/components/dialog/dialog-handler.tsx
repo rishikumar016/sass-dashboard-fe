@@ -6,6 +6,7 @@ import { DeleteDialog } from '@/components/dialog/delete-dialog'
 import { UsersActionDialog } from '@/features/users/components/users-action-dialog'
 import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
 import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-import-dialog'
+import { DepartmentsActionDialog } from '@/features/departments/components/departments-action-dialog'
 import React from 'react'
 
 export type DialogType = 
@@ -14,7 +15,8 @@ export type DialogType =
   | 'usersEdit'
   | 'usersDelete'
   | 'usersBulkImport'
-
+  | 'departmentsAdd'
+  | 'departmentsEdit'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{ dialogId?: string; dialogData?: any }>
 }
@@ -25,6 +27,8 @@ const dialogContentComponents: DialogContentComponents = {
   usersEdit: UsersActionDialog,
   usersDelete: UsersDeleteDialog,
   usersBulkImport: UsersBulkImportDialog,
+  departmentsAdd: DepartmentsActionDialog,
+  departmentsEdit: DepartmentsActionDialog,
 }
 
 export const DialogHandler = () => {
