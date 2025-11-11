@@ -48,6 +48,8 @@ type DepartmentsActionDialogProps = {
   dialogData?: {
     department?: ModelsDepartment
     mode?: 'add' | 'edit'
+    parentId?: string
+    parentName?: string
   }
 }
 
@@ -75,7 +77,7 @@ export function DepartmentsActionDialog({
         name: '',
         code: '',
         description: '',
-        parent_id: undefined,
+        parent_id: dialogData?.parentId || undefined,
         is_active: true as const,
       }
     }
@@ -168,6 +170,16 @@ export function DepartmentsActionDialog({
                 <h3 className='text-muted-foreground text-sm font-semibold tracking-wide uppercase'>
                   Department Information
                 </h3>
+
+                {dialogData?.parentName && !isEdit ? (
+                  <div className='rounded-lg border border-muted bg-muted/30 p-3 text-sm text-muted-foreground'>
+                    New department will be nested under{' '}
+                    <span className='font-medium text-foreground'>
+                      {dialogData.parentName}
+                    </span>
+                    .
+                  </div>
+                ) : null}
 
                 <FormField
                   control={form.control}
