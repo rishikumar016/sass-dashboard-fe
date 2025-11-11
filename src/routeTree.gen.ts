@@ -23,6 +23,7 @@ import { Route as authSignInRouteImport } from './routes/(auth)/sign-in'
 import { Route as authOtpRouteImport } from './routes/(auth)/otp'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
+import { Route as AuthenticatedWorkCentersIndexRouteImport } from './routes/_authenticated/work-centers/index'
 import { Route as AuthenticatedUsersIndexRouteImport } from './routes/_authenticated/users/index'
 import { Route as AuthenticatedTestIndexRouteImport } from './routes/_authenticated/test/index'
 import { Route as AuthenticatedTasksIndexRouteImport } from './routes/_authenticated/tasks/index'
@@ -106,6 +107,12 @@ const AuthenticatedSettingsRouteRoute =
   AuthenticatedSettingsRouteRouteImport.update({
     id: '/settings',
     path: '/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkCentersIndexRoute =
+  AuthenticatedWorkCentersIndexRouteImport.update({
+    id: '/work-centers/',
+    path: '/work-centers/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedUsersIndexRoute = AuthenticatedUsersIndexRouteImport.update({
@@ -216,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/test': typeof AuthenticatedTestIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/work-centers': typeof AuthenticatedWorkCentersIndexRoute
 }
 export interface FileRoutesByTo {
   '/forbidden': typeof ForbiddenRoute
@@ -244,6 +252,7 @@ export interface FileRoutesByTo {
   '/tasks': typeof AuthenticatedTasksIndexRoute
   '/test': typeof AuthenticatedTestIndexRoute
   '/users': typeof AuthenticatedUsersIndexRoute
+  '/work-centers': typeof AuthenticatedWorkCentersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -275,6 +284,7 @@ export interface FileRoutesById {
   '/_authenticated/tasks/': typeof AuthenticatedTasksIndexRoute
   '/_authenticated/test/': typeof AuthenticatedTestIndexRoute
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
+  '/_authenticated/work-centers/': typeof AuthenticatedWorkCentersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/test'
     | '/users'
+    | '/work-centers'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forbidden'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/test'
     | '/users'
+    | '/work-centers'
   id:
     | '__root__'
     | '/_authenticated'
@@ -364,6 +376,7 @@ export interface FileRouteTypes {
     | '/_authenticated/tasks/'
     | '/_authenticated/test/'
     | '/_authenticated/users/'
+    | '/_authenticated/work-centers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AuthenticatedSettingsRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/work-centers/': {
+      id: '/_authenticated/work-centers/'
+      path: '/work-centers'
+      fullPath: '/work-centers'
+      preLoaderRoute: typeof AuthenticatedWorkCentersIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/users/': {
@@ -617,6 +637,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTasksIndexRoute: typeof AuthenticatedTasksIndexRoute
   AuthenticatedTestIndexRoute: typeof AuthenticatedTestIndexRoute
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
+  AuthenticatedWorkCentersIndexRoute: typeof AuthenticatedWorkCentersIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -632,6 +653,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTasksIndexRoute: AuthenticatedTasksIndexRoute,
   AuthenticatedTestIndexRoute: AuthenticatedTestIndexRoute,
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
+  AuthenticatedWorkCentersIndexRoute: AuthenticatedWorkCentersIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
