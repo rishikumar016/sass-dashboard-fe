@@ -199,9 +199,9 @@ function OverviewTab({
   node,
   userCount,
   stats,
-  availabilityMatrix,
-  availabilityDays,
-  availabilityShifts,
+  // availabilityMatrix,
+  // availabilityDays,
+  // availabilityShifts,
 }: OverviewTabProps) {
   const lastUpdated = node.updatedAt
     ? format(new Date(node.updatedAt), 'PPpp')
@@ -270,7 +270,7 @@ function OverviewTab({
         </Card>
       </div>
 
-      <div className='grid gap-4 lg:grid-cols-2'>
+      {/* <div className='grid gap-4 lg:grid-cols-2'>
         <Card>
           <CardHeader className='pb-2'>
             <CardTitle className='text-lg'>Hierarchy</CardTitle>
@@ -321,7 +321,7 @@ function OverviewTab({
             />
           </CardContent>
         </Card>
-      </div>
+      </div> */}
     </>
   )
 }
@@ -556,7 +556,7 @@ function AuditTab({ node }: AuditTabProps) {
         <ol className='relative space-y-6 border-s border-dashed border-border pl-6'>
           {events.map((event) => (
             <li key={event.title} className='relative'>
-              <span className='absolute -left-[13px] top-1 flex size-6 items-center justify-center rounded-full border border-border bg-card'>
+              <span className='absolute -left-[37px] top-1 flex size-6 items-center justify-center rounded-full border border-border bg-card'>
                 {event.icon}
               </span>
               <div className='flex flex-col gap-1'>

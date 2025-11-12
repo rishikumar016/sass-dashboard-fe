@@ -7,12 +7,12 @@ import {
   Search,
   Users,
 } from 'lucide-react'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Separator } from '@/components/ui/separator'
-import { cn } from '@/lib/utils'
 import {
   type DepartmentNode,
   type StatusFilter,
@@ -118,14 +118,14 @@ export function DepartmentHierarchyPanel({
   ]
 
   return (
-    <aside className='flex min-h-[540px] flex-col rounded-xl border border-border bg-card'>
-      <header className='flex flex-col gap-4 border-b border-border p-4'>
+    <aside className='border-border bg-card flex min-h-[540px] flex-col rounded-xl border'>
+      <header className='border-border flex flex-col gap-4 border-b p-4'>
         <div className='flex items-center justify-between gap-4'>
           <div>
-            <p className='text-sm font-medium text-muted-foreground'>
+            <p className='text-muted-foreground text-sm font-medium'>
               Departments
             </p>
-            <div className='mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
+            <div className='text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-xs'>
               <span>{rawNodes.length} total</span>
               <span aria-hidden>•</span>
               <span>{totalUsers} users mapped</span>
@@ -146,7 +146,7 @@ export function DepartmentHierarchyPanel({
         </div>
 
         <div className='relative'>
-          <Search className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+          <Search className='text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2' />
           <Input
             value={searchTerm}
             onChange={(event) => onSearchTermChange(event.target.value)}
@@ -170,12 +170,7 @@ export function DepartmentHierarchyPanel({
         </div>
 
         <div className='flex items-center gap-2'>
-          <Button
-            variant='ghost'
-            size='sm'
-            className='h-8'
-            onClick={expandAll}
-          >
+          <Button variant='ghost' size='sm' className='h-8' onClick={expandAll}>
             Expand all
           </Button>
           <Button
@@ -192,7 +187,7 @@ export function DepartmentHierarchyPanel({
       <ScrollArea className='flex-1 px-2 py-2'>
         <nav aria-label='Department hierarchy' className='space-y-1'>
           {filteredTree.length === 0 ? (
-            <div className='mx-2 mt-8 rounded-lg border border-dashed border-border bg-muted/30 p-6 text-center text-sm text-muted-foreground'>
+            <div className='border-border bg-muted/30 text-muted-foreground mx-2 mt-8 rounded-lg border border-dashed p-6 text-center text-sm'>
               No departments match the current filters.
             </div>
           ) : (
@@ -211,7 +206,7 @@ export function DepartmentHierarchyPanel({
         </nav>
       </ScrollArea>
 
-      <footer className='border-t border-border p-4'>
+      {/* <footer className='border-t border-border p-4'>
         <div className='space-y-2 text-xs text-muted-foreground'>
           <div className='flex items-center justify-between'>
             <span>Legend</span>
@@ -230,6 +225,12 @@ export function DepartmentHierarchyPanel({
             buttons to reorganize the hierarchy.
           </p>
         </div>
+      </footer> */}
+      <footer className='border-border border-t p-4'>
+        <p className='text-muted-foreground text-xs'>
+          Showing {filteredTree.length} departments (API total: {rawNodes.length}).
+          Adjust filters or search to refine the view.
+        </p>
       </footer>
     </aside>
   )
@@ -272,7 +273,7 @@ function TreeNode({
         className={cn(
           'group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 transition-colors',
           isSelected
-            ? 'bg-primary/10 text-primary-foreground ring-1 ring-primary/40 dark:text-primary'
+            ? 'bg-primary/10 text-primary-foreground ring-primary/40 dark:text-primary ring-1'
             : 'hover:bg-muted'
         )}
         style={{ paddingLeft: depthIndent + 8 }}
@@ -280,7 +281,7 @@ function TreeNode({
         {hasChildren ? (
           <button
             type='button'
-            className='flex size-7 items-center justify-center rounded-md transition-colors hover:bg-muted-foreground/10'
+            className='hover:bg-muted-foreground/10 flex size-7 items-center justify-center rounded-md transition-colors'
             onClick={(event) => {
               event.stopPropagation()
               onToggle(node.id)
@@ -294,24 +295,24 @@ function TreeNode({
             )}
           </button>
         ) : (
-          <span className='mx-3.5 block size-1.5 rounded-full bg-muted-foreground/40' />
+          <span className='bg-muted-foreground/40 mx-3.5 block size-1.5 rounded-full' />
         )}
 
         {hasChildren ? (
           isExpanded ? (
-            <FolderOpen className='size-4 text-primary' aria-hidden />
+            <FolderOpen className='text-primary size-4' aria-hidden />
           ) : (
-            <FolderGit2 className='size-4 text-primary' aria-hidden />
+            <FolderGit2 className='text-primary size-4' aria-hidden />
           )
         ) : (
-          <Users className='size-4 text-muted-foreground' aria-hidden />
+          <Users className='text-muted-foreground size-4' aria-hidden />
         )}
 
         <div className='flex min-w-0 flex-1 flex-col'>
           <div className='flex items-center gap-2'>
             <span className='truncate text-sm font-medium'>{node.name}</span>
             {node.code ? (
-              <span className='truncate rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-mono uppercase text-muted-foreground'>
+              <span className='bg-muted text-muted-foreground truncate rounded-md px-1.5 py-0.5 font-mono text-[11px] uppercase'>
                 {node.code}
               </span>
             ) : null}
@@ -322,7 +323,7 @@ function TreeNode({
               {node.isActive ? 'Active' : 'Inactive'}
             </Badge>
           </div>
-          <div className='flex items-center gap-2 text-xs text-muted-foreground'>
+          <div className='text-muted-foreground flex items-center gap-2 text-xs'>
             <span>{node.path.slice(0, -1).join(' › ') || 'Root'}</span>
             <span aria-hidden>•</span>
             <span>{userCount} users</span>
@@ -348,4 +349,3 @@ function TreeNode({
     </div>
   )
 }
-

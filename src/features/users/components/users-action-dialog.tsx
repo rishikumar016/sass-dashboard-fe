@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
+import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import '@varaha-erp/typescript-sdk/zod.gen'
 import {
   zServicesCreateUserRequest,
@@ -12,6 +13,7 @@ import {
 } from '@varaha-erp/typescript-sdk/zod.gen'
 import { UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
+import { useRoles } from '@/api/others/roles-query'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
@@ -38,9 +40,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { PasswordInput } from '@/components/password-input'
-import { useRoles } from '@/api/others/roles-query'
 import { PredefinedRoles } from '../data/data'
-import { ModelsUser } from '@varaha-erp/typescript-sdk'
 
 // Schema for creating new user (with password)
 const createUserSchema = zServicesCreateUserRequest
@@ -76,10 +76,14 @@ export function UsersActionDialog({
   const currentRow = dialogData?.user
   const mode = dialogData?.mode || 'add'
   const isEdit = mode === 'edit' && !!currentRow
-  const { useCreateUser, useUpdateUser } = useApi()
+  const { useCreateUser, useUpdateUser, useDepartments } = useApi()
   const { mutateAsync: createUser } = useCreateUser()
   const { mutateAsync: updateUser } = useUpdateUser()
-  
+
+  // Fetch departments from API
+  const { data: departmentsData, isLoading: departmentsLoading } =
+    useDepartments()
+
   // Fetch roles from API
   const { data: rolesData, isLoading: rolesLoading } = useRoles()
 
@@ -105,7 +109,7 @@ export function UsersActionDialog({
       employee_id: currentRow?.employee_id || '',
       department_id: currentRow?.department?.id || '',
       role_id: currentRow?.role?.id || '',
-      status: currentRow?.status as 'Active' | 'Inactive' || 'Active',
+      status: (currentRow?.status as 'Active' | 'Inactive') || 'Active',
       password: '',
       confirmPassword: '',
     }
@@ -290,34 +294,15 @@ export function UsersActionDialog({
                     </FormItem>
                   )}
                 />
-
-                <FormField
-                  control={form.control}
-                  name='department_id'
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        Department{' '}
-                        <span className='text-muted-foreground text-xs'>
-                          (Optional)
-                        </span>
-                      </FormLabel>
-                      <FormControl>
-                        <Input placeholder='Department ID' {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
 
               {/* Role & Permissions Section */}
               <div className='space-y-4'>
                 <h3 className='text-muted-foreground text-sm font-semibold tracking-wide uppercase'>
-                  Role & Permissions
+                  Status, Role & Department
                 </h3>
 
-                <div className='grid grid-cols-2 gap-4'>
+                <div className='grid grid-cols-3 gap-4'>
                   <FormField
                     control={form.control}
                     name='status'
@@ -356,7 +341,13 @@ export function UsersActionDialog({
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder={rolesLoading ? 'Loading roles...' : 'Select a role'} />
+                              <SelectValue
+                                placeholder={
+                                  rolesLoading
+                                    ? 'Loading roles...'
+                                    : 'Select a role'
+                                }
+                              />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -366,13 +357,56 @@ export function UsersActionDialog({
                                 (pr) => pr.value === role.name
                               )
                               const Icon = predefinedRole?.icon
-                              
+
                               return (
                                 <SelectItem key={role.id} value={role.id || ''}>
                                   <div className='flex items-center gap-2'>
                                     {Icon && <Icon className='h-4 w-4' />}
-                                    <span>{predefinedRole?.label || role.name}</span>
+                                    <span>
+                                      {predefinedRole?.label || role.name}
+                                    </span>
                                   </div>
+                                </SelectItem>
+                              )
+                            })}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name='department_id'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Department</FormLabel>
+                        <Select
+                          onValueChange={field.onChange}
+                          defaultValue={field.value}
+                          disabled={departmentsLoading}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue
+                                placeholder={
+                                  departmentsLoading
+                                    ? 'Loading departments...'
+                                    : 'Select a department'
+                                }
+                              />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {departmentsData?.data?.map((department) => {
+                              // Find matching predefined role for styling
+                              return (
+                                <SelectItem
+                                  key={department.id}
+                                  value={department.id || ''}
+                                >
+                                  {department.name}
                                 </SelectItem>
                               )
                             })}
