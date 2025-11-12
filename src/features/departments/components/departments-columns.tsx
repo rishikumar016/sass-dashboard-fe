@@ -1,5 +1,5 @@
 import { format, isSameMonth, isSameYear } from 'date-fns'
-import { type ColumnDef } from '@tanstack/react-table'
+import { Row, type ColumnDef } from '@tanstack/react-table'
 import { useApi } from '@/api'
 import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
 import { cn } from '@/lib/utils'
@@ -71,6 +71,29 @@ function StatusCell({ department }: { department: ModelsDepartment }) {
   )
 }
 
+const recursiveNameFilterFn = (row: Row<ModelsDepartment>, columnId: string, filterValue: string) => {
+  const node = row.original;
+  const query = filterValue.toLowerCase();
+
+  // Direct match
+  if ((node.name ?? '').toLowerCase().includes(query)) {
+    return true;
+  }
+
+  // Child match
+  // @ts-ignore
+  if (node.children?.length) {
+    // @ts-ignore
+    return node.children.some((child) =>
+      // @ts-ignore
+      recursiveNameFilterFn({ original: child }, columnId, filterValue)
+    );
+  }
+
+  return false;
+};
+
+
 declare module '@tanstack/react-table' {
   interface ColumnMeta<TData, TValue> {
     title?: string
@@ -127,6 +150,7 @@ export const departmentsColumns: ColumnDef<ModelsDepartment>[] = [
       return <LongText className='max-w-36'>{name}</LongText>
     },
     meta: { className: 'w-36' },
+    filterFn: recursiveNameFilterFn,
   },
   {
     accessorKey: 'description',
