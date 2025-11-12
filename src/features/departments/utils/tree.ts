@@ -6,6 +6,7 @@ export type DepartmentNode = {
   code?: string
   description?: string
   isActive: boolean
+  is_active: boolean
   createdAt?: string
   updatedAt?: string
   parentId?: string
@@ -45,6 +46,7 @@ export function buildDepartmentTree(departments: ModelsDepartment[]) {
       code: dept.code ?? undefined,
       description: dept.description ?? undefined,
       isActive: dept.is_active ?? true,
+      is_active: dept.is_active ?? true,
       createdAt: dept.created_at,
       updatedAt: dept.updated_at,
       parentId: dept.parent?.id ?? undefined,

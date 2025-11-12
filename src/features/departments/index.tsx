@@ -15,6 +15,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { DepartmentHierarchyPanel } from './components/department-hierarchy-panel'
 import { DepartmentWorkspace } from './components/department-workspace'
 import { DepartmentsPrimaryButtons } from './components/departments-primary-buttons'
+import { TreeDepartmentsTable } from './components/tree-departments-table'
 import { users as mockedUsers } from './data/users'
 import {
   buildDepartmentTree,
@@ -24,6 +25,9 @@ import {
   type DepartmentNode,
   type StatusFilter,
 } from './utils/tree'
+import { getRouteApi } from '@tanstack/react-router'
+
+const route = getRouteApi('/_authenticated/departments/')
 
 export function Departments() {
   const { useDepartments } = useApi()
@@ -34,6 +38,9 @@ export function Departments() {
     error,
     refetch,
   } = useDepartments()
+
+  const search = route.useSearch()
+  const navigate = route.useNavigate()
 
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
@@ -198,13 +205,19 @@ export function Departments() {
               </div>
 
               <div
-                className={cn(
-                  'grid gap-4',
-                  'lg:grid-cols-[minmax(320px,380px)_1fr]',
-                  'xl:grid-cols-[minmax(360px,420px)_1fr]'
-                )}
+                // className={cn(
+                //   'grid gap-4',
+                //   'lg:grid-cols-[minmax(320px,380px)_1fr]',
+                //   'xl:grid-cols-[minmax(360px,420px)_1fr]'
+                // )}
+                className='flex flex-1 flex-col gap-4 sm:gap-6'
               >
-                <DepartmentHierarchyPanel
+                <TreeDepartmentsTable
+                  data={roots}
+                  search={search}
+                  navigate={navigate}
+                />
+                {/* <DepartmentHierarchyPanel
                   nodes={roots}
                   rawNodes={allNodes}
                   selectedId={selectedDepartmentId}
@@ -214,16 +227,16 @@ export function Departments() {
                   statusFilter={statusFilter}
                   onStatusFilterChange={setStatusFilter}
                   userCounts={userCounts}
-                />
+                /> */}
 
-                <DepartmentWorkspace
+                {/* <DepartmentWorkspace
                   selectedNode={selectedNode}
                   userCounts={userCounts}
                   usersByDepartment={usersByDepartment}
                   stats={stats}
                   onAddSubDepartment={handleAddSubDepartment}
                   onRefresh={() => refetch()}
-                />
+                /> */}
               </div>
               {/* <p className='text-muted-foreground text-xs'>
                 Showing {allNodes.length} departments (API total: {totalItems}).
