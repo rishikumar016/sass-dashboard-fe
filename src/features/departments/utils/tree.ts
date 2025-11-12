@@ -29,6 +29,11 @@ export type DepartmentUser = {
 
 export type StatusFilter = 'all' | 'active' | 'inactive'
 
+/**
+ * Builds a normalized tree representation of the raw department list coming from the API.
+ * Each department is wrapped in a `DepartmentNode`, linked to its parent, assigned a depth level,
+ * and enriched with a breadcrumb-style path for display purposes.
+ */
 export function buildDepartmentTree(departments: ModelsDepartment[]) {
   const nodeMap = new Map<string, DepartmentNode>()
 
@@ -83,6 +88,10 @@ export function buildDepartmentTree(departments: ModelsDepartment[]) {
   }
 }
 
+/**
+ * Flattens a set of department roots into a depth-first array, preserving the parent/child ordering.
+ * Useful when table-based workflows need to operate on every node without losing hierarchy context.
+ */
 export function flattenDepartmentNodes(nodes: DepartmentNode[]): DepartmentNode[] {
   const list: DepartmentNode[] = []
 
@@ -99,6 +108,10 @@ export function flattenDepartmentNodes(nodes: DepartmentNode[]): DepartmentNode[
   return list
 }
 
+/**
+ * Applies search and status filters to the department hierarchy, returning a pruned tree
+ * that preserves ancestors of matching nodes so the hierarchy structure stays navigable.
+ */
 export function filterDepartmentTree(
   nodes: DepartmentNode[],
   searchTerm: string,
@@ -144,6 +157,11 @@ export function filterDepartmentTree(
   return filterRecursive(nodes)
 }
 
+/**
+ * Creates a synthetic mapping between department ids and people, used for UI demos.
+ * In the absence of real assignments, the provided users are evenly distributed
+ * across the available departments so the workspace visualizations have sample data.
+ */
 export function createDepartmentUserMap(
   nodes: Map<string, DepartmentNode>,
   userList: DepartmentUser[]
@@ -167,6 +185,10 @@ export function createDepartmentUserMap(
   return map
 }
 
+/**
+ * Produces a deterministic hash for a given string using a simple bitwise algorithm.
+ * The result serves as a lightweight seed for pseudorandom generators.
+ */
 export function hashString(value: string) {
   let hash = 0
   for (let i = 0; i < value.length; i += 1) {
@@ -176,6 +198,10 @@ export function hashString(value: string) {
   return hash
 }
 
+/**
+ * Generates a 3x7 availability matrix for a department by seeding a pseudo-random generator
+ * with the department id hash. This keeps mock schedule data stable between renders.
+ */
 export function generateAvailabilityMatrix(departmentId: string) {
   const seed = hashString(departmentId)
   const random = mulberry32(seed)
@@ -193,6 +219,9 @@ export function generateAvailabilityMatrix(departmentId: string) {
   }
 }
 
+/**
+ * Lightweight, non-cryptographic pseudo-random generator used solely for demo data.
+ */
 function mulberry32(seed: number) {
   return function random() {
     let t = (seed += 0x6d2b79f5)
