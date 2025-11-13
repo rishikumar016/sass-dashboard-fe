@@ -66,11 +66,11 @@ export const sidebarData: SidebarData = {
           url: '/users',
           icon: Users,
         },
-        {
-          title: 'Roles & Permissions',
-          url: '/roles',
-          icon: ShieldCheck,
-        },
+        // {
+        //   title: 'Roles & Permissions',
+        //   url: '/roles',
+        //   icon: ShieldCheck,
+        // },
         {
           title: 'Departments',
           url: '/departments',
