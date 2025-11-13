@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useApi } from '@/api'
 import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { AlertTriangle } from 'lucide-react'
-import { toast } from 'sonner'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
@@ -35,13 +34,11 @@ export function UsersDeleteDialog({
   const handleDelete = async () => {
     if (value.trim() !== currentRow.email) return
 
-    await deleteUser({
+    deleteUser({
       path: {
         id: currentRow.id || '',
       },
     })
-
-   toast.success(`User ${currentRow.full_name} deleted successfully`)
 
     if (dialogId) {
       closeDialogById(dialogId)

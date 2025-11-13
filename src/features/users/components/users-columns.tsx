@@ -47,26 +47,14 @@ function RoleCell({ user }: { user: ModelsUser }) {
     const selectedRole = rolesData?.data.find((r) => r.name === newRoleName)
     if (!selectedRole?.id) return
 
-    const predefinedRole = PredefinedRoles.find(
-      (pr) => pr.value === newRoleName
-    )
-    const displayName = predefinedRole?.label || newRoleName
-
-    toast.promise(
-      updateUser({
-        path: {
-          id: user.id,
-        },
-        body: {
-          role_id: selectedRole.id,
-        },
-      }),
-      {
-        loading: 'Changing user role...',
-        success: `Successfully changed role to ${displayName} for ${user.full_name}`,
-        error: 'Failed to change user role',
-      }
-    )
+    updateUser({
+      path: {
+        id: user.id,
+      },
+      body: {
+        role_id: selectedRole.id,
+      },
+    })
   }
 
   // Use Can component for conditional rendering
@@ -181,18 +169,6 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
       </div>
     ),
   },
-  // {
-  //   accessorKey: 'department',
-  //   id: 'Department',
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title='Department' />
-  //   ),
-  //   cell: ({ row }) => (
-  //     <div className='w-fit ps-2 text-nowrap'>
-  //       {row.getValue('department') || '-'}
-  //     </div>
-  //   ),
-  // },
 
   {
     accessorKey: 'status',

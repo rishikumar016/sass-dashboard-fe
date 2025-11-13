@@ -59,28 +59,14 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const handleRoleChange = (roleId: string) => {
     if (!user.id) return
 
-    // Find the role name for the toast message
-    const selectedRole = rolesData?.data.find((r) => r.id === roleId)
-    const predefinedRole = PredefinedRoles.find(
-      (pr) => pr.value === selectedRole?.name
-    )
-    const roleName = predefinedRole?.label || selectedRole?.name || 'Unknown'
-
-    toast.promise(
-      updateUser({
-        path: {
-          id: user.id,
-        },
-        body: {
-          role_id: roleId,
-        },
-      }),
-      {
-        loading: 'Changing user role...',
-        success: `Successfully changed role to ${roleName} for ${user.full_name}`,
-        error: 'Failed to change user role',
-      }
-    )
+    updateUser({
+      path: {
+        id: user.id,
+      },
+      body: {
+        role_id: roleId,
+      },
+    })
   }
 
   const handleStatusChange = (statusValue: string) => {
@@ -89,18 +75,11 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     const statusAction =
       statusValue === 'Active' ? reactivateUser : deactivateUser
 
-    toast.promise(
-      statusAction({
-        path: {
-          id: user.id,
-        },
-      }),
-      {
-        loading: `Changing status to ${statusValue}...`,
-        success: `Successfully changed status to ${statusValue} for ${user.full_name}`,
-        error: 'Failed to change user status',
-      }
-    )
+    statusAction({
+      path: {
+        id: user.id,
+      },
+    })
   }
 
   const handleResetPassword = () => {

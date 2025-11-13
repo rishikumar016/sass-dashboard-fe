@@ -12,7 +12,6 @@ import {
   zServicesUpdateUserRequest,
 } from '@varaha-erp/typescript-sdk/zod.gen'
 import { UserPlus } from 'lucide-react'
-import { toast } from 'sonner'
 import { useRoles } from '@/api/others/roles-query'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
@@ -91,14 +90,14 @@ export function UsersActionDialog({
   const getUserData = () => {
     if (!isEdit || !currentRow) {
       return {
-        full_name: '',
-        email: '',
+        full_name: 'Test User',
+        email: 'test@example.com',
         employee_id: '',
         department_id: '',
         role_id: '',
         status: 'Active' as const,
-        password: '',
-        confirmPassword: '',
+        password: '12345678',
+        confirmPassword: '12345678',
       }
     }
 
@@ -142,9 +141,6 @@ export function UsersActionDialog({
       return cleaned
     }
 
-    const actionText = isEdit ? 'update' : 'create'
-    const actioningText = isEdit ? 'Updating' : 'Creating'
-
     // Close dialog immediately
     form.reset()
     if (dialogId) {
@@ -154,34 +150,26 @@ export function UsersActionDialog({
     }
 
     // Handle API call with toast feedback
-    const promise = async () => {
-      if (isEdit && currentRow) {
-        // Update existing user (email cannot be changed)
-        const { email, password, confirmPassword, ...updateData } = values
-        const cleanedData = cleanData(updateData)
+    if (isEdit && currentRow) {
+      // Update existing user (email cannot be changed)
+      const { email, password, confirmPassword, ...updateData } = values
+      const cleanedData = cleanData(updateData)
 
-        await updateUser({
-          path: {
-            id: (currentRow as any).id || '',
-          },
-          body: cleanedData,
-        })
-      } else {
-        // Create new user
-        const { confirmPassword, ...createData } = values
-        const cleanedData = cleanData(createData)
+      await updateUser({
+        path: {
+          id: (currentRow as any).id || '',
+        },
+        body: cleanedData,
+      })
+    } else {
+      // Create new user
+      const { confirmPassword, ...createData } = values
+      const cleanedData = cleanData(createData)
 
-        await createUser({
-          body: cleanedData,
-        })
-      }
+      await createUser({
+        body: cleanedData,
+      })
     }
-
-    toast.promise(promise(), {
-      loading: `${actioningText} user...`,
-      success: `User ${actionText}d successfully! ${values.full_name} has been ${actionText}d.`,
-      error: `Failed to ${actionText} user. Please try again or contact support.`,
-    })
   }
 
   const handleCancel = () => {
