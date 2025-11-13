@@ -133,12 +133,6 @@ export function Departments() {
                       {stats.activeDepartments} active /{' '}
                       {stats.totalDepartments} total
                     </Badge>
-                    <Badge
-                      variant='secondary'
-                      className='rounded-full px-3 py-1'
-                    >
-                      Avg depth {stats.averageDepth.toFixed(1)}
-                    </Badge>
                   </div>
                   <p className='text-muted-foreground max-w-2xl text-sm'>
                     Orchestrate your organizational structure, assign people,
