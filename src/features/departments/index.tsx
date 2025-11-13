@@ -44,6 +44,7 @@ export function Departments() {
 
   const { openDialog } = useDialog()
 
+  // BUILD THE DEPARTMENT TREE
   const { roots, nodeMap } = useMemo(
     () => buildDepartmentTree(departments),
     [departments]
@@ -65,6 +66,7 @@ export function Departments() {
     }
   }, [nodeMap, roots, selectedDepartmentId])
 
+  // CALCULATE THE STATS
   const stats = useMemo(() => {
     const totalDepartments = departments.length
     const activeDepartments = departments.filter(
@@ -85,10 +87,12 @@ export function Departments() {
     }
   }, [departments, nodeMap])
 
+  // GET THE SELECTED NODE
   const selectedNode: DepartmentNode | null = selectedDepartmentId
     ? (nodeMap.get(selectedDepartmentId) ?? null)
     : null
 
+  // HANDLE THE ADD SUB DEPARTMENT DIALOG
   const handleAddSubDepartment = (node: DepartmentNode) => {
     openDialog('departmentsAdd', {
       mode: 'add',
@@ -164,22 +168,6 @@ export function Departments() {
                     />
                   </CardContent>
                 </Card>
-                {/* <TreeDepartmentsTable
-                  data={roots}
-                  search={search}
-                  navigate={navigate}
-                /> */}
-                {/* <DepartmentHierarchyPanel
-                  nodes={roots}
-                  rawNodes={allNodes}
-                  selectedId={selectedDepartmentId}
-                  onSelect={(id) => setSelectedDepartmentId(id)}
-                  searchTerm={searchTerm}
-                  onSearchTermChange={setSearchTerm}
-                  statusFilter={statusFilter}
-                  onStatusFilterChange={setStatusFilter}
-                  userCounts={userCounts}
-                /> */}
 
                 <DepartmentWorkspace
                   selectedNode={selectedNode}
@@ -188,10 +176,6 @@ export function Departments() {
                   onRefresh={() => refetch()}
                 />
               </div>
-              {/* <p className='text-muted-foreground text-xs'>
-                Showing {allNodes.length} departments (API total: {totalItems}).
-                Adjust filters or search to refine the view.
-              </p> */}
             </div>
           </>
         )}
