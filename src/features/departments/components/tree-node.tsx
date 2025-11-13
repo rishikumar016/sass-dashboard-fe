@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { DepartmentNode } from '../utils/tree'
 import { callTypes } from '../data/data'
+import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { useApi } from '@/api'
 
 type TreeNodeProps = {
   node: DepartmentNode
@@ -31,7 +33,16 @@ export function TreeNode({
   const isSelected = selectedId === node.id
   const depthIndent = node.level * 16
 
-  console.log('node', node)
+  const { useUsers } = useApi()
+  const { data: usersData } = useUsers()
+
+  const users: ModelsUser[] = Array.isArray(usersData?.data)
+    ? (usersData.data as ModelsUser[])
+    : []
+
+  const filteredUsers = users.filter(
+    (user) => user.department?.id === node.id
+  )
 
   return (
     <div key={node.id}>
@@ -102,7 +113,7 @@ export function TreeNode({
           <div className='text-muted-foreground flex items-center gap-2 text-xs'>
             <span>{node.path.slice(0, -1).join(' › ') || 'Root'}</span>
             <span aria-hidden>•</span>
-            <span>0 users</span>
+            <span>{filteredUsers.length} users</span>
           </div>
         </div>
       </div>

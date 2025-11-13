@@ -87,7 +87,7 @@ export function DepartmentsActionDialog({
       name: currentRow?.name || '',
       code: currentRow?.code || '',
       description: currentRow?.description || '',
-      parent_id: currentRow?.parent?.id || '',
+      parent_id: currentRow?.parent?.id || dialogData?.parentId || undefined,
       is_active: currentRow?.is_active || true,
     }
   }

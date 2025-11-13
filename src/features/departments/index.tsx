@@ -14,19 +14,10 @@ import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { DepartmentHierarchyPanel } from './components/department-hierarchy-panel'
 import { DepartmentWorkspace } from './components/department-workspace'
 import { DepartmentsPrimaryButtons } from './components/departments-primary-buttons'
 import { TreeDepartmentsTable } from './components/tree-departments-table'
-import { users as mockedUsers } from './data/users'
-import {
-  buildDepartmentTree,
-  createDepartmentUserMap,
-  filterDepartmentTree,
-  flattenDepartmentNodes,
-  type DepartmentNode,
-  type StatusFilter,
-} from './utils/tree'
+import { buildDepartmentTree, type DepartmentNode } from './utils/tree'
 
 const route = getRouteApi('/_authenticated/departments/')
 
@@ -43,8 +34,6 @@ export function Departments() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  const [searchTerm, setSearchTerm] = useState('')
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<
     string | null
   >(null)
@@ -59,16 +48,6 @@ export function Departments() {
     () => buildDepartmentTree(departments),
     [departments]
   )
-  const allNodes = useMemo(() => flattenDepartmentNodes(roots), [roots])
-  const filteredNodes = useMemo(
-    () => filterDepartmentTree(roots, searchTerm, statusFilter),
-    [roots, searchTerm, statusFilter]
-  )
-  const filteredIds = useMemo(() => {
-    const ids = new Set<string>()
-    flattenDepartmentNodes(filteredNodes).forEach((node) => ids.add(node.id))
-    return ids
-  }, [filteredNodes])
 
   useEffect(() => {
     if (!selectedDepartmentId && roots.length > 0) {
@@ -86,44 +65,17 @@ export function Departments() {
     }
   }, [nodeMap, roots, selectedDepartmentId])
 
-  useEffect(() => {
-    if (filteredIds.size === 0) {
-      setSelectedDepartmentId(null)
-      return
-    }
-
-    if (
-      selectedDepartmentId &&
-      filteredIds.size > 0 &&
-      !filteredIds.has(selectedDepartmentId)
-    ) {
-      setSelectedDepartmentId(filteredIds?.values().next().value ?? null)
-    } else if (!selectedDepartmentId) {
-      setSelectedDepartmentId(filteredIds?.values().next().value ?? null)
-    }
-  }, [filteredIds, selectedDepartmentId])
-
-  const usersByDepartment = useMemo(
-    () => createDepartmentUserMap(nodeMap, mockedUsers),
-    [nodeMap]
-  )
-
-  const userCounts = useMemo(() => {
-    const map = new Map<string, number>()
-    usersByDepartment.forEach((list, key) => {
-      map.set(key, list.length)
-    })
-    return map
-  }, [usersByDepartment])
-
   const stats = useMemo(() => {
     const totalDepartments = departments.length
     const activeDepartments = departments.filter(
       (dept) => dept.is_active ?? true
     ).length
     const averageDepth =
-      allNodes.length > 0
-        ? allNodes.reduce((acc, node) => acc + node.level, 0) / allNodes.length
+      nodeMap.size > 0
+        ? Array.from(nodeMap.values()).reduce(
+            (acc, node) => acc + node.level,
+            0
+          ) / nodeMap.size
         : 0
 
     return {
@@ -131,17 +83,11 @@ export function Departments() {
       activeDepartments,
       averageDepth,
     }
-  }, [departments, allNodes])
+  }, [departments, nodeMap])
 
   const selectedNode: DepartmentNode | null = selectedDepartmentId
     ? (nodeMap.get(selectedDepartmentId) ?? null)
     : null
-
-  const pagination = (
-    departmentsData as unknown as { pagination?: { total_items?: number } }
-  )?.pagination
-
-  const totalItems = pagination?.total_items ?? departments.length
 
   const handleAddSubDepartment = (node: DepartmentNode) => {
     openDialog('departmentsAdd', {
@@ -243,8 +189,6 @@ export function Departments() {
 
                 <DepartmentWorkspace
                   selectedNode={selectedNode}
-                  userCounts={userCounts}
-                  usersByDepartment={usersByDepartment}
                   stats={stats}
                   onAddSubDepartment={handleAddSubDepartment}
                   onRefresh={() => refetch()}

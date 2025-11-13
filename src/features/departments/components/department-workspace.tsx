@@ -1,15 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { format } from 'date-fns'
+import { useApi } from '@/api'
+import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import {
   Activity,
   CalendarClock,
   Clock,
   MoveRight,
+  Pencil,
   Plus,
   RefreshCw,
   UsersRound,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useDialog } from '@/context/dialog-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,15 +23,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Tooltip,
@@ -35,16 +30,11 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { callTypes } from '../data/data'
-import {
-  type DepartmentNode,
-  type DepartmentUser,
-  generateAvailabilityMatrix,
-} from '../utils/tree'
+import { type DepartmentNode, type DepartmentUser } from '../utils/tree'
+import { DepartmentUsersTable } from './users-table'
 
 type DepartmentWorkspaceProps = {
   selectedNode: DepartmentNode | null
-  userCounts: Map<string, number>
-  usersByDepartment: Map<string, DepartmentUser[]>
   stats: {
     totalDepartments: number
     activeDepartments: number
@@ -57,14 +47,24 @@ type DepartmentWorkspaceProps = {
 
 export function DepartmentWorkspace({
   selectedNode,
-  userCounts,
-  usersByDepartment,
   stats,
   onAddSubDepartment,
   onOpenReassign,
   onRefresh,
 }: DepartmentWorkspaceProps) {
   const [activeTab, setActiveTab] = useState('overview')
+
+  const { openDialog } = useDialog()
+
+  const handleEditDepartment = () => {
+    if (selectedNode) {
+      openDialog('departmentsEdit', {
+        department: selectedNode,
+        mode: 'edit',
+        parentId: selectedNode.parentId,
+      })
+    }
+  }
 
   if (!selectedNode) {
     return (
@@ -78,10 +78,6 @@ export function DepartmentWorkspace({
       </section>
     )
   }
-
-  const userCount = userCounts.get(selectedNode.id) ?? 0
-  const assignedUsers = usersByDepartment.get(selectedNode.id) ?? []
-  const availabilityMatrix = generateAvailabilityMatrix(selectedNode.id)
 
   return (
     <section className='border-border bg-card flex min-h-[540px] flex-1 flex-col gap-4 rounded-xl border p-4 lg:p-6'>
@@ -130,6 +126,13 @@ export function DepartmentWorkspace({
           <Button
             variant='outline'
             className='gap-2'
+            onClick={handleEditDepartment}
+          >
+            <Pencil className='size-4' />
+          </Button>
+          <Button
+            variant='outline'
+            className='gap-2'
             onClick={() => selectedNode && onAddSubDepartment?.(selectedNode)}
           >
             <Plus className='size-4' />
@@ -166,18 +169,11 @@ export function DepartmentWorkspace({
         </TabsList>
 
         <TabsContent value='overview' className='mt-4 space-y-4'>
-          <OverviewTab
-            node={selectedNode}
-            userCount={userCount}
-            stats={stats}
-            availabilityMatrix={availabilityMatrix.matrix}
-            availabilityDays={availabilityMatrix.days}
-            availabilityShifts={availabilityMatrix.shifts}
-          />
+          <OverviewTab node={selectedNode} stats={stats} />
         </TabsContent>
 
         <TabsContent value='people' className='mt-4 space-y-4'>
-          <PeopleTab users={assignedUsers} />
+          <DepartmentUsersTable selectedDepartmentId={selectedNode.id} />
         </TabsContent>
 
         {/* <TabsContent value='availability' className='mt-4 space-y-4'>
@@ -199,21 +195,10 @@ export function DepartmentWorkspace({
 
 type OverviewTabProps = {
   node: DepartmentNode
-  userCount: number
   stats: DepartmentWorkspaceProps['stats']
-  availabilityMatrix: number[][]
-  availabilityDays: string[]
-  availabilityShifts: string[]
 }
 
-function OverviewTab({
-  node,
-  userCount,
-  stats,
-  // availabilityMatrix,
-  // availabilityDays,
-  // availabilityShifts,
-}: OverviewTabProps) {
+function OverviewTab({ node, stats }: OverviewTabProps) {
   const lastUpdated = node.updatedAt
     ? format(new Date(node.updatedAt), 'PPpp')
     : 'Not available'
@@ -221,22 +206,31 @@ function OverviewTab({
     ? format(new Date(node.createdAt), 'PPpp')
     : 'Not available'
 
+  const { useUsers } = useApi()
+  const { data: usersData } = useUsers()
+
+  const users: ModelsUser[] = Array.isArray(usersData?.data)
+    ? (usersData.data as ModelsUser[])
+    : []
+
+  const departmentUsers = users.filter(
+    (user) => user.department?.id === node.id
+  )
+
   return (
     <>
       <div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
         <Card className='border-primary/20 bg-primary/5'>
-          <CardHeader className='pb-2'>
-            <CardDescription>People assigned</CardDescription>
-            <CardTitle className='flex items-baseline gap-2 text-3xl'>
-              {userCount}
-              <span className='text-muted-foreground text-base font-normal'>
-                users
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className='text-muted-foreground flex items-center justify-between text-sm'>
-            <span>Avg. depth across organization</span>
-            <span>{stats.averageDepth.toFixed(1)}</span>
+          <CardContent className='pb-2'>
+            <div className='flex flex-col gap-2'>
+              <CardDescription>People assigned</CardDescription>
+              <CardTitle className='flex items-baseline gap-2 text-3xl'>
+                {departmentUsers.length}
+                <span className='text-muted-foreground text-base font-normal'>
+                  users
+                </span>
+              </CardTitle>
+            </div>
           </CardContent>
         </Card>
 
@@ -337,138 +331,138 @@ function OverviewTab({
   )
 }
 
-type PeopleTabProps = {
-  users: DepartmentUser[]
-}
+// type PeopleTabProps = {
+//   users: DepartmentUser[]
+// }
 
-function PeopleTab({ users }: PeopleTabProps) {
-  const [roleFilter, setRoleFilter] = useState<'all' | string>('all')
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | DepartmentUser['status']
-  >('all')
+// function PeopleTab({ users }: PeopleTabProps) {
+//   const [roleFilter, setRoleFilter] = useState<'all' | string>('all')
+//   const [statusFilter, setStatusFilter] = useState<
+//     'all' | DepartmentUser['status']
+//   >('all')
 
-  const roles = useMemo(() => {
-    const unique = new Set<string>()
-    users.forEach((user) => unique.add(user.role))
-    return Array.from(unique)
-  }, [users])
+//   const roles = useMemo(() => {
+//     const unique = new Set<string>()
+//     users.forEach((user) => unique.add(user.role))
+//     return Array.from(unique)
+//   }, [users])
 
-  const statuses: DepartmentUser['status'][] = [
-    'active',
-    'inactive',
-    'invited',
-    'suspended',
-  ]
+//   const statuses: DepartmentUser['status'][] = [
+//     'active',
+//     'inactive',
+//     'invited',
+//     'suspended',
+//   ]
 
-  const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
-      const matchesRole = roleFilter === 'all' ? true : user.role === roleFilter
-      const matchesStatus =
-        statusFilter === 'all' ? true : user.status === statusFilter
-      return matchesRole && matchesStatus
-    })
-  }, [users, roleFilter, statusFilter])
+//   const filteredUsers = useMemo(() => {
+//     return users.filter((user) => {
+//       const matchesRole = roleFilter === 'all' ? true : user.role === roleFilter
+//       const matchesStatus =
+//         statusFilter === 'all' ? true : user.status === statusFilter
+//       return matchesRole && matchesStatus
+//     })
+//   }, [users, roleFilter, statusFilter])
 
-  return (
-    <Card>
-      <CardHeader className='flex flex-col gap-4 pb-2 sm:flex-row sm:items-center sm:justify-between'>
-        <div>
-          <CardTitle className='text-lg'>Assigned people</CardTitle>
-          <CardDescription>
-            {filteredUsers.length} of {users.length} shown
-          </CardDescription>
-        </div>
+//   return (
+//     <Card>
+//       <CardHeader className='flex flex-col gap-4 pb-2 sm:flex-row sm:items-center sm:justify-between'>
+//         <div>
+//           <CardTitle className='text-lg'>Assigned people</CardTitle>
+//           <CardDescription>
+//             {filteredUsers.length} of {users.length} shown
+//           </CardDescription>
+//         </div>
 
-        <div className='flex flex-wrap items-center gap-2'>
-          <select
-            value={roleFilter}
-            onChange={(event) => setRoleFilter(event.target.value)}
-            className='border-border bg-background h-9 rounded-md border px-3 text-sm'
-          >
-            <option value='all'>All roles</option>
-            {roles.map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(
-                event.target.value as
-                  | PeopleTabProps['users'][number]['status']
-                  | 'all'
-              )
-            }
-            className='border-border bg-background h-9 rounded-md border px-3 text-sm'
-          >
-            <option value='all'>All statuses</option>
-            {statuses.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
-          </select>
-        </div>
-      </CardHeader>
+//         <div className='flex flex-wrap items-center gap-2'>
+//           <select
+//             value={roleFilter}
+//             onChange={(event) => setRoleFilter(event.target.value)}
+//             className='border-border bg-background h-9 rounded-md border px-3 text-sm'
+//           >
+//             <option value='all'>All roles</option>
+//             {roles.map((role) => (
+//               <option key={role} value={role}>
+//                 {role}
+//               </option>
+//             ))}
+//           </select>
+//           <select
+//             value={statusFilter}
+//             onChange={(event) =>
+//               setStatusFilter(
+//                 event.target.value as
+//                   | PeopleTabProps['users'][number]['status']
+//                   | 'all'
+//               )
+//             }
+//             className='border-border bg-background h-9 rounded-md border px-3 text-sm'
+//           >
+//             <option value='all'>All statuses</option>
+//             {statuses.map((status) => (
+//               <option key={status} value={status}>
+//                 {status}
+//               </option>
+//             ))}
+//           </select>
+//         </div>
+//       </CardHeader>
 
-      <CardContent className='p-0'>
-        <ScrollArea className='h-[320px]'>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredUsers.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className='py-8 text-center text-sm'>
-                    No people match the selected filters.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
-                      <div className='flex flex-col'>
-                        <span className='font-medium'>
-                          {user.firstName} {user.lastName}
-                        </span>
-                        <span className='text-muted-foreground text-xs'>
-                          @{user.username}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className='text-muted-foreground text-sm'>
-                      {user.email}
-                    </TableCell>
-                    <TableCell className='capitalize'>{user.role}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant='outline'
-                        className={cn(
-                          'rounded-full px-2 py-1 text-[11px]',
-                          statusVariant(user.status)
-                        )}
-                      >
-                        {user.status}
-                      </Badge>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </ScrollArea>
-      </CardContent>
-    </Card>
-  )
-}
+//       <CardContent className='p-0'>
+//         <ScrollArea className='h-[320px]'>
+//           <Table>
+//             <TableHeader>
+//               <TableRow>
+//                 <TableHead>Name</TableHead>
+//                 <TableHead>Email</TableHead>
+//                 <TableHead>Role</TableHead>
+//                 <TableHead>Status</TableHead>
+//               </TableRow>
+//             </TableHeader>
+//             <TableBody>
+//               {filteredUsers.length === 0 ? (
+//                 <TableRow>
+//                   <TableCell colSpan={4} className='py-8 text-center text-sm'>
+//                     No people match the selected filters.
+//                   </TableCell>
+//                 </TableRow>
+//               ) : (
+//                 filteredUsers.map((user) => (
+//                   <TableRow key={user.id}>
+//                     <TableCell>
+//                       <div className='flex flex-col'>
+//                         <span className='font-medium'>
+//                           {user.firstName} {user.lastName}
+//                         </span>
+//                         <span className='text-muted-foreground text-xs'>
+//                           @{user.username}
+//                         </span>
+//                       </div>
+//                     </TableCell>
+//                     <TableCell className='text-muted-foreground text-sm'>
+//                       {user.email}
+//                     </TableCell>
+//                     <TableCell className='capitalize'>{user.role}</TableCell>
+//                     <TableCell>
+//                       <Badge
+//                         variant='outline'
+//                         className={cn(
+//                           'rounded-full px-2 py-1 text-[11px]',
+//                           statusVariant(user.status)
+//                         )}
+//                       >
+//                         {user.status}
+//                       </Badge>
+//                     </TableCell>
+//                   </TableRow>
+//                 ))
+//               )}
+//             </TableBody>
+//           </Table>
+//         </ScrollArea>
+//       </CardContent>
+//     </Card>
+//   )
+// }
 
 // type AvailabilityTabProps = {
 //   matrix: number[][]
