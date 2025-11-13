@@ -42,7 +42,6 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
-
 type DepartmentsActionDialogProps = {
   dialogId?: string
   dialogData?: {
@@ -88,7 +87,7 @@ export function DepartmentsActionDialog({
       code: currentRow?.code || '',
       description: currentRow?.description || '',
       parent_id: currentRow?.parent?.id || dialogData?.parentId || undefined,
-      is_active: currentRow?.is_active || true,
+      is_active: currentRow?.is_active,
     }
   }
 
@@ -172,9 +171,9 @@ export function DepartmentsActionDialog({
                 </h3>
 
                 {dialogData?.parentName && !isEdit ? (
-                  <div className='rounded-lg border border-muted bg-muted/30 p-3 text-sm text-muted-foreground'>
+                  <div className='border-muted bg-muted/30 text-muted-foreground rounded-lg border p-3 text-sm'>
                     New department will be nested under{' '}
-                    <span className='font-medium text-foreground'>
+                    <span className='text-foreground font-medium'>
                       {dialogData.parentName}
                     </span>
                     .
