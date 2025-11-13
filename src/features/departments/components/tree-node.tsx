@@ -8,6 +8,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { DepartmentNode } from '../utils/tree'
+import { callTypes } from '../data/data'
 
 type TreeNodeProps = {
   node: DepartmentNode
@@ -90,8 +91,10 @@ export function TreeNode({
               </span>
             ) : null}
             <Badge
-              variant={node.isActive ? 'outline' : 'destructive'}
-              className='rounded-full px-2 py-0 text-[11px]'
+              className={cn(
+                'rounded-full px-2 py-0 text-[11px]',
+                node.isActive ? callTypes.get('active') : callTypes.get('inactive')
+              )}
             >
               {node.isActive ? 'Active' : 'Inactive'}
             </Badge>

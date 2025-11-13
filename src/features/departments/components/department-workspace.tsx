@@ -37,6 +37,7 @@ import {
   type DepartmentUser,
   generateAvailabilityMatrix,
 } from '../utils/tree'
+import { callTypes } from '../data/data'
 
 type DepartmentWorkspaceProps = {
   selectedNode: DepartmentNode | null
@@ -94,8 +95,10 @@ export function DepartmentWorkspace({
               </span>
             ) : null}
             <Badge
-              variant={selectedNode.isActive ? 'outline' : 'destructive'}
-              className='rounded-full px-3 py-1 text-xs font-medium'
+              className={cn(
+                'rounded-full px-3 py-1 text-xs font-medium',
+                selectedNode.isActive ? callTypes.get('active') : callTypes.get('inactive')
+              )}
             >
               {selectedNode.isActive ? 'Active' : 'Inactive'}
             </Badge>

@@ -205,12 +205,12 @@ export function Departments() {
               </div>
 
               <div
-                // className={cn(
-                //   'grid gap-4',
-                //   'lg:grid-cols-[minmax(320px,380px)_1fr]',
-                //   'xl:grid-cols-[minmax(360px,420px)_1fr]'
-                // )}
-                className='flex flex-1 flex-col gap-4 sm:gap-6'
+                className={cn(
+                  'grid gap-4',
+                  'lg:grid-cols-[minmax(320px,380px)_1fr]',
+                  'xl:grid-cols-[minmax(360px,420px)_1fr]'
+                )}
+                // className='flex flex-1 flex-col gap-4 sm:gap-6'
               >
                 <TreeDepartmentsTable
                   data={roots}
@@ -229,14 +229,14 @@ export function Departments() {
                   userCounts={userCounts}
                 /> */}
 
-                {/* <DepartmentWorkspace
+                <DepartmentWorkspace
                   selectedNode={selectedNode}
                   userCounts={userCounts}
                   usersByDepartment={usersByDepartment}
                   stats={stats}
                   onAddSubDepartment={handleAddSubDepartment}
                   onRefresh={() => refetch()}
-                /> */}
+                />
               </div>
               {/* <p className='text-muted-foreground text-xs'>
                 Showing {allNodes.length} departments (API total: {totalItems}).
