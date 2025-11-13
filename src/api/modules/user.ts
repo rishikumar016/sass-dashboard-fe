@@ -11,7 +11,10 @@ import {
   postUsersByIdResetPasswordMutation,
 } from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
 import { ModelsUser } from '@varaha-erp/typescript-sdk/types.gen'
-import { GetAuthMeResponse } from '@varaha-erp/typescript-sdk/types.gen'
+import {
+  GetAuthMeResponse,
+  GetUsersResponse,
+} from '@varaha-erp/typescript-sdk/types.gen'
 import { AuthenticatedClient } from '@/lib/api-client'
 
 export function createUserHooks() {
@@ -56,31 +59,34 @@ export function createUserHooks() {
           const rolesData = context.client.getQueryData(['roles']) as any
 
           // Optimistically update to the new value
-          context.client.setQueryData(getUsersQueryKey(), (old: any) => {
-            if (!old?.data || !Array.isArray(old.data)) return old
+          context.client.setQueryData(
+            getUsersQueryKey(),
+            (old: GetUsersResponse) => {
+              if (!old?.data || !Array.isArray(old.data)) return old
 
-            return {
-              ...old,
-              data: old.data.map((user: ModelsUser) => {
-                if (user.id === variables.path.id) {
-                  const updatedUser = { ...user, ...variables.body }
+              return {
+                ...old,
+                data: old.data.map((user: ModelsUser) => {
+                  if (user.id === variables.path.id) {
+                    const updatedUser = { ...user, ...variables.body }
 
-                  // If updating role_id, also update the role object for UI consistency
-                  if (variables.body.role_id && rolesData?.data) {
-                    const newRole = rolesData.data.find(
-                      (r: any) => r.id === variables.body.role_id
-                    )
-                    if (newRole) {
-                      updatedUser.role = newRole
+                    // If updating role_id, also update the role object for UI consistency
+                    if (variables.body.role_id && rolesData?.data) {
+                      const newRole = rolesData.data.find(
+                        (r: any) => r.id === variables.body.role_id
+                      )
+                      if (newRole) {
+                        updatedUser.role = newRole
+                      }
                     }
-                  }
 
-                  return updatedUser
-                }
-                return user
-              }),
+                    return updatedUser
+                  }
+                  return user
+                }),
+              }
             }
-          })
+          )
 
           // Return a result with the snapshotted value
           return { previousUsers }
@@ -116,14 +122,17 @@ export function createUserHooks() {
             context.client.getQueryData(getAuthMeQueryKey())
 
           // Optimistically update with proper structure
-          context.client.setQueryData(getAuthMeQueryKey(), (old: any) => {
-            if (!old?.data || !Array.isArray(old.data)) return old
+          context.client.setQueryData(
+            getAuthMeQueryKey(),
+            (old: GetAuthMeResponse) => {
+              if (!old?.data || !Array.isArray(old.data)) return old
 
-            return {
-              ...old,
-              data: { ...old.data, ...newUser.body },
+              return {
+                ...old,
+                data: { ...old.data, ...newUser.body },
+              }
             }
-          })
+          )
           // Return a result with the snapshotted value
           return { previousAuthMe }
         },
@@ -153,22 +162,25 @@ export function createUserHooks() {
           const previousUsers = context.client.getQueryData(getUsersQueryKey())
 
           // Optimistically update with proper structure
-          context.client.setQueryData(getUsersQueryKey(), (old: any) => {
-            if (!old?.data || !Array.isArray(old.data)) return old
+          context.client.setQueryData(
+            getUsersQueryKey(),
+            (old: GetUsersResponse) => {
+              if (!old?.data || !Array.isArray(old.data)) return old
 
-            // Create optimistic user with temporary ID
-            const optimisticUser = {
-              ...newUser.body,
-              id: `temp-${Date.now()}`, // Temporary ID
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            }
+              // Create optimistic user with temporary ID
+              const optimisticUser = {
+                ...newUser.body,
+                id: `temp-${Date.now()}`, // Temporary ID
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+              }
 
-            return {
-              ...old,
-              data: [...old.data, optimisticUser],
+              return {
+                ...old,
+                data: [...old.data, optimisticUser],
+              }
             }
-          })
+          )
 
           return { previousUsers }
         },
@@ -200,23 +212,26 @@ export function createUserHooks() {
           const previousUsers = context.client.getQueryData(getUsersQueryKey())
 
           // Optimistically update user status to inactive
-          context.client.setQueryData(getUsersQueryKey(), (old: any) => {
-            if (!old?.data || !Array.isArray(old.data)) return old
+          context.client.setQueryData(
+            getUsersQueryKey(),
+            (old: GetUsersResponse) => {
+              if (!old?.data || !Array.isArray(old.data)) return old
 
-            return {
-              ...old,
-              data: old.data.map((user: ModelsUser) => {
-                if (user.id === variables.path.id) {
-                  return {
-                    ...user,
-                    status: 'inactive', // or whatever your inactive status value is
-                    updated_at: new Date().toISOString(),
+              return {
+                ...old,
+                data: old.data.map((user: ModelsUser) => {
+                  if (user.id === variables.path.id) {
+                    return {
+                      ...user,
+                      status: 'inactive', // or whatever your inactive status value is
+                      updated_at: new Date().toISOString(),
+                    }
                   }
-                }
-                return user
-              }),
+                  return user
+                }),
+              }
             }
-          })
+          )
 
           return { previousUsers }
         },
@@ -248,23 +263,26 @@ export function createUserHooks() {
           const previousUsers = context.client.getQueryData(getUsersQueryKey())
 
           // Optimistically update user status to inactive
-          context.client.setQueryData(getUsersQueryKey(), (old: any) => {
-            if (!old?.data || !Array.isArray(old.data)) return old
+          context.client.setQueryData(
+            getUsersQueryKey(),
+            (old: GetUsersResponse) => {
+              if (!old?.data || !Array.isArray(old.data)) return old
 
-            return {
-              ...old,
-              data: old.data.map((user: ModelsUser) => {
-                if (user.id === variables.path.id) {
-                  return {
-                    ...user,
-                    status: 'Active',
-                    updated_at: new Date().toISOString(),
+              return {
+                ...old,
+                data: old.data.map((user: ModelsUser) => {
+                  if (user.id === variables.path.id) {
+                    return {
+                      ...user,
+                      status: 'Active',
+                      updated_at: new Date().toISOString(),
+                    }
                   }
-                }
-                return user
-              }),
+                  return user
+                }),
+              }
             }
-          })
+          )
 
           return { previousUsers }
         },
