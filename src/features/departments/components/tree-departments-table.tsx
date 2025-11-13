@@ -33,19 +33,22 @@ type TreeDepartmentsTableProps = {
   data: ModelsDepartment[]
   search: Record<string, unknown>
   navigate: NavigateFn
+  selectedId: string | null
+  onSelect: (id: string) => void
 }
 
 export function TreeDepartmentsTable({
   data,
   search,
   navigate,
+  selectedId,
+  onSelect,
 }: TreeDepartmentsTableProps) {
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [sorting, setSorting] = useState<SortingState>([])
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
-  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const handleToggle = (id: string) => {
     setExpandedIds((prev) => {
@@ -59,9 +62,7 @@ export function TreeDepartmentsTable({
     })
   }
 
-  const handleSelect = (id: string) => {
-    setSelectedId(id)
-  }
+
 
   // Local state management for table (uncomment to use local-only state, not synced with URL)
   // const [columnFilters, onColumnFiltersChange] = useState<ColumnFiltersState>([])
@@ -131,6 +132,7 @@ export function TreeDepartmentsTable({
         table={table}
         searchPlaceholder='Filter departments...'
         searchKey='name'
+        shouldShowViewOptions={false}
         filters={[
           {
             columnId: 'is_active',
@@ -153,7 +155,7 @@ export function TreeDepartmentsTable({
                 expandedIds={expandedIds}
                 onToggle={handleToggle}
                 selectedId={selectedId}
-                onSelect={handleSelect}
+                onSelect={onSelect}
               />
             ))
         ) : (

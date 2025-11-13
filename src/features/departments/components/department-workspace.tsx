@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
+import { format } from 'date-fns'
 import {
   Activity,
-  AlertTriangle,
   CalendarClock,
   Clock,
   MoveRight,
@@ -9,8 +9,9 @@ import {
   RefreshCw,
   UsersRound,
 } from 'lucide-react'
-import { format } from 'date-fns'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Card,
   CardContent,
@@ -18,9 +19,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Table,
@@ -30,14 +28,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
+import { callTypes } from '../data/data'
 import {
   type DepartmentNode,
   type DepartmentUser,
   generateAvailabilityMatrix,
 } from '../utils/tree'
-import { callTypes } from '../data/data'
 
 type DepartmentWorkspaceProps = {
   selectedNode: DepartmentNode | null
@@ -66,10 +68,10 @@ export function DepartmentWorkspace({
 
   if (!selectedNode) {
     return (
-      <section className='flex min-h-[540px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 text-center'>
-        <UsersRound className='mb-3 size-10 text-muted-foreground' />
+      <section className='border-border bg-muted/20 flex min-h-[540px] flex-1 flex-col items-center justify-center rounded-xl border border-dashed text-center'>
+        <UsersRound className='text-muted-foreground mb-3 size-10' />
         <h3 className='text-lg font-semibold'>Select a department</h3>
-        <p className='mt-1 max-w-md text-sm text-muted-foreground'>
+        <p className='text-muted-foreground mt-1 max-w-md text-sm'>
           Pick a department from the hierarchy to explore its structure,
           assignments, and activity history.
         </p>
@@ -82,7 +84,7 @@ export function DepartmentWorkspace({
   const availabilityMatrix = generateAvailabilityMatrix(selectedNode.id)
 
   return (
-    <section className='flex min-h-[540px] flex-1 flex-col gap-4 rounded-xl border border-border bg-card p-4 lg:p-6'>
+    <section className='border-border bg-card flex min-h-[540px] flex-1 flex-col gap-4 rounded-xl border p-4 lg:p-6'>
       <header className='flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between'>
         <div className='space-y-1'>
           <div className='flex flex-wrap items-center gap-3'>
@@ -90,14 +92,16 @@ export function DepartmentWorkspace({
               {selectedNode.name}
             </h2>
             {selectedNode.code ? (
-              <span className='rounded-md bg-muted px-2 py-1 font-mono text-xs uppercase text-muted-foreground'>
+              <span className='bg-muted text-muted-foreground rounded-md px-2 py-1 font-mono text-xs uppercase'>
                 {selectedNode.code}
               </span>
             ) : null}
             <Badge
               className={cn(
                 'rounded-full px-3 py-1 text-xs font-medium',
-                selectedNode.isActive ? callTypes.get('active') : callTypes.get('inactive')
+                selectedNode.isActive
+                  ? callTypes.get('active')
+                  : callTypes.get('inactive')
               )}
             >
               {selectedNode.isActive ? 'Active' : 'Inactive'}
@@ -109,15 +113,15 @@ export function DepartmentWorkspace({
               Level {selectedNode.level}
             </Badge>
           </div>
-          <p className='text-sm text-muted-foreground'>
+          <p className='text-muted-foreground text-sm'>
             {selectedNode.path.join(' › ')}
           </p>
           {selectedNode.description ? (
-            <p className='text-sm text-muted-foreground'>
+            <p className='text-muted-foreground text-sm'>
               {selectedNode.description}
             </p>
           ) : (
-            <p className='text-sm text-muted-foreground italic'>
+            <p className='text-muted-foreground text-sm italic'>
               No description provided yet.
             </p>
           )}
@@ -141,7 +145,11 @@ export function DepartmentWorkspace({
             Refresh
           </Button>
           {onOpenReassign ? (
-            <Button variant='default' className='gap-2' onClick={onOpenReassign}>
+            <Button
+              variant='default'
+              className='gap-2'
+              onClick={onOpenReassign}
+            >
               <MoveRight className='size-4' />
               Reassign people
             </Button>
@@ -150,10 +158,10 @@ export function DepartmentWorkspace({
       </header>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className='w-full justify-start overflow-x-auto bg-muted/50 p-1 sm:max-w-none'>
+        <TabsList className='bg-muted/50 w-full justify-start overflow-x-auto p-1 sm:max-w-none'>
           <TabsTrigger value='overview'>Overview</TabsTrigger>
           <TabsTrigger value='people'>People</TabsTrigger>
-          <TabsTrigger value='availability'>Availability</TabsTrigger>
+          {/* <TabsTrigger value='availability'>Availability</TabsTrigger> */}
           <TabsTrigger value='audit'>Audit</TabsTrigger>
         </TabsList>
 
@@ -172,14 +180,14 @@ export function DepartmentWorkspace({
           <PeopleTab users={assignedUsers} />
         </TabsContent>
 
-        <TabsContent value='availability' className='mt-4 space-y-4'>
+        {/* <TabsContent value='availability' className='mt-4 space-y-4'>
           <AvailabilityTab
             matrix={availabilityMatrix.matrix}
             days={availabilityMatrix.days}
             shifts={availabilityMatrix.shifts}
             userCount={userCount}
           />
-        </TabsContent>
+        </TabsContent> */}
 
         <TabsContent value='audit' className='mt-4 space-y-4'>
           <AuditTab node={selectedNode} />
@@ -221,12 +229,12 @@ function OverviewTab({
             <CardDescription>People assigned</CardDescription>
             <CardTitle className='flex items-baseline gap-2 text-3xl'>
               {userCount}
-              <span className='text-base font-normal text-muted-foreground'>
+              <span className='text-muted-foreground text-base font-normal'>
                 users
               </span>
             </CardTitle>
           </CardHeader>
-          <CardContent className='flex items-center justify-between text-sm text-muted-foreground'>
+          <CardContent className='text-muted-foreground flex items-center justify-between text-sm'>
             <span>Avg. depth across organization</span>
             <span>{stats.averageDepth.toFixed(1)}</span>
           </CardContent>
@@ -254,18 +262,18 @@ function OverviewTab({
             <CardDescription>Lifecycle</CardDescription>
             <CardTitle className='text-lg'>Audit</CardTitle>
           </CardHeader>
-          <CardContent className='space-y-2 text-sm text-muted-foreground'>
+          <CardContent className='text-muted-foreground space-y-2 text-sm'>
             <div className='flex items-center gap-2'>
-              <CalendarClock className='size-4 text-primary' />
+              <CalendarClock className='text-primary size-4' />
               <div>
-                <p className='font-medium text-foreground'>Created</p>
+                <p className='text-foreground font-medium'>Created</p>
                 <p>{createdAt}</p>
               </div>
             </div>
             <div className='flex items-center gap-2'>
-              <Clock className='size-4 text-primary' />
+              <Clock className='text-primary size-4' />
               <div>
-                <p className='font-medium text-foreground'>Last updated</p>
+                <p className='text-foreground font-medium'>Last updated</p>
                 <p>{lastUpdated}</p>
               </div>
             </div>
@@ -354,8 +362,7 @@ function PeopleTab({ users }: PeopleTabProps) {
 
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
-      const matchesRole =
-        roleFilter === 'all' ? true : user.role === roleFilter
+      const matchesRole = roleFilter === 'all' ? true : user.role === roleFilter
       const matchesStatus =
         statusFilter === 'all' ? true : user.status === statusFilter
       return matchesRole && matchesStatus
@@ -376,7 +383,7 @@ function PeopleTab({ users }: PeopleTabProps) {
           <select
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
-            className='h-9 rounded-md border border-border bg-background px-3 text-sm'
+            className='border-border bg-background h-9 rounded-md border px-3 text-sm'
           >
             <option value='all'>All roles</option>
             {roles.map((role) => (
@@ -388,9 +395,13 @@ function PeopleTab({ users }: PeopleTabProps) {
           <select
             value={statusFilter}
             onChange={(event) =>
-              setStatusFilter(event.target.value as PeopleTabProps['users'][number]['status'] | 'all')
+              setStatusFilter(
+                event.target.value as
+                  | PeopleTabProps['users'][number]['status']
+                  | 'all'
+              )
             }
-            className='h-9 rounded-md border border-border bg-background px-3 text-sm'
+            className='border-border bg-background h-9 rounded-md border px-3 text-sm'
           >
             <option value='all'>All statuses</option>
             {statuses.map((status) => (
@@ -428,12 +439,12 @@ function PeopleTab({ users }: PeopleTabProps) {
                         <span className='font-medium'>
                           {user.firstName} {user.lastName}
                         </span>
-                        <span className='text-xs text-muted-foreground'>
+                        <span className='text-muted-foreground text-xs'>
                           @{user.username}
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className='text-sm text-muted-foreground'>
+                    <TableCell className='text-muted-foreground text-sm'>
                       {user.email}
                     </TableCell>
                     <TableCell className='capitalize'>{user.role}</TableCell>
@@ -459,62 +470,62 @@ function PeopleTab({ users }: PeopleTabProps) {
   )
 }
 
-type AvailabilityTabProps = {
-  matrix: number[][]
-  days: string[]
-  shifts: string[]
-  userCount: number
-}
+// type AvailabilityTabProps = {
+//   matrix: number[][]
+//   days: string[]
+//   shifts: string[]
+//   userCount: number
+// }
 
-function AvailabilityTab({
-  matrix,
-  days,
-  shifts,
-  userCount,
-}: AvailabilityTabProps) {
-  return (
-    <div className='grid gap-4 lg:grid-cols-[minmax(240px,280px)_1fr]'>
-      <Card className='h-full'>
-        <CardHeader>
-          <CardTitle className='text-lg'>Summary</CardTitle>
-          <CardDescription>Staffing readiness at a glance</CardDescription>
-        </CardHeader>
-        <CardContent className='space-y-4 text-sm'>
-          <div className='flex items-center justify-between'>
-            <span>Assigned people</span>
-            <span className='font-medium'>{userCount}</span>
-          </div>
-          <div className='flex items-center justify-between'>
-            <span>Shift coverage</span>
-            <span className='font-medium'>
-              {coverageRating(matrix)} / {shifts.length * days.length}
-            </span>
-          </div>
-          <Separator />
-          <div className='flex items-start gap-2 rounded-lg border border-yellow-200 bg-yellow-50/70 p-3 text-xs text-yellow-900 dark:border-yellow-900/40 dark:bg-yellow-950/40 dark:text-yellow-100'>
-            <AlertTriangle className='mt-[2px] size-4' />
-            <p>
-              Coverage scores are illustrative for design validation. Connect to
-              workforce planning APIs to display live data.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+// function AvailabilityTab({
+//   matrix,
+//   days,
+//   shifts,
+//   userCount,
+// }: AvailabilityTabProps) {
+//   return (
+//     <div className='grid gap-4 lg:grid-cols-[minmax(240px,280px)_1fr]'>
+//       <Card className='h-full'>
+//         <CardHeader>
+//           <CardTitle className='text-lg'>Summary</CardTitle>
+//           <CardDescription>Staffing readiness at a glance</CardDescription>
+//         </CardHeader>
+//         <CardContent className='space-y-4 text-sm'>
+//           <div className='flex items-center justify-between'>
+//             <span>Assigned people</span>
+//             <span className='font-medium'>{userCount}</span>
+//           </div>
+//           <div className='flex items-center justify-between'>
+//             <span>Shift coverage</span>
+//             <span className='font-medium'>
+//               {coverageRating(matrix)} / {shifts.length * days.length}
+//             </span>
+//           </div>
+//           <Separator />
+//           <div className='flex items-start gap-2 rounded-lg border border-yellow-200 bg-yellow-50/70 p-3 text-xs text-yellow-900 dark:border-yellow-900/40 dark:bg-yellow-950/40 dark:text-yellow-100'>
+//             <AlertTriangle className='mt-[2px] size-4' />
+//             <p>
+//               Coverage scores are illustrative for design validation. Connect to
+//               workforce planning APIs to display live data.
+//             </p>
+//           </div>
+//         </CardContent>
+//       </Card>
 
-      <Card className='h-full'>
-        <CardHeader>
-          <CardTitle className='text-lg'>Week overview</CardTitle>
-          <CardDescription>
-            Higher intensity indicates better shift coverage
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <AvailabilityGrid matrix={matrix} days={days} shifts={shifts} />
-        </CardContent>
-      </Card>
-    </div>
-  )
-}
+//       <Card className='h-full'>
+//         <CardHeader>
+//           <CardTitle className='text-lg'>Week overview</CardTitle>
+//           <CardDescription>
+//             Higher intensity indicates better shift coverage
+//           </CardDescription>
+//         </CardHeader>
+//         <CardContent>
+//           <AvailabilityGrid matrix={matrix} days={days} shifts={shifts} />
+//         </CardContent>
+//       </Card>
+//     </div>
+//   )
+// }
 
 type AuditTabProps = {
   node: DepartmentNode
@@ -524,7 +535,7 @@ function AuditTab({ node }: AuditTabProps) {
   const events = [
     {
       title: 'Department created',
-      icon: <Plus className='size-4 text-primary' />,
+      icon: <Plus className='text-primary size-4' />,
       timestamp: node.createdAt ? new Date(node.createdAt) : null,
       description: node.createdAt
         ? `Created on ${format(new Date(node.createdAt), 'PPpp')}`
@@ -532,7 +543,7 @@ function AuditTab({ node }: AuditTabProps) {
     },
     {
       title: 'Last updated',
-      icon: <RefreshCw className='size-4 text-primary' />,
+      icon: <RefreshCw className='text-primary size-4' />,
       timestamp: node.updatedAt ? new Date(node.updatedAt) : null,
       description: node.updatedAt
         ? `Last updated on ${format(new Date(node.updatedAt), 'PPpp')}`
@@ -540,7 +551,7 @@ function AuditTab({ node }: AuditTabProps) {
     },
     {
       title: 'Usage insights',
-      icon: <Activity className='size-4 text-primary' />,
+      icon: <Activity className='text-primary size-4' />,
       timestamp: null,
       description:
         'Connect analytics to track productivity, headcount trends, and downstream impact.',
@@ -556,10 +567,10 @@ function AuditTab({ node }: AuditTabProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ol className='relative space-y-6 border-s border-dashed border-border pl-6'>
+        <ol className='border-border relative space-y-6 border-s border-dashed pl-6'>
           {events.map((event) => (
             <li key={event.title} className='relative'>
-              <span className='absolute -left-[37px] top-1 flex size-6 items-center justify-center rounded-full border border-border bg-card'>
+              <span className='border-border bg-card absolute top-1 -left-[37px] flex size-6 items-center justify-center rounded-full border'>
                 {event.icon}
               </span>
               <div className='flex flex-col gap-1'>
@@ -572,7 +583,7 @@ function AuditTab({ node }: AuditTabProps) {
                     </Badge>
                   ) : null}
                 </div>
-                <p className='text-sm text-muted-foreground'>
+                <p className='text-muted-foreground text-sm'>
                   {event.description}
                 </p>
               </div>
@@ -596,13 +607,13 @@ function AvailabilityGrid({ matrix, days, shifts }: AvailabilityGridProps) {
       <table className='w-full min-w-[420px] border-separate border-spacing-1 text-center text-xs'>
         <thead>
           <tr>
-            <th className='min-w-[90px] rounded-lg bg-muted px-3 py-2 text-left font-medium text-muted-foreground'>
+            <th className='bg-muted text-muted-foreground min-w-[90px] rounded-lg px-3 py-2 text-left font-medium'>
               Shift
             </th>
             {days.map((day) => (
               <th
                 key={day}
-                className='rounded-lg bg-muted px-3 py-2 font-medium text-muted-foreground'
+                className='bg-muted text-muted-foreground rounded-lg px-3 py-2 font-medium'
               >
                 {day}
               </th>
@@ -612,7 +623,7 @@ function AvailabilityGrid({ matrix, days, shifts }: AvailabilityGridProps) {
         <tbody>
           {matrix.map((row, rowIndex) => (
             <tr key={shifts[rowIndex]}>
-              <td className='rounded-lg bg-muted px-3 py-2 text-left font-medium text-muted-foreground'>
+              <td className='bg-muted text-muted-foreground rounded-lg px-3 py-2 text-left font-medium'>
                 {shifts[rowIndex]}
               </td>
               {row.map((value, columnIndex) => (
@@ -672,4 +683,3 @@ function statusVariant(status: DepartmentUser['status']) {
       return ''
   }
 }
-

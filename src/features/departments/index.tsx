@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
 import { cn } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'
 import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'
@@ -25,7 +27,6 @@ import {
   type DepartmentNode,
   type StatusFilter,
 } from './utils/tree'
-import { getRouteApi } from '@tanstack/react-router'
 
 const route = getRouteApi('/_authenticated/departments/')
 
@@ -212,11 +213,22 @@ export function Departments() {
                 )}
                 // className='flex flex-1 flex-col gap-4 sm:gap-6'
               >
-                <TreeDepartmentsTable
+                <Card>
+                  <CardContent>
+                    <TreeDepartmentsTable
+                      data={roots}
+                      search={search}
+                      navigate={navigate}
+                      selectedId={selectedDepartmentId}
+                      onSelect={setSelectedDepartmentId}
+                    />
+                  </CardContent>
+                </Card>
+                {/* <TreeDepartmentsTable
                   data={roots}
                   search={search}
                   navigate={navigate}
-                />
+                /> */}
                 {/* <DepartmentHierarchyPanel
                   nodes={roots}
                   rawNodes={allNodes}
