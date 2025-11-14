@@ -189,7 +189,19 @@ export const departmentsColumns: ColumnDef<DepartmentNode>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Status' />
     ),
-    cell: ({ row }) => <StatusCell department={row.original} />,
+    cell: ({ row }) => (
+      <Badge
+        variant='outline'
+        className={cn(
+          'gap-1.5',
+          row.original.is_active
+            ? callTypes.get('active')
+            : callTypes.get('inactive')
+        )}
+      >
+        {row.original.is_active ? 'Active' : 'Inactive'}
+      </Badge>
+    ),
 
     filterFn: (row, _id, value) => {
       const filters = value as string[] | undefined
@@ -198,6 +210,10 @@ export const departmentsColumns: ColumnDef<DepartmentNode>[] = [
       }
       const rowValue = row.getValue('is_active') as string
       return filters.includes(rowValue)
+    },
+    enableSorting: false,
+    meta: {
+      title: 'Status',
     },
   },
 
@@ -216,78 +232,6 @@ export const departmentsColumns: ColumnDef<DepartmentNode>[] = [
     },
     enableSorting: false,
   },
-
-  // {
-  //   accessorKey: 'employee_id',
-  //   id: 'employee_id',
-  //   meta: { title: 'Employee ID' },
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title='Employee ID' />
-  //   ),
-  //   cell: ({ row }) => (
-  //     <div className='w-fit ps-2 text-nowrap'>
-  //       {row.getValue('employee_id') || '-'}
-  //     </div>
-  //   ),
-  // },
-  // // {
-  // //   accessorKey: 'department',
-  // //   id: 'Department',
-  // //   header: ({ column }) => (
-  // //     <DataTableColumnHeader column={column} title='Department' />
-  // //   ),
-  // //   cell: ({ row }) => (
-  // //     <div className='w-fit ps-2 text-nowrap'>
-  // //       {row.getValue('department') || '-'}
-  // //     </div>
-  // //   ),
-  // // },
-
-  // {
-  //   accessorKey: 'status',
-  //   accessorFn: (row) => row.status?.toLowerCase(),
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title='Status' />
-  //   ),
-  //   cell: ({ row }) => {
-  //     const status = row.original.status
-  //     // @ts-ignore
-  //     const badgeColor = callTypes.get(status?.toLowerCase() as string)
-
-  //     return (
-  //       <div className='flex space-x-2'>
-  //         <Badge variant='outline' className={cn('capitalize', badgeColor)}>
-  //           {status}
-  //         </Badge>
-  //       </div>
-  //     )
-  //   },
-  //   filterFn: (row, id, value) => {
-  //     const rowValue = String(row.getValue(id)).toLowerCase()
-  //     return value.some(
-  //       (filterValue: string) => filterValue.toLowerCase() === rowValue
-  //     )
-  //   },
-  //   enableHiding: false,
-  //   enableSorting: false,
-  // },
-  // {
-  //   accessorKey: 'role',
-  //   accessorFn: (row) => (row.role as ModelsRole)?.name,
-  //   header: ({ column }) => (
-  //     <DataTableColumnHeader column={column} title='Role' />
-  //   ),
-  //   cell: ({ row }) => <RoleCell user={row.original} />,
-  //   filterFn: (row, id, value) => {
-  //     const roleName = row.getValue(id) as string | undefined
-  //     if (!roleName) {
-  //       return false
-  //     }
-  //     return value.includes(roleName)
-  //   },
-  //   enableSorting: false,
-  //   enableHiding: false,
-  // },
 
   {
     accessorKey: 'created_at',
