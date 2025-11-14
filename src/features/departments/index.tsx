@@ -1,11 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
-import { cn } from '@/lib/utils'
-import { useDialog } from '@/context/dialog-context'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'
@@ -14,10 +10,9 @@ import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { DepartmentWorkspace } from './components/department-workspace'
 import { DepartmentsPrimaryButtons } from './components/departments-primary-buttons'
-import { TreeDepartmentsTable } from './components/tree-departments-table'
-import { buildDepartmentTree, type DepartmentNode } from './utils/tree'
+import { DepartmentsTable } from './components/departments-table'
+import { buildDepartmentTree } from './utils/tree'
 
 const route = getRouteApi('/_authenticated/departments/')
 
@@ -34,72 +29,16 @@ export function Departments() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState<
-    string | null
-  >(null)
-
   const departments: ModelsDepartment[] = Array.isArray(departmentsData?.data)
     ? (departmentsData.data as ModelsDepartment[])
     : []
 
-  const { openDialog } = useDialog()
-
-  // BUILD THE DEPARTMENT TREE
-  const { roots, nodeMap } = useMemo(
-    () => buildDepartmentTree(departments),
+  const departmentTree = useMemo(
+    () => buildDepartmentTree(departments).roots,
     [departments]
   )
 
-  useEffect(() => {
-    if (!selectedDepartmentId && roots.length > 0) {
-      setSelectedDepartmentId(roots[0].id)
-    }
-  }, [roots, selectedDepartmentId])
-
-  useEffect(() => {
-    if (
-      selectedDepartmentId &&
-      !nodeMap.has(selectedDepartmentId) &&
-      roots.length > 0
-    ) {
-      setSelectedDepartmentId(roots[0].id)
-    }
-  }, [nodeMap, roots, selectedDepartmentId])
-
-  // CALCULATE THE STATS
-  const stats = useMemo(() => {
-    const totalDepartments = departments.length
-    const activeDepartments = departments.filter(
-      (dept) => dept.is_active ?? true
-    ).length
-    const averageDepth =
-      nodeMap.size > 0
-        ? Array.from(nodeMap.values()).reduce(
-            (acc, node) => acc + node.level,
-            0
-          ) / nodeMap.size
-        : 0
-
-    return {
-      totalDepartments,
-      activeDepartments,
-      averageDepth,
-    }
-  }, [departments, nodeMap])
-
-  // GET THE SELECTED NODE
-  const selectedNode: DepartmentNode | null = selectedDepartmentId
-    ? (nodeMap.get(selectedDepartmentId) ?? null)
-    : null
-
-  // HANDLE THE ADD SUB DEPARTMENT DIALOG
-  const handleAddSubDepartment = (node: DepartmentNode) => {
-    openDialog('departmentsAdd', {
-      mode: 'add',
-      parentId: node.id,
-      parentName: node.name,
-    })
-  }
+  console.log(departmentTree)
 
   return (
     <>
@@ -126,57 +65,22 @@ export function Departments() {
           />
         ) : (
           <>
-            <div className='flex flex-col gap-6'>
-              <div className='flex flex-wrap items-start justify-between gap-4'>
-                <div className='space-y-2'>
-                  <div className='flex flex-wrap items-center gap-3'>
-                    <h1 className='text-3xl font-semibold tracking-tight'>
-                      Department Management
-                    </h1>
-                    <Badge variant='outline' className='rounded-full px-3 py-1'>
-                      {stats.activeDepartments} active /{' '}
-                      {stats.totalDepartments} total
-                    </Badge>
-                  </div>
-                  <p className='text-muted-foreground max-w-2xl text-sm'>
-                    Orchestrate your organizational structure, assign people,
-                    and monitor the health of each department in a unified
-                    workspace.
-                  </p>
-                </div>
-                <div className='flex flex-wrap items-center gap-2'>
-                  <DepartmentsPrimaryButtons />
-                </div>
+            <div className='flex flex-wrap items-end justify-between gap-2'>
+              <div>
+                <h2 className='text-2xl font-bold tracking-tight'>
+                  Department List
+                </h2>
+                <p className='text-muted-foreground'>
+                  Manage your departments here.
+                </p>
               </div>
-
-              <div
-                className={cn(
-                  'grid gap-4',
-                  'lg:grid-cols-[minmax(320px,380px)_1fr]',
-                  'xl:grid-cols-[minmax(360px,420px)_1fr]'
-                )}
-                // className='flex flex-1 flex-col gap-4 sm:gap-6'
-              >
-                <Card>
-                  <CardContent>
-                    <TreeDepartmentsTable
-                      data={roots}
-                      search={search}
-                      navigate={navigate}
-                      selectedId={selectedDepartmentId}
-                      onSelect={setSelectedDepartmentId}
-                    />
-                  </CardContent>
-                </Card>
-
-                <DepartmentWorkspace
-                  selectedNode={selectedNode}
-                  stats={stats}
-                  onAddSubDepartment={handleAddSubDepartment}
-                  onRefresh={() => refetch()}
-                />
-              </div>
+              <DepartmentsPrimaryButtons />
             </div>
+            <DepartmentsTable
+              data={departmentTree}
+              search={search}
+              navigate={navigate}
+            />
           </>
         )}
       </Main>

@@ -1,14 +1,8 @@
 import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
 
-export type DepartmentNode = {
+export type DepartmentNode = ModelsDepartment & {
   id: string
-  name: string
-  code?: string
-  description?: string
   isActive: boolean
-  is_active: boolean
-  createdAt?: string
-  updatedAt?: string
   parentId?: string
   children: DepartmentNode[]
   level: number
@@ -41,14 +35,16 @@ export function buildDepartmentTree(departments: ModelsDepartment[]) {
   departments.forEach((dept, index) => {
     const id = dept.id ?? `temp-${index}`
     const node: DepartmentNode = {
+      ...dept,
       id,
       name: dept.name ?? 'Unnamed Department',
       code: dept.code ?? undefined,
       description: dept.description ?? undefined,
-      isActive: dept.is_active ?? true,
       is_active: dept.is_active ?? true,
-      createdAt: dept.created_at,
-      updatedAt: dept.updated_at,
+      isActive: dept.is_active ?? true,
+      created_at: dept.created_at,
+      updated_at: dept.updated_at,
+      parent: dept.parent,
       parentId: dept.parent?.id ?? undefined,
       children: [],
       level: 0,
@@ -75,14 +71,14 @@ export function buildDepartmentTree(departments: ModelsDepartment[]) {
 
   const assignLevels = (current: DepartmentNode, level: number, path: string[]) => {
     current.level = level
-    current.path = [...path, current.name]
+    current.path = [...path, current.name ?? '']
 
     current.children
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => a.name?.localeCompare(b.name ?? '') ?? 0)
       .forEach((child) => assignLevels(child, level + 1, current.path))
   }
 
-  roots.sort((a, b) => a.name.localeCompare(b.name)).forEach((root) => assignLevels(root, 0, []))
+  roots.sort((a, b) => a.name?.localeCompare(b.name ?? '') ?? 0).forEach((root) => assignLevels(root, 0, []))
 
   return {
     roots,
@@ -131,7 +127,7 @@ export function filterDepartmentTree(
 
     const matchesSearch =
       term.length === 0 ||
-      node.name.toLowerCase().includes(term) ||
+      node?.name?.toLowerCase().includes(term) ||
       (node.code ? node.code.toLowerCase().includes(term) : false) ||
       node.path.join(' ').toLowerCase().includes(term)
 

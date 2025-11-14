@@ -42,13 +42,12 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
+
 type DepartmentsActionDialogProps = {
   dialogId?: string
   dialogData?: {
     department?: ModelsDepartment
     mode?: 'add' | 'edit'
-    parentId?: string
-    parentName?: string
   }
 }
 
@@ -76,7 +75,7 @@ export function DepartmentsActionDialog({
         name: '',
         code: '',
         description: '',
-        parent_id: dialogData?.parentId || undefined,
+        parent_id: undefined,
         is_active: true as const,
       }
     }
@@ -86,8 +85,8 @@ export function DepartmentsActionDialog({
       name: currentRow?.name || '',
       code: currentRow?.code || '',
       description: currentRow?.description || '',
-      parent_id: currentRow?.parent?.id || dialogData?.parentId || undefined,
-      is_active: currentRow?.is_active,
+      parent_id: currentRow?.parent?.id || '',
+      is_active: currentRow?.is_active || true,
     }
   }
 
@@ -169,16 +168,6 @@ export function DepartmentsActionDialog({
                 <h3 className='text-muted-foreground text-sm font-semibold tracking-wide uppercase'>
                   Department Information
                 </h3>
-
-                {dialogData?.parentName && !isEdit ? (
-                  <div className='border-muted bg-muted/30 text-muted-foreground rounded-lg border p-3 text-sm'>
-                    New department will be nested under{' '}
-                    <span className='text-foreground font-medium'>
-                      {dialogData.parentName}
-                    </span>
-                    .
-                  </div>
-                ) : null}
 
                 <FormField
                   control={form.control}

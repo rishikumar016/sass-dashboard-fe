@@ -1,9 +1,10 @@
 import { format, isSameMonth, isSameYear } from 'date-fns'
-import { Row, type ColumnDef } from '@tanstack/react-table'
+import { type ColumnDef } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
+import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Select,
@@ -16,9 +17,21 @@ import { Can } from '@/components/auth/can'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
 import { callTypes } from '../data/data'
+import { DepartmentNode } from '../utils/tree'
 import { DataTableRowActions } from './data-table-row-actions'
 
-function StatusCell({ department }: { department: ModelsDepartment }) {
+function CreatedByCell({ userID }: { userID: string }) {
+  const { useUsers } = useApi()
+  const { data: users } = useUsers()
+  const user = users?.data?.find((user) => user.id === userID)
+  return (
+    <LongText className='ml-2 w-fit ps-2 text-nowrap'>
+      {user?.full_name ?? '-'}
+    </LongText>
+  )
+}
+
+function StatusCell({ department }: { department: DepartmentNode }) {
   const { useUpdateDepartment } = useApi()
   const { mutateAsync: updateDepartment } = useUpdateDepartment()
 
@@ -71,36 +84,13 @@ function StatusCell({ department }: { department: ModelsDepartment }) {
   )
 }
 
-const recursiveNameFilterFn = (row: Row<ModelsDepartment>, columnId: string, filterValue: string) => {
-  const node = row.original;
-  const query = filterValue.toLowerCase();
-
-  // Direct match
-  if ((node.name ?? '').toLowerCase().includes(query)) {
-    return true;
-  }
-
-  // Child match
-  // @ts-ignore
-  if (node.children?.length) {
-    // @ts-ignore
-    return node.children.some((child) =>
-      // @ts-ignore
-      recursiveNameFilterFn({ original: child }, columnId, filterValue)
-    );
-  }
-
-  return false;
-};
-
-
 declare module '@tanstack/react-table' {
   interface ColumnMeta<TData, TValue> {
     title?: string
   }
 }
 
-export const departmentsColumns: ColumnDef<ModelsDepartment>[] = [
+export const departmentsColumns: ColumnDef<DepartmentNode>[] = [
   {
     id: 'select',
     header: ({ table }) => (
@@ -138,6 +128,7 @@ export const departmentsColumns: ColumnDef<ModelsDepartment>[] = [
       const { code } = row.original
       return <LongText className='ml-2 max-w-36'>{code}</LongText>
     },
+    // enableSorting: false,
   },
   {
     accessorKey: 'name',
@@ -147,10 +138,37 @@ export const departmentsColumns: ColumnDef<ModelsDepartment>[] = [
     ),
     cell: ({ row }) => {
       const { name } = row.original
-      return <LongText className='max-w-36'>{name}</LongText>
+      const canExpand = row.getCanExpand()
+      const isExpanded = row.getIsExpanded()
+      return (
+        <div className='flex items-center gap-2'>
+          <span
+            className='shrink-0'
+            style={{ width: `${row.depth * 1.25}rem` }}
+          />
+          {canExpand ? (
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={row.getToggleExpandedHandler()}
+              className='hover:bg-muted flex h-6 w-6 items-center justify-center rounded p-0'
+              aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${name}`}
+            >
+              <ChevronRight
+                className={cn(
+                  'h-4 w-4 transition-transform',
+                  isExpanded && 'rotate-90'
+                )}
+              />
+            </Button>
+          ) : (
+            <span className='h-6 w-6 shrink-0' />
+          )}
+          <LongText className='max-w-36'>{name}</LongText>
+        </div>
+      )
     },
     meta: { className: 'w-36' },
-    filterFn: recursiveNameFilterFn,
   },
   {
     accessorKey: 'description',
@@ -162,22 +180,6 @@ export const departmentsColumns: ColumnDef<ModelsDepartment>[] = [
         {row.getValue('description')}
       </LongText>
     ),
-    enableSorting: false,
-  },
-
-  {
-    accessorKey: 'parent',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Parent' />
-    ),
-    cell: ({ row }) => {
-      const parent = row.getValue('parent') as { name: string } | undefined
-      return (
-        <LongText className='ml-2 w-fit ps-2 text-nowrap'>
-          {parent?.name ?? '-'}
-        </LongText>
-      )
-    },
     enableSorting: false,
   },
 
@@ -204,11 +206,14 @@ export const departmentsColumns: ColumnDef<ModelsDepartment>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Created By' />
     ),
-    cell: ({ row }) => (
-      <LongText className='ml-2 w-fit ps-2 text-nowrap'>
-        {row.getValue('created_by') ? row.getValue('created_by') : '-'}
-      </LongText>
-    ),
+    cell: ({ row }) => {
+      const userID = row.getValue('created_by') as string
+      return (
+        <LongText className='w-fit ps-2 text-nowrap'>
+          {userID ? <CreatedByCell userID={userID} /> : '-'}
+        </LongText>
+      )
+    },
     enableSorting: false,
   },
 

@@ -1,14 +1,7 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
-import {
-  Trash2,
-  UserPen,
-  Copy,
-  CircleDot,
-  Building2,
-} from 'lucide-react'
+import { Trash2, Copy, CircleDot, Building2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
@@ -24,6 +17,7 @@ import {
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
+import { DepartmentNode } from '../utils/tree'
 
 const StatusOptions = [
   { value: 'Active', label: 'Active', color: 'text-green-600' },
@@ -31,14 +25,13 @@ const StatusOptions = [
 ]
 
 type DataTableRowActionsProps = {
-  row: Row<ModelsDepartment>
+  row: Row<DepartmentNode>
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { openDialog } = useDialog()
   const department = row.original
-  const { useDeleteDepartment, useUpdateDepartment } =
-    useApi()
+  const { useDeleteDepartment, useUpdateDepartment } = useApi()
 
   const { mutateAsync: deleteDepartment } = useDeleteDepartment()
   const { mutateAsync: updateDepartment } = useUpdateDepartment()
@@ -53,50 +46,44 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const handleStatusChange = (statusValue: string) => {
     if (!department.id) return
 
-    const statusAction =
-      statusValue === 'Active' ? true : false
+    const statusAction = statusValue === 'Active' ? true : false
 
-    toast.promise(
-      updateDepartment({
-        path: {
-          id: department.id,
-        },
-        body: {
-          is_active: statusAction,
-        },
-      }),
-      {
-        loading: `Changing status to ${statusValue}...`,
-        success: `Successfully changed status to ${statusValue} for ${department.name}`,
-        error: 'Failed to change department status',
-      }
-    )
+    updateDepartment({
+      path: {
+        id: department.id,
+      },
+      body: {
+        is_active: statusAction,
+      },
+    })
   }
 
   const handleDeleteDepartment = () => {
     if (!department.id) return
 
-    toast.promise(
-      deleteDepartment({
-        path: {
-          id: department.id,
-        },
-      }), {
-        loading: 'Deleting department...',
-        success: `Successfully deleted department ${department.name}`,
-        error: 'Failed to delete department',
-      }
-    )
+    deleteDepartment({
+      path: {
+        id: department.id,
+      },
+    })
   }
 
   return (
-    <Can permissions={['department:update', 'department:delete', 'department:delete']}>
+    <Can
+      permissions={[
+        'department:update',
+        'department:delete',
+        'department:delete',
+      ]}
+    >
       <div className='flex items-center gap-2'>
         <Button
           variant='ghost'
           size='icon'
           className='h-8 w-8'
-          onClick={() => openDialog('departmentsEdit', { department, mode: 'edit' })}
+          onClick={() =>
+            openDialog('departmentsEdit', { department, mode: 'edit' })
+          }
         >
           <Building2 className='h-4 w-4' />
           <span className='sr-only'>Edit department</span>
@@ -115,7 +102,9 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           <DropdownMenuContent align='end' className='w-[200px]'>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
             <DropdownMenuItem
-              onClick={() => openDialog('departmentsEdit', { department, mode: 'edit' })}
+              onClick={() =>
+                openDialog('departmentsEdit', { department, mode: 'edit' })
+              }
             >
               <Building2 className='mr-2 h-4 w-4' />
               Edit department
@@ -137,7 +126,11 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
                   <DropdownMenuItem
                     key={status.value}
                     onClick={() => handleStatusChange(status.value)}
-                    disabled={department.is_active ? status.value === 'Active' : status.value === 'Inactive'}
+                    disabled={
+                      department.is_active
+                        ? status.value === 'Active'
+                        : status.value === 'Inactive'
+                    }
                   >
                     <CircleDot className={`mr-2 h-4 w-4 ${status.color}`} />
                     {status.label}

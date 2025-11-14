@@ -4,6 +4,7 @@ import {
   type VisibilityState,
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
   getFilteredRowModel,
@@ -11,7 +12,6 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
 import { cn } from '@/lib/utils'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -22,13 +22,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { PredefinedRoles } from '../data/data'
-import { DataTableBulkActions } from './data-table-bulk-actions'
+import { DataTableToolbar } from '@/components/data-table'
+import { DepartmentNode } from '../utils/tree'
 import { departmentsColumns as columns } from './departments-columns'
 
 type DataTableProps = {
-  data: ModelsDepartment[]
+  data: DepartmentNode[]
   search: Record<string, unknown>
   navigate: NavigateFn
 }
@@ -85,6 +84,13 @@ export function DepartmentsTable({ data, search, navigate }: DataTableProps) {
     getSortedRowModel: getSortedRowModel(),
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
+    getRowCanExpand: (row) =>
+      (row.original as DepartmentNode).children.length > 0,
+    getSubRows: (row) => row.children ?? [],
+    getExpandedRowModel: getExpandedRowModel(),
+    filterFromLeafRows: true, // search through the expanded rows
+    maxLeafRowFilterDepth: 4, // limit the depth of the expanded rows that are searched
+    paginateExpandedRows: true,
   })
 
   useEffect(() => {
