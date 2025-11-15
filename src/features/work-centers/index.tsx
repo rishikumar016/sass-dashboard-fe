@@ -33,7 +33,7 @@ import {
   type WorkCenterType,
   workCenterTypes,
   workCenters,
-} from './data'
+} from './ui/data'
 
 type ViewMode = 'grid' | 'calendar' | 'analytics'
 type StatusQuickFilter = 'all' | WorkCenterStatus
@@ -77,6 +77,17 @@ function formatCurrency(value: number) {
   )
 }
 
+const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+})
+
+function formatDate(value?: string) {
+  if (!value) return '—'
+  return dateFormatter.format(new Date(value))
+}
+
 function utilizationColor(utilization: number) {
   if (utilization >= 90) return 'text-rose-600'
   if (utilization >= 70) return 'text-amber-600'
@@ -106,22 +117,26 @@ export function WorkCenterManagement() {
     return workCenters.filter((center) => {
       const matchesSearch =
         searchTerm.trim().length === 0 ||
-        center.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        center.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        center.department.toLowerCase().includes(searchTerm.toLowerCase())
+        center.work_center_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        center.work_center_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        center.organizational_context.department_name
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase())
 
       if (!matchesSearch) return false
 
       const matchesStatus =
-        statusFilter === 'all' ? true : center.status === statusFilter
+        statusFilter === 'all' ? true : center.operational_state === statusFilter
       const matchesType =
-        typeFilter === 'all' ? true : center.type === typeFilter
+        typeFilter === 'all' ? true : center.work_center_type === typeFilter
       const matchesDepartment =
-        departmentFilter === 'all' ? true : center.department === departmentFilter
+        departmentFilter === 'all'
+          ? true
+          : center.organizational_context.department_name === departmentFilter
       const matchesUtilization =
         utilizationFilter === 'all'
           ? true
-          : utilizationBand(center.utilizationPercent) === utilizationFilter
+          : utilizationBand(center.utilization_snapshot.utilization_percent) === utilizationFilter
 
       return matchesStatus && matchesType && matchesDepartment && matchesUtilization
     })
@@ -133,11 +148,11 @@ export function WorkCenterManagement() {
   }, [filteredWorkCenters, selectedWorkCenterId])
 
   const totalCapacity = filteredWorkCenters.reduce(
-    (acc, center) => acc + center.totalUnitsCapacity,
+    (acc, center) => acc + center.utilization_snapshot.total_units_capacity,
     0
   )
   const totalScheduled = filteredWorkCenters.reduce(
-    (acc, center) => acc + center.scheduledUnitsToday,
+    (acc, center) => acc + center.utilization_snapshot.scheduled_units_today,
     0
   )
   const averageUtilization =
@@ -145,7 +160,7 @@ export function WorkCenterManagement() {
       ? 0
       : Math.round(
           filteredWorkCenters.reduce(
-            (acc, center) => acc + center.utilizationPercent,
+            (acc, center) => acc + center.utilization_snapshot.utilization_percent,
             0
           ) / filteredWorkCenters.length
         )
@@ -387,26 +402,27 @@ export function WorkCenterManagement() {
                             <div className='flex flex-wrap items-start justify-between gap-3'>
                               <div>
                                 <p className='font-mono text-xs text-muted-foreground'>
-                                  {center.code}
+                                  {center.work_center_code}
                                 </p>
                                 <h3 className='mt-1 text-lg font-semibold'>
-                                  {center.name}
+                                  {center.work_center_name}
                                 </h3>
                                 <p className='text-muted-foreground text-xs'>
-                                  {center.type.replace('_', ' ')} • {center.department}
+                                  {center.work_center_type.replace('_', ' ')} •{' '}
+                                  {center.organizational_context.department_name}
                                 </p>
                               </div>
                               <div className='flex flex-col items-end gap-2'>
-                                <Badge className={statusBadgeClasses[center.status]}>
-                                  {center.status}
+                                <Badge className={statusBadgeClasses[center.operational_state]}>
+                                  {center.operational_state}
                                 </Badge>
                                 <span
                                   className={cn(
                                     'text-sm font-semibold',
-                                    utilizationColor(center.utilizationPercent)
+                                    utilizationColor(center.utilization_snapshot.utilization_percent)
                                   )}
                                 >
-                                  {center.utilizationPercent}% utilized
+                                  {center.utilization_snapshot.utilization_percent}% utilized
                                 </span>
                               </div>
                             </div>
@@ -416,28 +432,25 @@ export function WorkCenterManagement() {
                             <div className='grid gap-3 text-xs text-muted-foreground lg:grid-cols-2'>
                               <div className='space-y-1'>
                                 <p>
-                                  Capacity: {center.capacityUnitsPerHour} units/hour • Max{' '}
-                                  {center.maxHoursPerDay}h
+                                  Capacity/shift: {center.capacity_per_shift} units •{' '}
+                                  {center.available_hours_per_day}h available
                                 </p>
                                 <p>
-                                  Total: {center.totalUnitsCapacity} units • Scheduled:{' '}
-                                  {center.scheduledUnitsToday}
+                                  Total: {center.utilization_snapshot.total_units_capacity} units •
+                                  Scheduled: {center.utilization_snapshot.scheduled_units_today}
                                 </p>
-                                <p>Available: {center.availableUnits} units today</p>
+                                <p>
+                                  Available:{' '}
+                                  {center.utilization_snapshot.available_units} units today
+                                </p>
                               </div>
                               <div className='space-y-1'>
                                 <p>
-                                  Cost/hour:{' '}
-                                  <span className='font-medium text-foreground'>
-                                    {formatCurrency(center.costPerHour)}
-                                  </span>
+                                  Labor rate: {formatCurrency(center.labor_rate_per_hour)} •
+                                  Overhead: {formatCurrency(center.overhead_rate_per_hour)}
                                 </p>
-                                <p>
-                                  {formatCurrency(center.machineCost)} machine +{' '}
-                                  {formatCurrency(center.laborCost)} labor +{' '}
-                                  {formatCurrency(center.overheadCost)} overhead
-                                </p>
-                                <p>Location: {center.location}</p>
+                                <p>Shifts/day: {center.scheduling_summary.shifts_per_day}</p>
+                                <p>Location: {center.organizational_context.plant_name}</p>
                               </div>
                             </div>
 
@@ -446,7 +459,7 @@ export function WorkCenterManagement() {
                                 Today&apos;s Schedule
                               </p>
                               <div className='space-y-2'>
-                                {center.schedule.map((slot) => (
+                                {center.schedule_today.map((slot) => (
                                   <div
                                     key={slot.id}
                                     className='rounded-md border border-dashed p-3'
@@ -518,10 +531,11 @@ export function WorkCenterManagement() {
                             <td className='pe-4 py-2 align-middle'>
                               <div className='flex flex-col'>
                                 <span className='font-medium text-foreground'>
-                                  {center.name}
+                                  {center.work_center_name}
                                 </span>
                                 <span className='text-muted-foreground text-[11px]'>
-                                  {center.code} • {center.department}
+                                  {center.work_center_code} •{' '}
+                                  {center.organizational_context.department_name}
                                 </span>
                               </div>
                             </td>
@@ -569,18 +583,18 @@ export function WorkCenterManagement() {
                           <div className='flex items-start justify-between'>
                             <div>
                               <p className='font-mono text-xs text-muted-foreground'>
-                                {center.code}
+                                {center.work_center_code}
                               </p>
-                              <h3 className='font-semibold'>{center.name}</h3>
+                              <h3 className='font-semibold'>{center.work_center_name}</h3>
                             </div>
-                            <Badge className={statusBadgeClasses[center.status]}>
-                              {center.status}
+                            <Badge className={statusBadgeClasses[center.operational_state]}>
+                              {center.operational_state}
                             </Badge>
                           </div>
                           <Separator className='my-3' />
                           <div className='text-sm'>
                             <p className='font-medium'>
-                              {center.utilizationPercent}% utilized today
+                              {center.utilization_snapshot.utilization_percent}% utilized today
                             </p>
                             <p className='text-muted-foreground text-xs'>
                               Idle: {center.performance.idleHours}h • Downtime:{' '}
@@ -648,10 +662,10 @@ export function WorkCenterManagement() {
                           <td className='pe-4 py-2 align-middle'>
                             <div className='flex flex-col'>
                               <span className='font-medium text-foreground'>
-                                {center.name}
+                                {center.work_center_name}
                               </span>
                               <span className='text-muted-foreground text-[11px]'>
-                                {center.department}
+                                {center.organizational_context.department_name}
                               </span>
                             </div>
                           </td>
@@ -694,22 +708,22 @@ export function WorkCenterManagement() {
                           <div className='flex items-start justify-between gap-3'>
                             <div>
                               <p className='font-mono text-xs text-muted-foreground'>
-                                {selectedWorkCenter.code}
+                                {selectedWorkCenter.work_center_code}
                               </p>
                               <h2 className='text-xl font-semibold'>
-                                {selectedWorkCenter.name}
+                                {selectedWorkCenter.work_center_name}
                               </h2>
                             </div>
-                            <Badge className={statusBadgeClasses[selectedWorkCenter.status]}>
-                              {selectedWorkCenter.status}
+                            <Badge className={statusBadgeClasses[selectedWorkCenter.operational_state]}>
+                              {selectedWorkCenter.operational_state}
                             </Badge>
                           </div>
                           <div className='flex flex-wrap gap-2 text-xs text-muted-foreground'>
-                            <span>{selectedWorkCenter.type.replace('_', ' ')}</span>
+                            <span>{selectedWorkCenter.work_center_type.replace('_', ' ')}</span>
                             <span>•</span>
-                            <span>{selectedWorkCenter.department}</span>
+                            <span>{selectedWorkCenter.organizational_context.department_name}</span>
                             <span>•</span>
-                            <span>{selectedWorkCenter.location}</span>
+                            <span>{selectedWorkCenter.organizational_context.plant_name}</span>
                           </div>
                         </div>
 
@@ -719,29 +733,34 @@ export function WorkCenterManagement() {
                             <span
                               className={cn(
                                 'font-semibold',
-                                utilizationColor(selectedWorkCenter.utilizationPercent)
+                                utilizationColor(
+                                  selectedWorkCenter.utilization_snapshot.utilization_percent
+                                )
                               )}
                             >
-                              {selectedWorkCenter.utilizationPercent}%
+                              {selectedWorkCenter.utilization_snapshot.utilization_percent}%
                             </span>
                           </div>
                           <div className='flex items-center justify-between text-xs text-muted-foreground'>
                             <span>Capacity</span>
                             <span>
-                              {selectedWorkCenter.capacityUnitsPerHour} u/h •{' '}
-                              {selectedWorkCenter.totalUnitsCapacity} total
+                              {selectedWorkCenter.capacity_per_shift} units/shift •{' '}
+                              {selectedWorkCenter.utilization_snapshot.total_units_capacity} total
                             </span>
                           </div>
                           <div className='flex items-center justify-between text-xs text-muted-foreground'>
                             <span>Scheduled vs Available</span>
                             <span>
-                              {selectedWorkCenter.scheduledUnitsToday} scheduled •{' '}
-                              {selectedWorkCenter.availableUnits} available
+                              {selectedWorkCenter.utilization_snapshot.scheduled_units_today} scheduled •{' '}
+                              {selectedWorkCenter.utilization_snapshot.available_units} available
                             </span>
                           </div>
                           <div className='flex items-center justify-between text-xs text-muted-foreground'>
-                            <span>Cost/hour</span>
-                            <span>{formatCurrency(selectedWorkCenter.costPerHour)}</span>
+                            <span>Rates</span>
+                            <span>
+                              Labor {formatCurrency(selectedWorkCenter.labor_rate_per_hour)} •
+                              Overhead {formatCurrency(selectedWorkCenter.overhead_rate_per_hour)}
+                            </span>
                           </div>
                         </div>
 
@@ -765,30 +784,38 @@ export function WorkCenterManagement() {
                                 value={selectedWorkCenter.description}
                               />
                               <OverviewRow
-                                label='Setup requirements'
+                                label='Notes'
+                                value={selectedWorkCenter.notes ?? 'No operator notes recorded'}
+                              />
+                              <OverviewRow
+                                label='Availability'
+                                value={`${selectedWorkCenter.available_hours_per_day} hours/day • ${selectedWorkCenter.scheduling_summary.shifts_per_day} shift(s)`}
+                              />
+                              <OverviewRow
+                                label='Capacity profile'
+                                value={`${selectedWorkCenter.capacity_per_shift} units/shift • ${selectedWorkCenter.utilization_snapshot.total_units_capacity} units total`}
+                              />
+                              <OverviewRow
+                                label='Cost profile'
+                                value={`${formatCurrency(selectedWorkCenter.labor_rate_per_hour)} labor • ${formatCurrency(selectedWorkCenter.overhead_rate_per_hour)} overhead`}
+                              />
+                              <OverviewRow
+                                label='Maintenance'
                                 value={
-                                  selectedWorkCenter.requiresSetup
-                                    ? `Requires ${selectedWorkCenter.setupTimeMinutes} minutes setup`
-                                    : 'No setup required'
+                                  selectedWorkCenter.scheduling_summary.next_maintenance_at
+                                    ? `Next maintenance ${formatDate(selectedWorkCenter.scheduling_summary.next_maintenance_at)}`
+                                    : 'No maintenance scheduled'
                                 }
                               />
                               <OverviewRow
-                                label='Parallel operations'
-                                value={`${selectedWorkCenter.parallelOperations} job(s) simultaneously`}
-                              />
-                              <OverviewRow
-                                label='Cost breakdown'
-                                value={`${formatCurrency(selectedWorkCenter.machineCost)} machine • ${formatCurrency(selectedWorkCenter.laborCost)} labor • ${formatCurrency(selectedWorkCenter.overheadCost)} overhead`}
-                              />
-                              <OverviewRow
-                                label='Daily availability'
-                                value={`${selectedWorkCenter.maxHoursPerDay} hours • ${selectedWorkCenter.availableUnits} units remaining`}
+                                label='Audit trail'
+                                value={`Created by ${selectedWorkCenter.created_by} • ${formatDate(selectedWorkCenter.created_at)} | Updated by ${selectedWorkCenter.updated_by} • ${formatDate(selectedWorkCenter.updated_at)}`}
                               />
                             </div>
                           </TabsContent>
 
                           <TabsContent value='schedule' className='space-y-3 pt-4 text-sm'>
-                            {selectedWorkCenter.schedule.map((slot) => (
+                            {selectedWorkCenter.schedule_today.map((slot) => (
                               <div
                                 key={slot.id}
                                 className='rounded-md border border-dashed p-3'
@@ -900,19 +927,20 @@ export function WorkCenterManagement() {
                   <>
                     <div>
                       <p className='font-mono text-xs text-muted-foreground'>
-                        {selectedWorkCenter.code}
+                        {selectedWorkCenter.work_center_code}
                       </p>
-                      <h3 className='text-lg font-semibold'>{selectedWorkCenter.name}</h3>
+                      <h3 className='text-lg font-semibold'>{selectedWorkCenter.work_center_name}</h3>
                       <p className='text-muted-foreground text-xs'>
-                        {selectedWorkCenter.department} • {selectedWorkCenter.location}
+                        {selectedWorkCenter.organizational_context.department_name} •{' '}
+                        {selectedWorkCenter.organizational_context.plant_name}
                       </p>
                     </div>
                     <div className='flex flex-wrap gap-2'>
-                      <Badge className={statusBadgeClasses[selectedWorkCenter.status]}>
-                        {selectedWorkCenter.status}
+                      <Badge className={statusBadgeClasses[selectedWorkCenter.operational_state]}>
+                        {selectedWorkCenter.operational_state}
                       </Badge>
                       <Badge variant='outline'>
-                        {selectedWorkCenter.utilizationPercent}% utilized
+                        {selectedWorkCenter.utilization_snapshot.utilization_percent}% utilized
                       </Badge>
                     </div>
                     <p className='text-muted-foreground text-sm'>
@@ -920,11 +948,12 @@ export function WorkCenterManagement() {
                     </p>
                     <div className='grid gap-2 text-xs text-muted-foreground'>
                       <span>
-                        Capacity: {selectedWorkCenter.capacityUnitsPerHour} u/h •{' '}
-                        {selectedWorkCenter.totalUnitsCapacity} units
+                        Capacity: {selectedWorkCenter.capacity_per_shift} units/shift •{' '}
+                        {selectedWorkCenter.utilization_snapshot.total_units_capacity} units
                       </span>
                       <span>
-                        Cost/hour: {formatCurrency(selectedWorkCenter.costPerHour)}
+                        Rates: {formatCurrency(selectedWorkCenter.labor_rate_per_hour)} labor •{' '}
+                        {formatCurrency(selectedWorkCenter.overhead_rate_per_hour)} overhead
                       </span>
                     </div>
                   </>
