@@ -4,7 +4,7 @@ import { useApi } from '@/api'
 // import { useRoles } from '@/api/others/roles-query'
 import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
-import { ArtifactMoldManagement } from '@/features/artifact-molds'
+import { ArtifactMoldManagement } from '@/features/artifact-molds/ui'
 
 export const Route = createFileRoute('/_authenticated/test/')({
   component: RouteComponent,

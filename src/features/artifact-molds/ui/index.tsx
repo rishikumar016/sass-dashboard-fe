@@ -44,60 +44,62 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { cn } from '@/lib/utils'
 import {
   type Artifact,
-  type CapacityBand,
   type Mold,
-  type MoldCondition,
-  type MoldStatus,
+  type MoldLifecycleStatus,
   artifacts,
   categories,
+  physicalConditions,
 } from './data'
 
 type ManagementView = 'gallery' | 'list' | 'timeline'
-type ArtifactStatusFilter = 'all' | Artifact['status']
-type MoldStatusFilter = 'all' | MoldStatus | 'critical'
+type ArtifactActivityFilter = 'all' | 'active' | 'archived'
+type ArtifactConditionFilter = 'all' | Artifact['physical_condition']
+type MoldStatusFilter = 'all' | MoldLifecycleStatus | 'critical'
+type HealthBand = 'healthy' | 'warning' | 'critical'
+type HealthFilter = 'all' | HealthBand
 
-const artifactStatusBadges: Record<Artifact['status'], string> = {
-  ACTIVE:
-    'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-100',
-  ARCHIVED:
-    'bg-muted text-muted-foreground border border-muted-foreground/20 dark:bg-muted/40',
-  OBSOLETE:
-    'bg-rose-500/10 text-rose-600 border border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-100',
+const artifactActivityBadges: Record<'active' | 'archived', string> = {
+  active:
+    'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-50',
+  archived:
+    'bg-muted text-muted-foreground border border-muted-foreground/30 dark:bg-muted/40',
 }
 
-const moldStatusBadges: Record<MoldStatus, string> = {
-  ACTIVE:
-    'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-100',
-  RESERVED:
-    'bg-blue-500/10 text-blue-600 border border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-100',
-  IN_USE:
-    'bg-indigo-500/10 text-indigo-600 border border-indigo-500/30 dark:bg-indigo-500/20 dark:text-indigo-100',
-  WORN_OUT:
-    'bg-amber-500/10 text-amber-600 border border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-100',
-  RETIRED:
-    'bg-muted text-muted-foreground border border-muted-foreground/20 dark:bg-muted/40',
-}
-
-const conditionBadges: Record<MoldCondition, string> = {
-  NEW: 'bg-blue-500/10 text-blue-600 border border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-100',
+const artifactConditionBadges: Record<Artifact['physical_condition'], string> = {
+  EXCELLENT:
+    'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30 dark:bg-emerald-500/20 dark:text-emerald-50',
   GOOD:
-    'bg-emerald-500/10 text-emerald-600 border border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-100',
-  WORN:
-    'bg-amber-500/10 text-amber-600 border border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-100',
-  DAMAGED:
-    'bg-rose-500/10 text-rose-600 border border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-100',
+    'bg-blue-500/10 text-blue-600 border border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-50',
+  FAIR:
+    'bg-amber-500/10 text-amber-600 border border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-50',
+  CRITICAL:
+    'bg-rose-500/10 text-rose-600 border border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-50',
 }
 
-const capacityBands: Record<CapacityBand, { label: string; bar: string }> = {
-  green: {
+const moldStatusBadges: Record<MoldLifecycleStatus, string> = {
+  NEW: 'bg-blue-500/10 text-blue-600 border border-blue-500/30 dark:bg-blue-500/20 dark:text-blue-50',
+  IN_USE:
+    'bg-indigo-500/10 text-indigo-600 border border-indigo-500/30 dark:bg-indigo-500/20 dark:text-indigo-50',
+  RESERVED:
+    'bg-sky-500/10 text-sky-600 border border-sky-500/30 dark:bg-sky-500/20 dark:text-sky-50',
+  MAINTENANCE:
+    'bg-amber-500/10 text-amber-600 border border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-50',
+  RETIRED:
+    'bg-muted text-muted-foreground border border-muted-foreground/30 dark:bg-muted/40',
+  ARCHIVED:
+    'bg-muted text-muted-foreground border border-muted-foreground/30 dark:bg-muted/40',
+}
+
+const lifecycleHealthTokens: Record<HealthBand, { label: string; bar: string }> = {
+  healthy: {
     label: 'Healthy',
     bar: 'bg-emerald-500',
   },
-  yellow: {
-    label: 'Worn',
+  warning: {
+    label: 'At Risk',
     bar: 'bg-amber-500',
   },
-  red: {
+  critical: {
     label: 'Critical',
     bar: 'bg-rose-500',
   },
@@ -120,39 +122,40 @@ function formatDate(value?: string) {
   return dateFormatter.format(new Date(value))
 }
 
-function getCapacityBand(mold: Mold): CapacityBand {
-  const remainingRatio =
-    mold.initialCapacity === 0 ? 0 : mold.currentCapacity / mold.initialCapacity
-  if (remainingRatio > 0.7) return 'green'
-  if (remainingRatio >= 0.3) return 'yellow'
-  return 'red'
+function getArtifactActivity(artifact: Artifact): 'active' | 'archived' {
+  return artifact.is_active ? 'active' : 'archived'
 }
 
-function getCapacityUsedPercent(mold: Mold) {
-  if (mold.initialCapacity === 0) return 0
+function getHealthBand(mold: Mold): HealthBand {
+  if (mold.health_score >= 70) return 'healthy'
+  if (mold.health_score >= 35) return 'warning'
+  return 'critical'
+}
+
+function getLifecycleUsedPercent(mold: Mold) {
+  if (mold.max_lifecycle_uses === 0) return 0
   return Math.min(
     100,
-    Math.round(((mold.initialCapacity - mold.currentCapacity) / mold.initialCapacity) * 100)
+    Math.round(((mold.max_lifecycle_uses - mold.remaining_uses) / mold.max_lifecycle_uses) * 100)
   )
 }
 
-function getCapacityRemainingPercent(mold: Mold) {
-  if (mold.initialCapacity === 0) return 0
-  return Math.max(
-    0,
-    Math.round((mold.currentCapacity / mold.initialCapacity) * 100)
-  )
+function getLifecycleRemainingPercent(mold: Mold) {
+  if (mold.max_lifecycle_uses === 0) return 0
+  return Math.max(0, Math.round((mold.remaining_uses / mold.max_lifecycle_uses) * 100))
 }
 
-function getCapacityLabel(mold: Mold) {
-  return `${mold.currentCapacity}/${mold.initialCapacity} units (${getCapacityRemainingPercent(mold)}% remaining)`
+function getLifecycleLabel(mold: Mold) {
+  return `${mold.remaining_uses} of ${mold.max_lifecycle_uses} uses remaining`
 }
 
 export function ArtifactMoldManagement() {
   const [view, setView] = useState<ManagementView>('gallery')
-  const [artifactStatus, setArtifactStatus] = useState<ArtifactStatusFilter>('all')
+  const [activityFilter, setActivityFilter] = useState<ArtifactActivityFilter>('all')
+  const [conditionFilter, setConditionFilter] =
+    useState<ArtifactConditionFilter>('all')
   const [moldStatus, setMoldStatus] = useState<MoldStatusFilter>('all')
-  const [capacityFilter, setCapacityFilter] = useState<'all' | CapacityBand>('all')
+  const [healthFilter, setHealthFilter] = useState<HealthFilter>('all')
   const [categoryFilter, setCategoryFilter] = useState<'all' | string>('all')
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedArtifactId, setSelectedArtifactId] = useState<string>(
@@ -171,32 +174,38 @@ export function ArtifactMoldManagement() {
       .map((artifact) => {
         const matchesSearch =
           searchTerm.trim().length === 0 ||
-          artifact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          artifact.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          artifact.artifact_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          artifact.artifact_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
           artifact.molds.some((mold) =>
-            mold.code.toLowerCase().includes(searchTerm.toLowerCase())
+            mold.mold_number.toLowerCase().includes(searchTerm.toLowerCase())
           )
 
         if (!matchesSearch) return null
 
         const matchesStatus =
-          artifactStatus === 'all' ? true : artifact.status === artifactStatus
+          activityFilter === 'all'
+            ? true
+            : getArtifactActivity(artifact) === activityFilter
         const matchesCategory =
           categoryFilter === 'all' ? true : artifact.category === categoryFilter
+        const matchesCondition =
+          conditionFilter === 'all'
+            ? true
+            : artifact.physical_condition === conditionFilter
 
-        if (!matchesStatus || !matchesCategory) return null
+        if (!matchesStatus || !matchesCategory || !matchesCondition) return null
 
         const filteredMolds = artifact.molds.filter((mold) => {
           const statusMatch =
             moldStatus === 'all'
               ? true
               : moldStatus === 'critical'
-                ? getCapacityBand(mold) === 'red'
+                ? getHealthBand(mold) === 'critical'
                 : mold.status === moldStatus
-          const capacityMatch =
-            capacityFilter === 'all' ? true : getCapacityBand(mold) === capacityFilter
+          const healthMatch =
+            healthFilter === 'all' ? true : getHealthBand(mold) === healthFilter
 
-          return statusMatch && capacityMatch
+          return statusMatch && healthMatch
         })
 
         return {
@@ -205,7 +214,7 @@ export function ArtifactMoldManagement() {
         }
       })
       .filter((artifact): artifact is Artifact => artifact !== null)
-  }, [artifactStatus, capacityFilter, categoryFilter, moldStatus, searchTerm])
+  }, [activityFilter, categoryFilter, conditionFilter, healthFilter, moldStatus, searchTerm])
 
   const selectedArtifact = useMemo(() => {
     const match = filteredArtifacts.find((artifact) => artifact.id === selectedArtifactId)
@@ -242,14 +251,14 @@ export function ArtifactMoldManagement() {
 
   const alertBuckets = useMemo(() => {
     const buckets = {
-      red: [] as { artifact: Artifact; mold: Mold }[],
-      yellow: [] as { artifact: Artifact; mold: Mold }[],
-      green: [] as { artifact: Artifact; mold: Mold }[],
+      critical: [] as { artifact: Artifact; mold: Mold }[],
+      warning: [] as { artifact: Artifact; mold: Mold }[],
+      healthy: [] as { artifact: Artifact; mold: Mold }[],
     }
 
     filteredArtifacts.forEach((artifact) => {
       artifact.molds.forEach((mold) => {
-        const band = getCapacityBand(mold)
+        const band = getHealthBand(mold)
         buckets[band].push({ artifact, mold })
       })
     })
@@ -291,7 +300,7 @@ export function ArtifactMoldManagement() {
 
           <Card>
             <CardHeader className='gap-4 space-y-4 lg:flex lg:flex-row lg:items-end lg:space-y-0'>
-              <div className='grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-4'>
+              <div className='grid flex-1 gap-3 md:grid-cols-2 xl:grid-cols-5'>
                 <div className='flex flex-col gap-2'>
                   <span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
                     Search
@@ -305,22 +314,43 @@ export function ArtifactMoldManagement() {
 
                 <div className='flex flex-col gap-2'>
                   <span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-                    Artifact Status
+                    Artifact Activity
                   </span>
                   <Select
-                    value={artifactStatus}
+                    value={activityFilter}
+                    onValueChange={(value) => setActivityFilter(value as ArtifactActivityFilter)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder='All activity states' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='all'>All records</SelectItem>
+                      <SelectItem value='active'>Active</SelectItem>
+                      <SelectItem value='archived'>Archived</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className='flex flex-col gap-2'>
+                  <span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
+                    Physical Condition
+                  </span>
+                  <Select
+                    value={conditionFilter}
                     onValueChange={(value) =>
-                      setArtifactStatus(value as ArtifactStatusFilter)
+                      setConditionFilter(value as ArtifactConditionFilter)
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder='All statuses' />
+                      <SelectValue placeholder='All conditions' />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value='all'>All statuses</SelectItem>
-                      <SelectItem value='ACTIVE'>Active</SelectItem>
-                      <SelectItem value='ARCHIVED'>Archived</SelectItem>
-                      <SelectItem value='OBSOLETE'>Obsolete</SelectItem>
+                      <SelectItem value='all'>All conditions</SelectItem>
+                      {physicalConditions.map((condition) => (
+                        <SelectItem key={condition} value={condition}>
+                          {condition}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -372,30 +402,28 @@ export function ArtifactMoldManagement() {
                   </Select>
                 </div>
 
-                <div className='flex flex-col gap-2 md:col-span-2 xl:col-span-4'>
+                <div className='flex flex-col gap-2 md:col-span-2 xl:col-span-5'>
                   <span className='text-xs font-medium uppercase tracking-wide text-muted-foreground'>
-                    Capacity Health
+                    Lifecycle Health
                   </span>
                   <div className='flex flex-wrap gap-2'>
-                    {(['all', 'green', 'yellow', 'red'] as const).map((value) => (
+                    {(['all', 'healthy', 'warning', 'critical'] as const).map((value) => (
                       <Button
                         key={value}
                         type='button'
-                        variant={capacityFilter === value ? 'default' : 'outline'}
+                        variant={healthFilter === value ? 'default' : 'outline'}
                         className={cn(
                           'h-8 rounded-full border-dashed px-3 text-xs',
-                          value === 'green' && 'border-emerald-500/40 text-emerald-600',
-                          value === 'yellow' && 'border-amber-500/40 text-amber-600',
-                          value === 'red' && 'border-rose-500/40 text-rose-600',
-                          capacityFilter === value &&
-                            value !== 'all' &&
-                            'text-white dark:text-white'
+                          value === 'healthy' && 'border-emerald-500/40 text-emerald-600',
+                          value === 'warning' && 'border-amber-500/40 text-amber-600',
+                          value === 'critical' && 'border-rose-500/40 text-rose-600',
+                          healthFilter === value && value !== 'all' && 'text-white dark:text-white'
                         )}
-                        onClick={() => setCapacityFilter(value)}
+                        onClick={() => setHealthFilter(value)}
                       >
                         {value === 'all'
-                          ? 'All capacity bands'
-                          : capacityBands[value].label}
+                          ? 'All lifecycle bands'
+                          : lifecycleHealthTokens[value].label}
                       </Button>
                     ))}
                   </div>
@@ -459,9 +487,8 @@ export function ArtifactMoldManagement() {
                     <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-3'>
                       {filteredArtifacts.map((artifact) => {
                         const moldCount = artifact.molds.length
-                        const activeMolds = artifact.molds.filter(
-                          (mold) => mold.status === 'ACTIVE'
-                        ).length
+                        const activeMolds = artifact.molds.filter((mold) => mold.is_active).length
+                        const activityState = getArtifactActivity(artifact)
 
                         return (
                           <button
@@ -482,39 +509,53 @@ export function ArtifactMoldManagement() {
                             <div className='flex items-start justify-between gap-3'>
                               <div>
                                 <p className='font-mono text-xs text-muted-foreground'>
-                                  {artifact.code}
+                                  {artifact.artifact_code}
                                 </p>
                                 <h3 className='mt-1 text-base font-semibold'>
-                                  {artifact.name}
+                                  {artifact.artifact_name}
                                 </h3>
                               </div>
-                              <Badge className={artifactStatusBadges[artifact.status]}>
-                                {artifact.status}
-                              </Badge>
+                              <div className='flex flex-wrap items-center gap-2'>
+                                <Badge className={artifactActivityBadges[activityState]}>
+                                  {activityState === 'active' ? 'Active' : 'Archived'}
+                                </Badge>
+                                <Badge
+                                  variant='outline'
+                                  className={artifactConditionBadges[artifact.physical_condition]}
+                                >
+                                  {artifact.physical_condition}
+                                </Badge>
+                              </div>
                             </div>
                             <div className='mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground'>
                               <span>{artifact.category}</span>
                               <span>•</span>
-                              <span>{artifact.material}</span>
+                              <span>{artifact.storage_location}</span>
                             </div>
                             <Separator className='my-3' />
                             <dl className='grid gap-2 text-xs'>
                               <div className='flex items-center justify-between'>
-                                <dt className='text-muted-foreground'>Versions</dt>
-                                <dd className='font-medium'>{artifact.version}</dd>
+                                <dt className='text-muted-foreground'>Condition notes</dt>
+                                <dd className='font-medium line-clamp-1'>
+                                  {artifact.condition_notes ?? '—'}
+                                </dd>
                               </div>
                               <div className='flex items-center justify-between'>
-                                <dt className='text-muted-foreground'>Dimensions</dt>
-                                <dd className='font-medium'>{artifact.dimensions}</dd>
-                              </div>
-                              <div className='flex items-center justify-between'>
-                                <dt className='text-muted-foreground'>Weight</dt>
-                                <dd className='font-medium'>{artifact.weight} kg</dd>
+                                <dt className='text-muted-foreground'>Lifecycle spec</dt>
+                                <dd className='font-medium'>
+                                  {artifact.mold_specifications.estimated_lifecycle_uses} uses avg
+                                </dd>
                               </div>
                               <div className='mt-1 flex items-center justify-between'>
                                 <dt className='text-muted-foreground'>Molds</dt>
                                 <dd className='font-medium'>
                                   {activeMolds}/{moldCount} active
+                                </dd>
+                              </div>
+                              <div className='flex items-center justify-between'>
+                                <dt className='text-muted-foreground'>Replicas</dt>
+                                <dd className='font-medium'>
+                                  {artifact.total_replicas_produced.toLocaleString()}
                                 </dd>
                               </div>
                             </dl>
@@ -546,8 +587,8 @@ export function ArtifactMoldManagement() {
                         <TableRow>
                           <TableHead>Artifact</TableHead>
                           <TableHead>Category</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead>Designer</TableHead>
+                          <TableHead>Activity</TableHead>
+                          <TableHead>Storage</TableHead>
                           <TableHead>Molds</TableHead>
                           <TableHead>Latest Mold Health</TableHead>
                           <TableHead>Last Updated</TableHead>
@@ -556,10 +597,11 @@ export function ArtifactMoldManagement() {
                       <TableBody>
                         {filteredArtifacts.map((artifact) => {
                           const newestMold = [...artifact.molds].sort((a, b) => {
-                            const aDate = new Date(a.lastUsedDate ?? a.creationDate).getTime()
-                            const bDate = new Date(b.lastUsedDate ?? b.creationDate).getTime()
+                            const aDate = new Date(a.last_used_at ?? a.updated_at).getTime()
+                            const bDate = new Date(b.last_used_at ?? b.updated_at).getTime()
                             return bDate - aDate
                           })[0]
+                          const activityState = getArtifactActivity(artifact)
 
                           return (
                             <TableRow
@@ -575,34 +617,44 @@ export function ArtifactMoldManagement() {
                             >
                               <TableCell>
                                 <div>
-                                  <p className='font-medium'>{artifact.name}</p>
+                                  <p className='font-medium'>{artifact.artifact_name}</p>
                                   <p className='font-mono text-xs text-muted-foreground'>
-                                    {artifact.code}
+                                    {artifact.artifact_code}
                                   </p>
                                 </div>
                               </TableCell>
                               <TableCell>{artifact.category}</TableCell>
                               <TableCell>
-                                <Badge className={artifactStatusBadges[artifact.status]}>
-                                  {artifact.status}
-                                </Badge>
+                                <div className='flex flex-col gap-1'>
+                                  <Badge className={artifactActivityBadges[activityState]}>
+                                    {activityState === 'active' ? 'Active' : 'Archived'}
+                                  </Badge>
+                                  <Badge
+                                    variant='outline'
+                                    className={artifactConditionBadges[artifact.physical_condition]}
+                                  >
+                                    {artifact.physical_condition}
+                                  </Badge>
+                                </div>
                               </TableCell>
                               <TableCell>
-                                <div className='flex flex-col'>
-                                  <span>{artifact.designer}</span>
-                                  <span className='text-muted-foreground text-xs'>
-                                    {formatDate(artifact.designDate)}
+                                <div className='flex flex-col text-xs'>
+                                  <span className='font-medium'>{artifact.storage_location}</span>
+                                  <span className='text-muted-foreground'>
+                                    Created {formatDate(artifact.created_at)}
                                   </span>
                                 </div>
                               </TableCell>
                               <TableCell>
                                 <div className='flex flex-col text-xs'>
                                   <span>
-                                    {artifact.molds.filter((mold) => mold.status === 'ACTIVE').length}{' '}
-                                    active
+                                    {artifact.molds.filter((mold) => mold.is_active).length} active
                                   </span>
                                   <span className='text-muted-foreground'>
                                     {artifact.molds.length} total
+                                  </span>
+                                  <span className='text-muted-foreground'>
+                                    {artifact.total_replicas_produced.toLocaleString()} replicas
                                   </span>
                                 </div>
                               </TableCell>
@@ -615,22 +667,17 @@ export function ArtifactMoldManagement() {
                                       >
                                         {newestMold.status}
                                       </Badge>
-                                      <Badge
-                                        variant='outline'
-                                        className={conditionBadges[newestMold.condition]}
-                                      >
-                                        {newestMold.condition}
-                                      </Badge>
                                     </div>
                                     <div className='flex items-center gap-2 text-xs text-muted-foreground'>
-                                      <span>{getCapacityLabel(newestMold)}</span>
+                                      <span>{getLifecycleLabel(newestMold)}</span>
+                                      <span>Health {newestMold.health_score}%</span>
                                     </div>
                                   </div>
                                 ) : (
                                   <span className='text-muted-foreground text-sm'>—</span>
                                 )}
                               </TableCell>
-                              <TableCell>{formatDate(newestMold?.lastUsedDate)}</TableCell>
+                              <TableCell>{formatDate(artifact.updated_at)}</TableCell>
                             </TableRow>
                           )
                         })}
@@ -643,9 +690,9 @@ export function ArtifactMoldManagement() {
               <Card>
                 <CardHeader className='lg:flex-row lg:items-center lg:justify-between'>
                   <div>
-                    <CardTitle>Mold Capacity Timeline</CardTitle>
+                    <CardTitle>Mold Lifecycle Timeline</CardTitle>
                     <CardDescription>
-                      Monitor remaining capacity and target retirement dates for selected
+                      Monitor remaining uses, maintenance schedules, and retirement targets for selected
                       molds.
                     </CardDescription>
                   </div>
@@ -656,9 +703,9 @@ export function ArtifactMoldManagement() {
                 </CardHeader>
                 <CardContent className='space-y-4'>
                   {timelineEntries.map(({ artifact, mold }) => {
-                    const band = getCapacityBand(mold)
-                    const remainingPercent = getCapacityRemainingPercent(mold)
-                    const usedPercent = getCapacityUsedPercent(mold)
+                    const band = getHealthBand(mold)
+                    const remainingPercent = getLifecycleRemainingPercent(mold)
+                    const usedPercent = getLifecycleUsedPercent(mold)
                     const isSelected = selectedMold?.id === mold.id
 
                     return (
@@ -679,11 +726,11 @@ export function ArtifactMoldManagement() {
                         <div className='flex flex-wrap items-start justify-between gap-3'>
                           <div>
                             <p className='font-mono text-xs text-muted-foreground'>
-                              {mold.code}
+                              {mold.mold_number}
                             </p>
-                            <h3 className='font-semibold'>{mold.name}</h3>
+                            <h3 className='font-semibold'>{artifact.artifact_name}</h3>
                             <p className='mt-1 text-xs text-muted-foreground'>
-                              {artifact.name} • {artifact.category}
+                              {artifact.category} • {mold.mold_material}
                             </p>
                           </div>
                           <div className='flex flex-wrap items-center gap-2'>
@@ -692,20 +739,14 @@ export function ArtifactMoldManagement() {
                             </Badge>
                             <Badge
                               variant='outline'
-                              className={conditionBadges[mold.condition]}
-                            >
-                              {mold.condition}
-                            </Badge>
-                            <Badge
-                              variant='outline'
                               className={cn(
                                 'border border-dashed',
-                                band === 'green' && 'border-emerald-500/40 text-emerald-600',
-                                band === 'yellow' && 'border-amber-500/40 text-amber-600',
-                                band === 'red' && 'border-rose-500/40 text-rose-600'
+                                band === 'healthy' && 'border-emerald-500/40 text-emerald-600',
+                                band === 'warning' && 'border-amber-500/40 text-amber-600',
+                                band === 'critical' && 'border-rose-500/40 text-rose-600'
                               )}
                             >
-                              {capacityBands[band].label}
+                              {lifecycleHealthTokens[band].label} • {mold.health_score}%
                             </Badge>
                           </div>
                         </div>
@@ -715,7 +756,7 @@ export function ArtifactMoldManagement() {
                             <div
                               className={cn(
                                 'h-full transition-all',
-                                capacityBands[band].bar
+                              lifecycleHealthTokens[band].bar
                               )}
                               style={{ width: `${usedPercent}%` }}
                             />
@@ -725,8 +766,8 @@ export function ArtifactMoldManagement() {
                               {usedPercent}% used • {remainingPercent}% remaining
                             </span>
                             <span>
-                              {getCapacityLabel(mold)} • Retire by{' '}
-                              {formatDate(mold.expectedRetirementDate)}
+                              {getLifecycleLabel(mold)} • Next maintenance{' '}
+                              {formatDate(mold.next_maintenance_due_date)}
                             </span>
                           </div>
                         </div>
@@ -734,19 +775,19 @@ export function ArtifactMoldManagement() {
                         <div className='mt-4 grid gap-3 text-xs text-muted-foreground sm:grid-cols-2 lg:grid-cols-4'>
                           <div className='flex items-center gap-2'>
                             <CalendarClock className='size-3.5' />
-                            <span>Created {formatDate(mold.creationDate)}</span>
+                            <span>Created {formatDate(mold.created_at)}</span>
                           </div>
                           <div className='flex items-center gap-2'>
                             <CalendarClock className='size-3.5' />
-                            <span>Last used {formatDate(mold.lastUsedDate)}</span>
+                            <span>Last used {formatDate(mold.last_used_at)}</span>
                           </div>
                           <div className='flex items-center gap-2'>
                             <CalendarClock className='size-3.5' />
-                            <span>Next job {mold.allocations[0]?.startDate ? formatDate(mold.allocations[0].startDate) : '—'}</span>
+                            <span>Remaining uses {mold.remaining_uses}</span>
                           </div>
                           <div className='flex items-center gap-2'>
                             <AlertTriangle className='size-3.5 text-amber-500' />
-                            <span>{mold.maintenanceNotes.at(-1)?.note ?? 'No open notes'}</span>
+                            <span>{mold.maintenance_notes}</span>
                           </div>
                         </div>
                       </button>
@@ -758,33 +799,33 @@ export function ArtifactMoldManagement() {
               <Card>
                 <CardHeader className='lg:flex-row lg:items-center lg:justify-between'>
                   <div>
-                    <CardTitle>Alerts &amp; Capacity Watchlist</CardTitle>
+                    <CardTitle>Lifecycle Health Watchlist</CardTitle>
                     <CardDescription>
-                      Track molds nearing capacity thresholds and plan replacements early.
+                      Track molds by health score to plan maintenance and replacements.
                     </CardDescription>
                   </div>
                 </CardHeader>
                 <CardContent className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
                   <AlertColumn
-                    title='Critical (<30% remaining)'
+                    title='Critical (&lt;35 health)'
                     subtitle='Immediate replacement planning recommended.'
                     iconClassName='text-rose-500'
-                    items={alertBuckets.red}
-                    empty='No critical capacity molds.'
+                    items={alertBuckets.critical}
+                    empty='No critical health molds.'
                   />
                   <AlertColumn
-                    title='At Risk (30-70% remaining)'
-                    subtitle='Monitor usage and plan staggered replacements.'
+                    title='At Risk (35-70 health)'
+                    subtitle='Monitor usage and plan staggered maintenance.'
                     iconClassName='text-amber-500'
-                    items={alertBuckets.yellow}
+                    items={alertBuckets.warning}
                     empty='No molds in warning zone.'
                   />
                   <AlertColumn
-                    title='Healthy (>70% remaining)'
+                    title='Healthy (&gt;=70 health)'
                     subtitle='Ready for allocation and production.'
                     iconClassName='text-emerald-500'
-                    items={alertBuckets.green}
-                    empty='No molds currently in healthy capacity.'
+                    items={alertBuckets.healthy}
+                    empty='No molds currently in healthy band.'
                   />
                 </CardContent>
               </Card>
@@ -807,22 +848,35 @@ export function ArtifactMoldManagement() {
                           <div className='flex items-start justify-between gap-3'>
                             <div>
                               <p className='font-mono text-xs text-muted-foreground'>
-                                {selectedArtifact.code}
+                                {selectedArtifact.artifact_code}
                               </p>
                               <h2 className='text-xl font-semibold'>
-                                {selectedArtifact.name}
+                                {selectedArtifact.artifact_name}
                               </h2>
                             </div>
-                            <Badge className={artifactStatusBadges[selectedArtifact.status]}>
-                              {selectedArtifact.status}
-                            </Badge>
+                            <div className='flex flex-wrap items-center gap-2'>
+                              <Badge className={artifactActivityBadges[getArtifactActivity(selectedArtifact)]}>
+                                {getArtifactActivity(selectedArtifact) === 'active'
+                                  ? 'Active'
+                                  : 'Archived'}
+                              </Badge>
+                              <Badge
+                                variant='outline'
+                                className={artifactConditionBadges[selectedArtifact.physical_condition]}
+                              >
+                                {selectedArtifact.physical_condition}
+                              </Badge>
+                            </div>
                           </div>
                           <div className='flex flex-wrap gap-2 text-xs text-muted-foreground'>
                             <span>{selectedArtifact.category}</span>
                             <span>•</span>
-                            <span>{selectedArtifact.material}</span>
+                            <span>{selectedArtifact.storage_location}</span>
                             <span>•</span>
-                            <span>Version {selectedArtifact.version}</span>
+                            <span>
+                              {selectedArtifact.total_molds_created} molds •{' '}
+                              {selectedArtifact.total_replicas_produced.toLocaleString()} replicas
+                            </span>
                           </div>
                         </div>
 
@@ -834,17 +888,33 @@ export function ArtifactMoldManagement() {
                           </TabsList>
                           <TabsContent value='specification' className='space-y-4 pt-4'>
                             <dl className='grid gap-3 text-sm'>
-                              <DetailRow label='Designer' value={`${selectedArtifact.designer} • ${formatDate(selectedArtifact.designDate)}`} />
-                              <DetailRow label='Dimensions' value={selectedArtifact.dimensions} />
-                              <DetailRow label='Weight' value={`${selectedArtifact.weight} kg`} />
-                              <DetailRow label='Special features' value={selectedArtifact.features} />
+                              <DetailRow
+                                label='Created / Updated'
+                                value={`${selectedArtifact.created_by} • ${formatDate(selectedArtifact.created_at)} | ${selectedArtifact.updated_by} • ${formatDate(selectedArtifact.updated_at)}`}
+                              />
+                              <DetailRow
+                                label='Storage'
+                                value={selectedArtifact.storage_location}
+                              />
+                              <DetailRow
+                                label='Condition notes'
+                                value={selectedArtifact.condition_notes ?? 'No notes recorded'}
+                              />
+                              <DetailRow
+                                label='Lifecycle spec'
+                                value={`${selectedArtifact.mold_specifications.estimated_lifecycle_uses} uses • ${selectedArtifact.mold_specifications.curing_time_hours}h cure • Min wall ${selectedArtifact.mold_specifications.minimum_wall_thickness}mm`}
+                              />
+                              <DetailRow
+                                label='Compatible materials'
+                                value={selectedArtifact.mold_specifications.compatible_casting_materials.join(', ')}
+                              />
                               <DetailRow label='Description' value={selectedArtifact.description} />
                             </dl>
                           </TabsContent>
                           <TabsContent value='molds' className='space-y-3 pt-4'>
                             <div className='space-y-3'>
                               {selectedArtifact.molds.map((mold) => {
-                                const band = getCapacityBand(mold)
+                                const band = getHealthBand(mold)
                                 const isActive = mold.id === selectedMoldId
 
                                 return (
@@ -858,9 +928,9 @@ export function ArtifactMoldManagement() {
                                     <div className='flex items-start justify-between gap-3'>
                                       <div>
                                         <p className='font-mono text-xs text-muted-foreground'>
-                                          {mold.code}
+                                          {mold.mold_number}
                                         </p>
-                                        <h3 className='font-semibold'>{mold.name}</h3>
+                                        <h3 className='font-semibold'>{mold.artifact_master}</h3>
                                       </div>
                                       <div className='flex flex-wrap items-center gap-2'>
                                         <Badge className={moldStatusBadges[mold.status]}>
@@ -868,20 +938,25 @@ export function ArtifactMoldManagement() {
                                         </Badge>
                                         <Badge
                                           variant='outline'
-                                          className={conditionBadges[mold.condition]}
+                                          className={cn(
+                                            'border border-dashed',
+                                            band === 'healthy' && 'border-emerald-500/40 text-emerald-600',
+                                            band === 'warning' && 'border-amber-500/40 text-amber-600',
+                                            band === 'critical' && 'border-rose-500/40 text-rose-600'
+                                          )}
                                         >
-                                          {mold.condition}
+                                          Health {mold.health_score}%
                                         </Badge>
                                       </div>
                                     </div>
                                     <div className='mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
-                                      <span>{mold.type}</span>
+                                      <span>{mold.mold_material}</span>
                                       <span>•</span>
-                                      <span>{mold.material}</span>
+                                      <span>{mold.compatibility_cast_materials}</span>
                                       <span>•</span>
-                                      <span>{capacityBands[band].label}</span>
+                                      <span>{lifecycleHealthTokens[band].label}</span>
                                       <span>•</span>
-                                      <span>{getCapacityLabel(mold)}</span>
+                                      <span>{getLifecycleLabel(mold)}</span>
                                     </div>
                                     <div className='mt-4 flex flex-wrap gap-2'>
                                       <Button
@@ -927,6 +1002,39 @@ export function ArtifactMoldManagement() {
                           </TabsContent>
                         </Tabs>
 
+                        <div className='space-y-3'>
+                          <div className='flex items-center justify-between'>
+                            <h3 className='text-sm font-semibold uppercase tracking-wide text-muted-foreground'>
+                              Digital assets
+                            </h3>
+                            <span className='text-muted-foreground text-xs'>
+                              Secure document &amp; model references
+                            </span>
+                          </div>
+                          <div className='grid gap-2 sm:grid-cols-2'>
+                            {[
+                              { label: 'Specification document', path: selectedArtifact.digital_assets.documents_path },
+                              { label: '3D model', path: selectedArtifact.digital_assets.model_file_path },
+                              { label: 'Print-ready file', path: selectedArtifact.digital_assets.print_file_path },
+                              { label: 'Scan assets', path: selectedArtifact.digital_assets.scan_file_path },
+                              { label: 'Photo library', path: selectedArtifact.digital_assets.photos_path },
+                            ].map((asset) => (
+                              <Button
+                                key={asset.label}
+                                variant='outline'
+                                size='sm'
+                                className='justify-between font-normal'
+                                asChild
+                              >
+                                <a href={asset.path} target='_blank' rel='noreferrer'>
+                                  <span>{asset.label}</span>
+                                  <span className='text-xs text-muted-foreground'>Open</span>
+                                </a>
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+
                         {selectedMold && (
                           <div className='space-y-4'>
                             <Separator />
@@ -955,10 +1063,10 @@ export function ArtifactMoldManagement() {
                               <div className='flex flex-wrap items-start justify-between gap-3'>
                                 <div>
                                   <p className='font-mono text-xs text-muted-foreground'>
-                                    {selectedMold.code}
+                                    {selectedMold.mold_number}
                                   </p>
                                   <h3 className='text-lg font-semibold'>
-                                    {selectedMold.name}
+                                    {selectedMold.artifact_master}
                                   </h3>
                                 </div>
                                 <div className='flex flex-wrap items-center gap-2'>
@@ -967,12 +1075,20 @@ export function ArtifactMoldManagement() {
                                   </Badge>
                                   <Badge
                                     variant='outline'
-                                    className={conditionBadges[selectedMold.condition]}
+                                    className={cn(
+                                      'border border-dashed',
+                                      getHealthBand(selectedMold) === 'healthy' &&
+                                        'border-emerald-500/40 text-emerald-600',
+                                      getHealthBand(selectedMold) === 'warning' &&
+                                        'border-amber-500/40 text-amber-600',
+                                      getHealthBand(selectedMold) === 'critical' &&
+                                        'border-rose-500/40 text-rose-600'
+                                    )}
                                   >
-                                    {selectedMold.condition}
+                                    Health {selectedMold.health_score}%
                                   </Badge>
-                                  <Badge variant='outline'>
-                                    {getCapacityLabel(selectedMold)}
+                                  <Badge variant='outline' className='uppercase'>
+                                    {selectedMold.cost_allocation_method}
                                   </Badge>
                                 </div>
                               </div>
@@ -990,109 +1106,96 @@ export function ArtifactMoldManagement() {
                                 </TabsList>
                                 <TabsContent value='details' className='space-y-3 pt-4 text-sm'>
                                   <DetailRow
-                                    label='Type & material'
-                                    value={`${selectedMold.type.replace('_', ' ')} • ${selectedMold.material}`}
+                                    label='Material & compatibility'
+                                    value={`${selectedMold.mold_material} • ${selectedMold.compatibility_cast_materials}`}
                                   />
                                   <DetailRow
-                                    label='Work center'
-                                    value={selectedMold.assignedWorkCenter}
+                                    label='Cost & allocation'
+                                    value={`${currencyFormatter.format(selectedMold.production_cost)} • ${selectedMold.cost_allocation_method} • ${currencyFormatter.format(selectedMold.cost_per_use)} / use`}
                                   />
                                   <DetailRow
-                                    label='Storage location'
-                                    value={selectedMold.location}
+                                    label='Usage'
+                                    value={`${selectedMold.current_use_count} uses • ${selectedMold.units_per_casting_cycle} units/cycle • ${getLifecycleLabel(selectedMold)}`}
                                   />
                                   <DetailRow
-                                    label='Capacity'
-                                    value={getCapacityLabel(selectedMold)}
+                                    label='Quality'
+                                    value={`Avg quality ${selectedMold.average_casting_quality}% • Defect rate ${selectedMold.defect_rate}%`}
                                   />
                                   <DetailRow
-                                    label='Units produced'
-                                    value={`${selectedMold.unitsProduced} units`}
-                                  />
-                                  <DetailRow
-                                    label='Cost'
-                                    value={`${currencyFormatter.format(selectedMold.creationCost)} • ${currencyFormatter.format(selectedMold.costPerUnit)} / unit`}
+                                    label='Storage'
+                                    value={`${selectedMold.storage_location} • ${selectedMold.storage_rack_bin}`}
                                   />
                                   <DetailRow
                                     label='Lifecycle'
-                                    value={`Created ${formatDate(selectedMold.creationDate)} • Last used ${formatDate(selectedMold.lastUsedDate)} • Retirement ${formatDate(selectedMold.expectedRetirementDate)}`}
+                                    value={`Created ${formatDate(selectedMold.created_at)} • Last used ${formatDate(selectedMold.last_used_at)} • Next maintenance ${formatDate(selectedMold.next_maintenance_due_date)}`}
                                   />
                                 </TabsContent>
                                 <TabsContent value='usage' className='pt-4'>
                                   <div className='space-y-3'>
-                                    {selectedMold.usageHistory.map((usage) => (
-                                      <div
-                                        key={`${usage.date}-${usage.workOrder}`}
-                                        className='rounded-md border border-dashed p-3 text-xs'
-                                      >
-                                        <div className='flex flex-wrap items-center justify-between gap-2'>
-                                          <span className='font-medium'>
-                                            {usage.quantity} units • {usage.workOrder}
-                                          </span>
-                                          <span className='text-muted-foreground'>
-                                            {formatDate(usage.date)}
-                                          </span>
-                                        </div>
-                                        <div className='mt-1 flex flex-wrap gap-2 text-muted-foreground'>
-                                          <span>Operator {usage.operator}</span>
-                                          <span>•</span>
-                                          <span>Duration {usage.duration}</span>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </TabsContent>
-                                <TabsContent value='allocation' className='pt-4'>
-                                  <div className='space-y-3 text-xs'>
-                                    {selectedMold.allocations.length > 0 ? (
-                                      selectedMold.allocations.map((allocation) => (
+                                    {selectedMold.usage_logs.length > 0 ? (
+                                      selectedMold.usage_logs.map((usage) => (
                                         <div
-                                          key={`${allocation.workOrder}-${allocation.startDate}`}
-                                          className='rounded-md border border-dashed p-3'
+                                          key={usage.id}
+                                          className='rounded-md border border-dashed p-3 text-xs'
                                         >
                                           <div className='flex flex-wrap items-center justify-between gap-2'>
                                             <span className='font-medium'>
-                                              {allocation.workOrder} • {allocation.quantity} units
+                                              {usage.units_cast} units • {usage.work_order_id}
                                             </span>
-                                            <Badge variant='outline'>
-                                              {allocation.status.replace('_', ' ')}
-                                            </Badge>
+                                            <span className='text-muted-foreground'>
+                                              {formatDate(usage.usage_start_time)}
+                                            </span>
+                                          </div>
+                                          <div className='mt-1 flex flex-wrap gap-2 text-muted-foreground'>
+                                            <span>Operator {usage.operator.full_name}</span>
+                                            <span>•</span>
+                                            <span>Duration {usage.duration_minutes}m</span>
+                                            <span>•</span>
+                                            <span>
+                                              Yield {usage.good_units}/{usage.units_cast} good
+                                            </span>
                                           </div>
                                           <div className='mt-1 text-muted-foreground'>
-                                            {formatDate(allocation.startDate)} →{' '}
-                                            {formatDate(allocation.plannedEnd)}
+                                            {usage.operator_notes}
                                           </div>
                                         </div>
                                       ))
                                     ) : (
                                       <p className='text-muted-foreground text-sm'>
-                                        No upcoming allocations for this mold.
+                                        No usage logs recorded.
                                       </p>
                                     )}
                                   </div>
                                 </TabsContent>
-                                <TabsContent value='maintenance' className='pt-4'>
-                                  <div className='space-y-3'>
-                                    {selectedMold.maintenanceNotes.length > 0 ? (
-                                      selectedMold.maintenanceNotes.map((note) => (
-                                        <div
-                                          key={`${note.date}-${note.note}`}
-                                          className='rounded-md border border-dashed p-3 text-xs'
-                                        >
-                                          <div className='flex items-center justify-between gap-2'>
-                                            <span className='font-medium'>{note.note}</span>
-                                            <span className='text-muted-foreground'>
-                                              {formatDate(note.date)}
-                                            </span>
-                                          </div>
-                                        </div>
-                                      ))
-                                    ) : (
-                                      <p className='text-muted-foreground text-sm'>
-                                        No maintenance notes recorded.
-                                      </p>
-                                    )}
-                                  </div>
+                                <TabsContent value='allocation' className='space-y-3 pt-4 text-xs'>
+                                  <DetailRow
+                                    label='Cost allocation'
+                                    value={`Allocated ${currencyFormatter.format(selectedMold.accumulated_cost_allocated)} • Remaining ${currencyFormatter.format(selectedMold.remaining_cost_to_allocate)}`}
+                                  />
+                                  <DetailRow
+                                    label='Casting totals'
+                                    value={`${selectedMold.total_good_castings} good / ${selectedMold.total_defective_castings} defective`}
+                                  />
+                                  <DetailRow
+                                    label='Units per cycle'
+                                    value={`${selectedMold.units_per_casting_cycle} units`}
+                                  />
+                                </TabsContent>
+                                <TabsContent value='maintenance' className='space-y-3 pt-4 text-sm'>
+                                  <DetailRow
+                                    label='Next maintenance'
+                                    value={formatDate(selectedMold.next_maintenance_due_date)}
+                                  />
+                                  <DetailRow
+                                    label='Notes'
+                                    value={selectedMold.maintenance_notes}
+                                  />
+                                  {selectedMold.retired_reason && (
+                                    <DetailRow
+                                      label='Retirement'
+                                      value={`${selectedMold.retired_reason} • ${formatDate(selectedMold.retired_at)}`}
+                                    />
+                                  )}
                                 </TabsContent>
                               </Tabs>
                             </div>
@@ -1122,18 +1225,23 @@ export function ArtifactMoldManagement() {
                   <div className='space-y-3 text-sm'>
                     <div>
                       <p className='font-mono text-xs text-muted-foreground'>
-                        {selectedArtifact.code}
+                        {selectedArtifact.artifact_code}
                       </p>
-                      <h3 className='text-lg font-semibold'>{selectedArtifact.name}</h3>
+                      <h3 className='text-lg font-semibold'>{selectedArtifact.artifact_name}</h3>
                       <p className='text-muted-foreground text-xs'>
-                        {selectedArtifact.category} • {selectedArtifact.material}
+                        {selectedArtifact.category} • {selectedArtifact.storage_location}
                       </p>
                     </div>
                     <div className='flex flex-wrap gap-2'>
-                      <Badge className={artifactStatusBadges[selectedArtifact.status]}>
-                        {selectedArtifact.status}
+                      <Badge className={artifactActivityBadges[getArtifactActivity(selectedArtifact)]}>
+                        {getArtifactActivity(selectedArtifact) === 'active' ? 'Active' : 'Archived'}
                       </Badge>
-                      <Badge variant='outline'>Version {selectedArtifact.version}</Badge>
+                      <Badge
+                        variant='outline'
+                        className={artifactConditionBadges[selectedArtifact.physical_condition]}
+                      >
+                        {selectedArtifact.physical_condition}
+                      </Badge>
                     </div>
                     <p className='text-muted-foreground text-sm'>
                       {selectedArtifact.description}
@@ -1141,25 +1249,33 @@ export function ArtifactMoldManagement() {
                     {selectedMold && (
                       <div className='rounded-md border p-3'>
                         <p className='font-mono text-xs text-muted-foreground'>
-                          {selectedMold.code}
+                          {selectedMold.mold_number}
                         </p>
-                        <h4 className='font-semibold'>{selectedMold.name}</h4>
+                        <h4 className='font-semibold'>{selectedMold.artifact_master}</h4>
                         <div className='mt-2 flex flex-wrap gap-2 text-xs'>
                           <Badge className={moldStatusBadges[selectedMold.status]}>
                             {selectedMold.status}
                           </Badge>
                           <Badge
                             variant='outline'
-                            className={conditionBadges[selectedMold.condition]}
+                            className={cn(
+                              'border border-dashed',
+                              getHealthBand(selectedMold) === 'healthy' &&
+                                'border-emerald-500/40 text-emerald-600',
+                              getHealthBand(selectedMold) === 'warning' &&
+                                'border-amber-500/40 text-amber-600',
+                              getHealthBand(selectedMold) === 'critical' &&
+                                'border-rose-500/40 text-rose-600'
+                            )}
                           >
-                            {selectedMold.condition}
+                            Health {selectedMold.health_score}%
                           </Badge>
                         </div>
                         <div className='mt-3 space-y-1 text-xs text-muted-foreground'>
-                          <p>{getCapacityLabel(selectedMold)}</p>
+                          <p>{getLifecycleLabel(selectedMold)}</p>
                           <p>
-                            Last used {formatDate(selectedMold.lastUsedDate)} • Retire by{' '}
-                            {formatDate(selectedMold.expectedRetirementDate)}
+                            Last used {formatDate(selectedMold.last_used_at)} • Next maintenance{' '}
+                            {formatDate(selectedMold.next_maintenance_due_date)}
                           </p>
                         </div>
                       </div>
@@ -1205,20 +1321,30 @@ function AlertColumn({
         {items.length > 0 ? (
           items.map(({ artifact, mold }) => (
             <div key={mold.id} className='space-y-1 rounded-md border border-dashed p-3'>
-              <p className='text-sm font-medium'>{mold.name}</p>
+              <p className='text-sm font-medium'>{mold.mold_number}</p>
               <div className='flex flex-wrap items-center gap-2 text-xs text-muted-foreground'>
                 <span className={cn('flex items-center gap-1 font-mono', iconClassName)}>
-                  {mold.code}
+                  {mold.mold_number}
                 </span>
                 <span>•</span>
-                <span>{artifact.name}</span>
+                <span>{artifact.artifact_name}</span>
                 <span>•</span>
-                <span>{getCapacityLabel(mold)}</span>
+                <span>{artifact.category}</span>
+                <span>•</span>
+                <span>{getLifecycleLabel(mold)}</span>
               </div>
               <div className='flex flex-wrap gap-2 text-xs'>
                 <Badge className={moldStatusBadges[mold.status]}>{mold.status}</Badge>
-                <Badge variant='outline' className={conditionBadges[mold.condition]}>
-                  {mold.condition}
+                <Badge
+                  variant='outline'
+                  className={cn(
+                    'border border-dashed',
+                    getHealthBand(mold) === 'healthy' && 'border-emerald-500/40 text-emerald-600',
+                    getHealthBand(mold) === 'warning' && 'border-amber-500/40 text-amber-600',
+                    getHealthBand(mold) === 'critical' && 'border-rose-500/40 text-rose-600'
+                  )}
+                >
+                  Health {mold.health_score}%
                 </Badge>
               </div>
             </div>
