@@ -6,14 +6,6 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  // SelectValue,
-} from '@/components/ui/select'
-import { Can } from '@/components/auth/can'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
 import { callTypes } from '../data/data'
@@ -28,59 +20,6 @@ function CreatedByCell({ userID }: { userID: string }) {
     <LongText className='ml-2 w-fit ps-2 text-nowrap'>
       {user?.full_name ?? '-'}
     </LongText>
-  )
-}
-
-function StatusCell({ department }: { department: DepartmentNode }) {
-  const { useUpdateDepartment } = useApi()
-  const { mutateAsync: updateDepartment } = useUpdateDepartment()
-
-  const handleStatusChange = (value: string) => {
-    if (department.id) {
-      updateDepartment({
-        path: {
-          id: department.id,
-        },
-        body: {
-          is_active: value === 'Active',
-        },
-      })
-    }
-  }
-  return (
-    <Can
-      permissions={['department:create', 'department:update']}
-      fallback={
-        <Badge
-          variant='outline'
-          className={cn(
-            'gap-1.5',
-            department.is_active
-              ? callTypes.get('active')
-              : callTypes.get('inactive')
-          )}
-        >
-          {department.is_active ? 'Active' : 'Inactive'}
-        </Badge>
-      }
-    >
-      <Select
-        value={department.is_active ? 'Active' : 'Inactive'}
-        onValueChange={handleStatusChange}
-      >
-        <SelectTrigger className='h-9 w-[130px] gap-2'>
-          <div className='flex items-center gap-2 overflow-hidden text-xs'>
-            <span className='truncate'>
-              {department.is_active ? 'Active' : 'Inactive'}
-            </span>
-          </div>
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value='Active'>Active</SelectItem>
-          <SelectItem value='Inactive'>Inactive</SelectItem>
-        </SelectContent>
-      </Select>
-    </Can>
   )
 }
 

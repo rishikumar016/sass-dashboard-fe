@@ -8,6 +8,8 @@ import { DialogHandler } from '@/components/dialog/dialog-handler'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import { SkipToMain } from '@/components/skip-to-main'
+import { SheetHandler } from '../sheet/sheet-handler'
+import { SheetProvider } from '@/context/sheet-context'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -17,6 +19,8 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const defaultOpen = getCookie('sidebar_state') !== 'false'
   return (
     <DialogProvider>
+      <SheetProvider>
+        <SheetHandler />
       <DialogHandler />
       <SearchProvider>
         <LayoutProvider>
@@ -40,8 +44,9 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
               {children ?? <Outlet />}
             </SidebarInset>
           </SidebarProvider>
-        </LayoutProvider>
-      </SearchProvider>
+          </LayoutProvider>
+        </SearchProvider>
+      </SheetProvider>
     </DialogProvider>
   )
 }

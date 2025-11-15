@@ -1,9 +1,11 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { Trash2, Copy, CircleDot, Building2 } from 'lucide-react'
+import { Trash2, Copy, CircleDot, Building2, Users } from 'lucide-react'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'
+import { useSheet } from '@/context/sheet-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -30,11 +32,14 @@ type DataTableRowActionsProps = {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const { openDialog } = useDialog()
+  const { openSheet } = useSheet()
+
   const department = row.original
-  const { useDeleteDepartment, useUpdateDepartment } = useApi()
+  const { useDeleteDepartment, useUpdateDepartment, useUsers } = useApi()
 
   const { mutateAsync: deleteDepartment } = useDeleteDepartment()
   const { mutateAsync: updateDepartment } = useUpdateDepartment()
+  const { data: usersData } = useUsers()
 
   const handleCopyUserId = () => {
     if (department.id) {
@@ -112,6 +117,24 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             <DropdownMenuItem onClick={handleCopyUserId}>
               <Copy className='mr-2 h-4 w-4' />
               Copy department ID
+            </DropdownMenuItem>
+
+            <DropdownMenuItem
+              onClick={() =>
+                openSheet('userListSheet', {
+                  usersData: usersData?.data,
+                  departmentId: department.id,
+                })
+              }
+              // if usersData matches the department id, then only show the dropdown menu item
+              className={cn(
+                !usersData?.data?.some(
+                  (user) => user.department?.id === department.id
+                ) && 'hidden'
+              )}
+            >
+              <Users className='mr-2 h-4 w-4' />
+              View People
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />
