@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { DataTableToolbar } from '@/components/data-table'
+import { DataTableToolbar } from './toolbar'
 import { DepartmentNode } from '../utils/tree'
 import { departmentsColumns as columns } from './departments-columns'
 

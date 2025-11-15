@@ -2,7 +2,7 @@
 
 import { cn } from '@/lib/utils'
 import { useSheet } from '@/context/sheet-context'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Sheet, SheetContent } from '@/components/sheet/sheet'
 import { UserListSheet } from '@/features/departments/components/user-list-sheet'
 
 export type SheetType = 'userListSheet'
