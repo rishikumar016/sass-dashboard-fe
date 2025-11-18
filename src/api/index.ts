@@ -2,14 +2,16 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createUserHooks } from './modules/user'
 import { createAuthHooks } from './modules/auth'
 import { createDepartmentHooks } from './modules/department'
+import { createCategoriesHooks } from './modules/categories'
 
 export function useApi() {
   const queryClient = useQueryClient()
 
   return {
-    ...createUserHooks(queryClient),
+    ...createUserHooks(),
     ...createAuthHooks(),
     ...createDepartmentHooks(queryClient),
+    ...createCategoriesHooks(queryClient),
   }
 }
 

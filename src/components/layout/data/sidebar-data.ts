@@ -29,6 +29,7 @@ import {
   Timer,
   UserCog,
   Users,
+  MapPin,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -114,6 +115,16 @@ export const sidebarData: SidebarData = {
               title: 'Items',
               url: '/inventory/items',
               icon: Package,
+            },
+            {
+              title: 'Categories',
+              url: '/inventory/categories',
+              icon: ListTree,
+            },
+            {
+              title: 'Locations',
+              url: '/inventory/locations',
+              icon: MapPin,
             },
             {
               title: 'Stock Overview',

@@ -1,0 +1,197 @@
+import { format, isSameMonth, isSameYear } from 'date-fns'
+import { type ColumnDef } from '@tanstack/react-table'
+import { useApi } from '@/api'
+import { ChevronRight } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DataTableColumnHeader } from '@/components/data-table'
+import { LongText } from '@/components/long-text'
+import { callTypes } from '../data/data'
+// import { DepartmentNode } from '../utils/tree'
+import { DataTableRowActions } from './data-table-row-actions'
+import { CategoryNode } from '../utils/tree'
+
+function CreatedByCell({ userID }: { userID: string }) {
+  const { useUsers } = useApi()
+  const { data: users } = useUsers()
+  const user = users?.data?.find((user) => user.id === userID)
+  return (
+    <LongText className='ml-2 w-fit ps-2 text-nowrap'>
+      {user?.full_name ?? '-'}
+    </LongText>
+  )
+}
+
+declare module '@tanstack/react-table' {
+  interface ColumnMeta<TData, TValue> {
+    title?: string
+  }
+}
+
+export const categoriesColumns: ColumnDef<CategoryNode>[] = [
+  {
+    id: 'select',
+    header: ({ table }) => (
+      <Checkbox
+        checked={
+          table.getIsAllPageRowsSelected() ||
+          (table.getIsSomePageRowsSelected() && 'indeterminate')
+        }
+        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+        aria-label='Select all'
+        className='translate-y-[2px]'
+      />
+    ),
+    meta: {
+      className: cn('max-md:sticky start-0 z-10 rounded-tl-[inherit]'),
+    },
+    cell: ({ row }) => (
+      <Checkbox
+        checked={row.getIsSelected()}
+        onCheckedChange={(value) => row.toggleSelected(!!value)}
+        aria-label='Select row'
+        className='translate-y-[2px]'
+      />
+    ),
+    enableSorting: false,
+    enableHiding: false,
+  },
+  {
+    accessorKey: 'name',
+    id: 'name',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Name' />
+    ),
+    cell: ({ row }) => {
+      const { name } = row.original
+      const canExpand = row.getCanExpand()
+      const isExpanded = row.getIsExpanded()
+      return (
+        <div className='flex items-center gap-2'>
+          <span
+            className='shrink-0'
+            style={{ width: `${row.depth * 1.25}rem` }}
+          />
+          {canExpand ? (
+            <Button
+              variant='ghost'
+              size='icon'
+              onClick={row.getToggleExpandedHandler()}
+              className='hover:bg-muted flex h-6 w-6 items-center justify-center rounded p-0'
+              aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${name}`}
+            >
+              <ChevronRight
+                className={cn(
+                  'h-4 w-4 transition-transform',
+                  isExpanded && 'rotate-90'
+                )}
+              />
+            </Button>
+          ) : (
+            <span className='h-6 w-6 shrink-0' />
+          )}
+          <LongText className='max-w-36'>{name}</LongText>
+        </div>
+      )
+    },
+    meta: { className: 'w-36' },
+  },
+  {
+    accessorKey: 'description',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Description' />
+    ),
+    cell: ({ row }) => (
+      <LongText className='ml-2 w-fit ps-2 text-nowrap'>
+        {row.getValue('description')}
+      </LongText>
+    ),
+    enableSorting: false,
+  },
+
+  {
+    id: 'is_active',
+    accessorFn: (row) => String(row.is_active),
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Status' />
+    ),
+    cell: ({ row }) => (
+      <Badge
+        variant='outline'
+        className={cn(
+          'gap-1.5',
+          row.original.is_active
+            ? callTypes.get('active')
+            : callTypes.get('inactive')
+        )}
+      >
+        {row.original.is_active ? 'Active' : 'Inactive'}
+      </Badge>
+    ),
+
+    filterFn: (row, _id, value) => {
+      const filters = value as string[] | undefined
+      if (!filters || filters.length === 0) {
+        return true
+      }
+      const rowValue = row.getValue('is_active') as string
+      return filters.includes(rowValue)
+    },
+    enableSorting: false,
+    meta: {
+      title: 'Status',
+    },
+  },
+
+  {
+    accessorKey: 'created_by',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Created By' />
+    ),
+    cell: ({ row }) => {
+      const userID = row.getValue('created_by') as string
+      return (
+        <LongText className='w-fit ps-2 text-nowrap'>
+          {userID ? <CreatedByCell userID={userID} /> : '-'}
+        </LongText>
+      )
+    },
+    enableSorting: false,
+  },
+
+  {
+    accessorKey: 'created_at',
+    id: 'created_at',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Created At' />
+    ),
+    cell: ({ row }) => {
+      const createdAt = row.getValue('created_at')
+      if (!createdAt) {
+        return '-'
+      }
+
+      const parsedDate = new Date(createdAt as string)
+      if (Number.isNaN(parsedDate.getTime())) {
+        return '-'
+      }
+
+      const now = new Date()
+      const isSameMonthAndYear =
+        isSameYear(parsedDate, now) && isSameMonth(parsedDate, now)
+
+      const formatString = isSameMonthAndYear
+        ? 'dd MMM hh:mm a'
+        : 'dd MMM yyyy hh:mm a'
+
+      return format(parsedDate, formatString)
+    },
+    enableSorting: false,
+  },
+  {
+    id: 'actions',
+    cell: DataTableRowActions,
+  },
+]
