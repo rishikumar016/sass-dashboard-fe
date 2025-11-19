@@ -4,17 +4,18 @@ import { useApi } from '@/api'
 // import { useRoles } from '@/api/others/roles-query'
 import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
+import { UserRegistrationExample } from '@/components/stepper-form/examples'
 import { ArtifactMoldManagement } from '@/features/artifact-molds/ui'
 
 export const Route = createFileRoute('/_authenticated/test/')({
-  component: RouteComponent,
+  component: UserRegistrationExample,
 })
 
 function RouteComponent() {
   return (
     <DialogProvider>
       <DialogHandler />
-      <div className='flex flex-col gap-4 overflow-y-auto min-h-[500vh]'>
+      <div className='flex min-h-[500vh] flex-col gap-4 overflow-y-auto'>
         <ArtifactMoldManagement />
       </div>
     </DialogProvider>
