@@ -1,27 +1,27 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { useApi } from '@/api'
+import { ModelsItem } from '@varaha-erp/typescript-sdk'
 import { ConfigDrawer } from '@/components/config-drawer'
+import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { LoadingScreen } from '@/components/loading-screen'
-import { ErrorScreen } from '@/components/error-screen'
-import { UsersPrimaryButtons } from './components/users-primary-buttons'
-import { UsersTable } from './components/users-table'
+import { ItemsPrimaryButtons } from './components/items-primary-buttons'
+import { ItemsTable } from './components/items-table'
 
-const route = getRouteApi('/_authenticated/inventory/categories')
+const route = getRouteApi('/_authenticated/inventory/items/')
 
 export function Items() {
-  const { useUsers } = useApi()
-  const { data: usersData, isLoading, isError, error, refetch } = useUsers()
+  const { useItems } = useApi()
+  const { data: itemsData, isLoading, isError, error, refetch } = useItems()
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  const users: ModelsUser[] = Array.isArray(usersData?.data)
-    ? (usersData.data as ModelsUser[])
+  const items: ModelsItem[] = Array.isArray(itemsData?.data)
+    ? (itemsData.data as ModelsItem[])
     : []
 
   return (
@@ -37,10 +37,10 @@ export function Items() {
 
       <Main className='flex flex-1 flex-col gap-4 sm:gap-6'>
         {isLoading ? (
-          <LoadingScreen message='Loading users...' className='min-h-[60vh]' />
+          <LoadingScreen message='Loading items...' className='min-h-[60vh]' />
         ) : isError ? (
           <ErrorScreen
-            message={error?.message || 'Failed to load users'}
+            message={error?.message || 'Failed to load items'}
             onRetry={() => refetch()}
             className='min-h-[60vh]'
           />
@@ -48,16 +48,12 @@ export function Items() {
           <>
             <div className='flex flex-wrap items-end justify-between gap-2'>
               <div>
-                <h2 className='text-2xl font-bold tracking-tight'>
-                  User List
-                </h2>
-                <p className='text-muted-foreground'>
-                  Manage your users and their roles here.
-                </p>
+                <h2 className='text-2xl font-bold tracking-tight'>Item List</h2>
+                <p className='text-muted-foreground'>Manage your items here.</p>
               </div>
-              <UsersPrimaryButtons />
+              <ItemsPrimaryButtons />
             </div>
-            <UsersTable data={users} search={search} navigate={navigate} />
+            <ItemsTable data={items} search={search} navigate={navigate} />
           </>
         )}
       </Main>

@@ -11,7 +11,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { ModelsItem } from '@varaha-erp/typescript-sdk'
 import { cn } from '@/lib/utils'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -23,17 +23,16 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { PredefinedRoles } from '../data/data'
 import { DataTableBulkActions } from './data-table-bulk-actions'
-import { usersColumns as columns } from './users-columns'
+import { itemsColumns as columns } from './items-columns'
 
 type DataTableProps = {
-  data: ModelsUser[]
+  data: ModelsItem[]
   search: Record<string, unknown>
   navigate: NavigateFn
 }
 
-export function UsersTable({ data, search, navigate }: DataTableProps) {
+export function ItemsTable({ data, search, navigate }: DataTableProps) {
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
@@ -56,10 +55,9 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
     pagination: { defaultPage: 1, defaultPageSize: 10 },
     globalFilter: { enabled: false },
     columnFilters: [
-      // username per-column text filter
-      { columnId: 'full_name', searchKey: 'full_name', type: 'string' },
-      { columnId: 'status', searchKey: 'status', type: 'array' },
-      { columnId: 'role', searchKey: 'role', type: 'array' },
+      { columnId: 'name', searchKey: 'name', type: 'string' },
+      { columnId: 'is_active', searchKey: 'is_active', type: 'array' },
+      { columnId: 'item_type', searchKey: 'item_type', type: 'array' },
     ],
   })
 
@@ -101,21 +99,25 @@ export function UsersTable({ data, search, navigate }: DataTableProps) {
     >
       <DataTableToolbar
         table={table}
-        searchPlaceholder='Filter users...'
-        searchKey='full_name'
+        searchPlaceholder='Filter items...'
+        searchKey='name'
         filters={[
           {
-            columnId: 'status',
+            columnId: 'is_active',
             title: 'Status',
             options: [
-              { label: 'Active', value: 'active' },
-              { label: 'Inactive', value: 'inactive' },
+              { label: 'Active', value: 'true' },
+              { label: 'Inactive', value: 'false' },
             ],
           },
           {
-            columnId: 'role',
-            title: 'Role',
-            options: PredefinedRoles.map((role) => ({ ...role })),
+            columnId: 'item_type',
+            title: 'Item Type',
+            options: [
+              { label: 'Raw Material', value: 'RAW_MATERIAL' },
+              { label: 'Component', value: 'COMPONENT' },
+              { label: 'Finished Product', value: 'FINISHED_PRODUCT' },
+            ],
           },
         ]}
       />

@@ -3,6 +3,7 @@ import { createUserHooks } from './modules/user'
 import { createAuthHooks } from './modules/auth'
 import { createDepartmentHooks } from './modules/department'
 import { createCategoriesHooks } from './modules/categories'
+import { createItemsHooks } from './modules/items'
 
 export function useApi() {
   const queryClient = useQueryClient()
@@ -12,6 +13,7 @@ export function useApi() {
     ...createAuthHooks(),
     ...createDepartmentHooks(queryClient),
     ...createCategoriesHooks(queryClient),
+    ...createItemsHooks(queryClient), 
   }
 }
 

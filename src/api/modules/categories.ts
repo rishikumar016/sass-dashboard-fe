@@ -85,12 +85,6 @@ export function createCategoriesHooks(
           context.client.invalidateQueries({
             queryKey: getInventoryCategoriesQueryKey(),
           }),
-
-        onSuccess: () => {
-          queryClient.invalidateQueries({
-            queryKey: getInventoryCategoriesQueryKey(),
-          })
-        },
       })
     },
 

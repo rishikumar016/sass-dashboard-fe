@@ -9,6 +9,7 @@ import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-im
 import { DepartmentsActionDialog } from '@/features/departments/components/departments-action-dialog'
 import React from 'react'
 import { CategoriesActionDialog } from '@/features/inventory/categories/components/categories-action-dialog'
+import { ItemsActionDialog } from '@/features/inventory/items/components/items-action-dialog'
 
 export type DialogType = 
   | 'deleteDialog'
@@ -20,6 +21,8 @@ export type DialogType =
   | 'departmentsEdit'
   | 'categoriesAdd'
   | 'categoriesEdit'
+  | 'itemsAdd'
+  | 'itemsEdit'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{ dialogId?: string; dialogData?: any }>
 }
@@ -34,6 +37,8 @@ const dialogContentComponents: DialogContentComponents = {
   departmentsEdit: DepartmentsActionDialog,
   categoriesAdd: CategoriesActionDialog,
   categoriesEdit: CategoriesActionDialog,
+  itemsAdd: ItemsActionDialog,
+  itemsEdit: ItemsActionDialog,
 }
 
 export const DialogHandler = () => {
