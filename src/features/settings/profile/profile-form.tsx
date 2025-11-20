@@ -17,7 +17,7 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { PredefinedRoles } from '@/features/users/data/data'
+import { PredefinedRoles } from '@/constants/roles'
 
 const profileFormSchema = z.object({
   full_name: z
