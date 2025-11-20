@@ -44,7 +44,7 @@ export function BasicInformationSection({
 }: BasicSectionProps) {
   return (
     <AccordionItem value='basic-information'>
-      <AccordionTrigger>Identification &amp; Classification</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Identification &amp; Classification</AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-2'>
           <FormField
@@ -178,7 +178,7 @@ export function BasicInformationSection({
 export function PricingAndTaxSection({ form }: SectionProps) {
   return (
     <AccordionItem value='pricing-tax'>
-      <AccordionTrigger>Pricing &amp; Tax</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Pricing &amp; Tax</AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-3'>
           <FormField
@@ -265,7 +265,7 @@ export function PricingAndTaxSection({ form }: SectionProps) {
 export function PhysicalAttributesSection({ form }: SectionProps) {
   return (
     <AccordionItem value='physical-attributes'>
-      <AccordionTrigger>Physical Specifications</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Physical Specifications</AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-2'>
           <FormField
@@ -370,7 +370,7 @@ export function PhysicalAttributesSection({ form }: SectionProps) {
 export function InventoryControlSection({ form }: SectionProps) {
   return (
     <AccordionItem value='inventory-control'>
-      <AccordionTrigger>Inventory Control</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Inventory Control</AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-4 py-4 md:grid-cols-2 lg:grid-cols-4'>
           {(
@@ -430,7 +430,7 @@ export function InventoryControlSection({ form }: SectionProps) {
 export function QualityComplianceSection({ form }: SectionProps) {
   return (
     <AccordionItem value='quality-compliance'>
-      <AccordionTrigger>Quality &amp; Compliance</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Quality &amp; Compliance</AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-3'>
           <FormField
@@ -479,7 +479,7 @@ export function QualityComplianceSection({ form }: SectionProps) {
 export function TrackingInformationSection({ form }: SectionProps) {
   return (
     <AccordionItem value='tracking-information'>
-      <AccordionTrigger>Tracking &amp; Additional Information</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Tracking &amp; Additional Information</AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-6 py-4 lg:grid-cols-2'>
           <div className='space-y-3'>
