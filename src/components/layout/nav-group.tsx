@@ -174,12 +174,17 @@ function SidebarMenuCollapsedDropdown({
 }
 
 function checkIsActive(href: string, item: NavItem, mainNav = false) {
+  const hrefPath = href.split('?')[0]
+  const itemUrlPath = item.url?.split('?')[0] ?? ''
+
   return (
-    href === item.url || // /endpint?search=param
-    href.split('?')[0] === item.url || // endpoint
-    !!item?.items?.filter((i) => i.url === href).length || // if child nav is active
+    hrefPath === itemUrlPath ||
+    !!item?.items?.filter((i) => {
+      const childUrlPath = i.url?.split('?')[0] ?? ''
+      return childUrlPath === hrefPath
+    }).length ||
     (mainNav &&
-      href.split('/')[1] !== '' &&
-      href.split('/')[1] === item?.url?.split('/')[1])
+      hrefPath.split('/')[1] !== '' &&
+      hrefPath.split('/')[1] === itemUrlPath.split('/')[1])
   )
 }

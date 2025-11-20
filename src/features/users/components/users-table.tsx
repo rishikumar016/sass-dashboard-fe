@@ -13,6 +13,7 @@ import {
 } from '@tanstack/react-table'
 import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { cn } from '@/lib/utils'
+import { PredefinedRoles } from '@/constants/roles'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import {
   Table,
@@ -23,7 +24,6 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { PredefinedRoles } from '../data/data'
 import { DataTableBulkActions } from './data-table-bulk-actions'
 import { usersColumns as columns } from './users-columns'
 
