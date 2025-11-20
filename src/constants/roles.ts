@@ -1,47 +1,4 @@
 import { Shield, UserCheck, Users, CreditCard, Eye } from 'lucide-react'
-import { type UserStatus } from './schema'
-
-export const callTypes = new Map<UserStatus, string>([
-  [
-    'active',
-    'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 dark:border-emerald-500/50',
-  ],
-  [
-    'inactive',
-    'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30 dark:border-slate-500/50',
-  ],
-  [
-    'invited',
-    'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30 dark:border-blue-500/50',
-  ],
-  [
-    'suspended',
-    'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/30 dark:border-red-500/50',
-  ],
-])
-
-export const roles = [
-  {
-    label: 'Superadmin',
-    value: 'superadmin',
-    icon: Shield,
-  },
-  {
-    label: 'Admin',
-    value: 'admin',
-    icon: UserCheck,
-  },
-  {
-    label: 'Manager',
-    value: 'manager',
-    icon: Users,
-  },
-  {
-    label: 'Cashier',
-    value: 'cashier',
-    icon: CreditCard,
-  },
-] as const
 
 export const PredefinedRoles = [
   {

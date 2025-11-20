@@ -6,9 +6,9 @@ import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { getStatusBadgeClass } from '@/constants/status-styles'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
-import { callTypes } from '../data/data'
 import { DepartmentNode } from '../utils/tree'
 import { DataTableRowActions } from './data-table-row-actions'
 
@@ -133,9 +133,7 @@ export const departmentsColumns: ColumnDef<DepartmentNode>[] = [
         variant='outline'
         className={cn(
           'gap-1.5',
-          row.original.is_active
-            ? callTypes.get('active')
-            : callTypes.get('inactive')
+          getStatusBadgeClass(row.original.is_active ? 'active' : 'inactive')
         )}
       >
         {row.original.is_active ? 'Active' : 'Inactive'}

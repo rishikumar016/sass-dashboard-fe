@@ -11,6 +11,7 @@ import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { cn } from '@/lib/utils'
 import { useSheet } from '@/context/sheet-context'
 import { Badge } from '@/components/ui/badge'
+import { getStatusBadgeClass } from '@/constants/status-styles'
 // import { Button } from '@/components/ui/button'
 import { DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
@@ -22,7 +23,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { callTypes } from '@/features/users/data/data'
 
 export function UserListSheet() {
   const { sheetData } = useSheet()
@@ -43,9 +43,8 @@ export function UserListSheet() {
       header: 'Status',
       accessorFn: (row: ModelsUser) => row.status?.toLowerCase(),
       cell: ({ row }: { row: Row<ModelsUser> }) => {
-        const status = row.getValue('status')
-        // @ts-ignore
-        const badgeColor = callTypes.get(status?.toLowerCase() as string)
+        const status = row.getValue('status') as string | undefined
+        const badgeColor = getStatusBadgeClass(status)
 
         return (
           <div className='flex space-x-2'>

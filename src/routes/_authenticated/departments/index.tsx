@@ -1,7 +1,7 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
 import { Departments } from '@/features/departments'
-import { PredefinedRoles } from '@/features/departments/data/data'
+import { PredefinedRoles } from '@/constants/roles'
 import { requirePermissions } from '@/lib/route-guards'
 
 const departmentsSearchSchema = z.object({

@@ -39,7 +39,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { PasswordInput } from '@/components/password-input'
-import { PredefinedRoles } from '../data/data'
+import { PredefinedRoles } from '@/constants/roles'
 
 // Schema for creating new user (with password)
 const createUserSchema = zServicesCreateUserRequest

@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   XCircle,
 } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { getItemTypeBadgeClass } from '@/constants/item-type-styles'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
@@ -23,31 +25,14 @@ interface ItemViewProps {
 }
 
 export function ItemView({ item }: ItemViewProps) {
-  const getItemTypeBadge = (type: string) => {
-    const variants = {
-      RAW_MATERIAL: {
-        label: 'Raw Material',
-        variant: 'default' as const,
-        className:
-          'bg-gradient-to-r from-blue-500 to-blue-600 text-white border-0',
-      },
-      COMPONENT: {
-        label: 'Component',
-        variant: 'secondary' as const,
-        className:
-          'bg-gradient-to-r from-purple-500 to-purple-600 text-white border-0',
-      },
-      FINISHED_PRODUCT: {
-        label: 'Finished Product',
-        variant: 'outline' as const,
-        className:
-          'bg-gradient-to-r from-green-500 to-green-600 text-white border-0',
-      },
-    }
-    return variants[type as keyof typeof variants] || variants.RAW_MATERIAL
+  const itemTypeClass = getItemTypeBadgeClass(item.item_type as string)
+  const itemTypeLabels: Record<string, string> = {
+    RAW_MATERIAL: 'Raw Material',
+    COMPONENT: 'Component',
+    FINISHED_PRODUCT: 'Finished Product',
   }
-
-  const itemType = getItemTypeBadge(item.item_type as string)
+  const itemTypeLabel =
+    itemTypeLabels[item.item_type as keyof typeof itemTypeLabels] || 'Item'
 
   return (
     <div className='space-y-6'>
@@ -61,7 +46,7 @@ export function ItemView({ item }: ItemViewProps) {
                   <CardTitle className='text-4xl font-bold'>
                     {item.name}
                   </CardTitle>
-                  <Badge className={itemType.className}>{itemType.label}</Badge>
+                  <Badge className={cn(itemTypeClass)}>{itemTypeLabel}</Badge>
                 </div>
                 {item.description && (
                   <p className='text-muted-foreground text-base'>

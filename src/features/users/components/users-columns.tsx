@@ -3,11 +3,11 @@ import { type ColumnDef } from '@tanstack/react-table'
 import { useApi } from '@/api'
 import { ModelsUser } from '@varaha-erp/typescript-sdk'
 import { ModelsRole } from '@varaha-erp/typescript-sdk'
-import { toast } from 'sonner'
 import { useRoles } from '@/api/others/roles-query'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
+import { getStatusBadgeClass } from '@/constants/status-styles'
 import {
   Select,
   SelectContent,
@@ -18,8 +18,7 @@ import {
 import { Can } from '@/components/auth/can'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
-import { callTypes } from '../data/data'
-import { PredefinedRoles } from '../data/data'
+import { PredefinedRoles } from '@/constants/roles'
 import { DataTableRowActions } from './data-table-row-actions'
 
 // Component for Role cell with dropdown
@@ -178,8 +177,7 @@ export const usersColumns: ColumnDef<ModelsUser>[] = [
     ),
     cell: ({ row }) => {
       const status = row.original.status
-      // @ts-ignore
-      const badgeColor = callTypes.get(status?.toLowerCase() as string)
+      const badgeColor = getStatusBadgeClass(status)
 
       return (
         <div className='flex space-x-2'>
