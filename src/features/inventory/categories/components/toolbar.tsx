@@ -1,4 +1,5 @@
 import { Cross2Icon } from '@radix-ui/react-icons'
+import { getRouteApi } from '@tanstack/react-router'
 import { type Table } from '@tanstack/react-table'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -6,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DataTableFacetedFilter } from '@/components/data-table/faceted-filter'
 import { DataTableViewOptions } from '@/components/data-table/view-options'
+
+const route = getRouteApi('/_authenticated/inventory/categories')
 
 type CategoriesToolbarProps<TData> = {
   table: Table<TData>
@@ -30,11 +33,24 @@ export function CategoriesToolbar<TData>({
   shouldShowViewOptions = true,
   filters = [],
 }: CategoriesToolbarProps<TData>) {
+  const search = route.useSearch()
+  const navigate = route.useNavigate()
+
   const isFiltered =
     table.getState().columnFilters.length > 0 || table.getState().globalFilter
 
   const isAllExpanded = table.getIsAllRowsExpanded()
-  const expandButtonLabel = isAllExpanded ? 'Collapse all' : 'Expand all'
+  const expandButtonLabel = search.expand ? 'Collapse all' : 'Expand all'
+
+  const handleExpandAll = () => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        expand: !prev.expand,
+      }),
+    })
+    table.toggleAllRowsExpanded()
+  }
 
   return (
     <div className='flex items-center justify-between'>
@@ -90,11 +106,9 @@ export function CategoriesToolbar<TData>({
           type='button'
           variant='secondary'
           size='sm'
-          title="Expand All Children"
+          title='Expand All Children'
           aria-pressed={isAllExpanded}
-          onClick={() => {
-            table.toggleAllRowsExpanded()
-          }}
+          onClick={handleExpandAll}
           className='flex items-center gap-2 px-3 text-sm font-medium'
         >
           <ChevronDown

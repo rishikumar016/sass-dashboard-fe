@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  type ExpandedState,
   type SortingState,
   type VisibilityState,
   flexRender,
@@ -22,21 +23,36 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { CategoriesToolbar } from './toolbar'
-import { categoriesColumns as columns } from './categories-columns'
 import { CategoryNode } from '../utils/tree'
+import { categoriesColumns as columns } from './categories-columns'
+import { CategoryCard } from './category-card'
+import { CategoriesToolbar } from './toolbar'
+
+type ViewType = 'list' | 'grid'
 
 type DataTableProps = {
   data: CategoryNode[]
   search: Record<string, unknown>
   navigate: NavigateFn
+  view?: ViewType
+  items?: Array<{ category_id?: string }>
 }
 
-export function CategoriesTable({ data, search, navigate }: DataTableProps) {
+export function CategoriesTable({
+  data,
+  search,
+  navigate,
+  view = 'list',
+  items = [],
+}: DataTableProps) {
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [sorting, setSorting] = useState<SortingState>([])
+
+  const [expanded, setExpanded] = useState<ExpandedState>(
+    search.expand ? true : {}
+  )
 
   // Local state management for table (uncomment to use local-only state, not synced with URL)
   // const [columnFilters, onColumnFiltersChange] = useState<ColumnFiltersState>([])
@@ -71,6 +87,7 @@ export function CategoriesTable({ data, search, navigate }: DataTableProps) {
       rowSelection,
       columnFilters,
       columnVisibility,
+      expanded,
     },
     enableRowSelection: true,
     onPaginationChange,
@@ -78,6 +95,7 @@ export function CategoriesTable({ data, search, navigate }: DataTableProps) {
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnVisibilityChange: setColumnVisibility,
+    onExpandedChange: setExpanded,
     getPaginationRowModel: getPaginationRowModel(),
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -96,6 +114,13 @@ export function CategoriesTable({ data, search, navigate }: DataTableProps) {
   useEffect(() => {
     ensurePageInRange(table.getPageCount())
   }, [table, ensurePageInRange])
+
+  // Sync expanded state with URL param
+  useEffect(() => {
+    if (search.expand) {
+      setExpanded(true)
+    }
+  }, [search.expand])
 
   return (
     <div
@@ -119,72 +144,94 @@ export function CategoriesTable({ data, search, navigate }: DataTableProps) {
           },
         ]}
       />
-      <div className='overflow-hidden rounded-md border'>
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id} className='group/row'>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead
-                      key={header.id}
-                      colSpan={header.colSpan}
-                      className={cn(
-                        'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                        header.column.columnDef.meta?.className,
-                        header.column.columnDef.meta?.thClassName
-                      )}
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className='group/row'
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cn(
-                        'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                        cell.column.columnDef.meta?.className,
-                        cell.column.columnDef.meta?.tdClassName
-                      )}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
+      {view === 'list' ? (
+        <div className='overflow-hidden rounded-md border'>
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className='group/row'>
+                  {headerGroup.headers.map((header) => {
+                    return (
+                      <TableHead
+                        key={header.id}
+                        colSpan={header.colSpan}
+                        className={cn(
+                          'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                          header.column.columnDef.meta?.className,
+                          header.column.columnDef.meta?.thClassName
+                        )}
+                      >
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
+                      </TableHead>
+                    )
+                  })}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className='h-24 text-center'
-                >
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && 'selected'}
+                    className='group/row'
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                          cell.column.columnDef.meta?.className,
+                          cell.column.columnDef.meta?.tdClassName
+                        )}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className='h-24 text-center'
+                  >
+                    No results.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      ) : (
+        <div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
+          {table.getRowModel().rows?.length ? (
+            table.getRowModel().rows.map((row) => {
+              const category = row.original as CategoryNode
+              return (
+                <CategoryCard
+                  key={row.id}
+                  category={category}
+                  row={row}
+                  items={items}
+                />
+              )
+            })
+          ) : (
+            <div className='text-muted-foreground col-span-full flex h-24 items-center justify-center text-center'>
+              No results.
+            </div>
+          )}
+        </div>
+      )}
       {/* <DataTablePagination table={table} className='mt-auto' />
       <DataTableBulkActions table={table} /> */}
     </div>

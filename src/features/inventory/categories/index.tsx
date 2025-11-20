@@ -17,14 +17,17 @@ import { buildCategoryTree } from './utils/tree'
 const route = getRouteApi('/_authenticated/inventory/categories')
 
 export function Categories() {
-  const { useCategories } = useApi()
+  const { useCategories, useItems } = useApi()
   const { data: categoriesData, isLoading, isError, error, refetch } = useCategories()
+  const { data: itemsData } = useItems()
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
   const categories: ModelsCategory[] = Array.isArray(categoriesData?.data)
     ? (categoriesData.data as ModelsCategory[])
     : []
+
+  const items = Array.isArray(itemsData?.data) ? itemsData.data : []
 
   const categoryTree = useMemo(
     () => buildCategoryTree(categories).roots,
@@ -64,7 +67,13 @@ export function Categories() {
               </div>
               <CategoriesPrimaryButtons />
             </div>
-            <CategoriesTable data={categoryTree} search={search} navigate={navigate} />
+            <CategoriesTable
+              data={categoryTree}
+              search={search}
+              navigate={navigate}
+              view={search.view ?? 'list'}
+              items={items}
+            />
           </>
         )}
       </Main>
