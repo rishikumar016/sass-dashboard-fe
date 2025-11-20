@@ -1,9 +1,12 @@
+import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+import { InventoryItemFormRoute } from '@/features/inventory/items/components/item-form'
 
-export const Route = createFileRoute('/_authenticated/inventory/items/$id')({
-  component: RouteComponent,
+const routeSchema = z.object({
+  type: z.enum(['add', 'edit']).optional().catch('add'),
 })
 
-function RouteComponent() {
-  return <div>Hello "/_authenticated/inventory/items/$id"!</div>
-}
+export const Route = createFileRoute('/_authenticated/inventory/items/$id')({
+  component: InventoryItemFormRoute,
+  validateSearch: routeSchema,
+})

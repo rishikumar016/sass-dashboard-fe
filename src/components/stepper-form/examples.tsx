@@ -20,6 +20,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 
 // Example 1: User Registration Form (3 steps)
 const userRegistrationSchema = z.object({
@@ -477,5 +483,30 @@ export function ComplexStepperExample() {
         />
       </Form>
     </div>
+  )
+}
+
+export function StepperFormExamplesShowcase() {
+  return (
+    <Accordion type='single' collapsible defaultValue='user'>
+      <AccordionItem value='user'>
+        <AccordionTrigger>User Registration Form</AccordionTrigger>
+        <AccordionContent>
+          <UserRegistrationExample />
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value='simple'>
+        <AccordionTrigger>Simple Two-Step Form</AccordionTrigger>
+        <AccordionContent>
+          <SimpleStepperExample />
+        </AccordionContent>
+      </AccordionItem>
+      <AccordionItem value='complex'>
+        <AccordionTrigger>Complex Five-Step Form</AccordionTrigger>
+        <AccordionContent>
+          <ComplexStepperExample />
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   )
 }

@@ -6,7 +6,7 @@ import {
   Dispatch,
   SetStateAction,
 } from 'react'
-import { FieldValues, UseFormReturn } from 'react-hook-form'
+import { FieldValues } from 'react-hook-form'
 
 interface StepperContextValue<TFieldValues extends FieldValues = FieldValues> {
   currentStep: number
@@ -26,8 +26,12 @@ interface StepperContextValue<TFieldValues extends FieldValues = FieldValues> {
 
 const StepperContext = createContext<StepperContextValue | undefined>(undefined)
 
-export function useStepperContext<TFieldValues extends FieldValues = FieldValues>() {
-  const context = useContext(StepperContext) as StepperContextValue<TFieldValues> | undefined
+export function useStepperContext<
+  TFieldValues extends FieldValues = FieldValues,
+>() {
+  const context = useContext(StepperContext) as
+    | StepperContextValue<TFieldValues>
+    | undefined
   if (!context) {
     throw new Error('useStepperContext must be used within a StepperProvider')
   }
@@ -38,15 +42,21 @@ interface StepperProviderProps<TFieldValues extends FieldValues = FieldValues> {
   children: ReactNode
   totalSteps: number
   initialData?: Partial<TFieldValues>
+  initialCompletedSteps?: number[]
 }
 
-export function StepperProvider<TFieldValues extends FieldValues = FieldValues>({
+export function StepperProvider<
+  TFieldValues extends FieldValues = FieldValues,
+>({
   children,
   totalSteps,
   initialData = {},
+  initialCompletedSteps = [],
 }: StepperProviderProps<TFieldValues>) {
   const [currentStep, setCurrentStep] = useState(0)
-  const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set())
+  const [completedSteps, setCompletedSteps] = useState<Set<number>>(
+    new Set(initialCompletedSteps)
+  )
   const [formData, setFormData] = useState<Partial<TFieldValues>>(initialData)
 
   const isFirstStep = currentStep === 0
@@ -68,7 +78,7 @@ export function StepperProvider<TFieldValues extends FieldValues = FieldValues>(
 
   const resetStepper = () => {
     setCurrentStep(0)
-    setCompletedSteps(new Set())
+    setCompletedSteps(new Set(initialCompletedSteps))
     setFormData(initialData)
   }
 

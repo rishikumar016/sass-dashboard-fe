@@ -24,6 +24,8 @@ interface StepperFormProps<TFieldValues extends FieldValues = FieldValues> {
   previousLabel?: string
   allowStepNavigation?: boolean
   initialData?: Partial<TFieldValues>
+  isSubmitting?: boolean
+  initialCompletedSteps?: number[]
 }
 
 function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
@@ -34,6 +36,7 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
   nextLabel = 'Next',
   previousLabel = 'Previous',
   allowStepNavigation = false,
+  isSubmitting = false,
 }: Omit<StepperFormProps<TFieldValues>, 'initialData'>) {
   const {
     currentStep,
@@ -97,6 +100,7 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
   }
 
   const handleNext = async () => {
+    if (isSubmitting) return
     const isValid = await validateStep(currentStep)
 
     if (isValid) {
@@ -113,6 +117,7 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
   }
 
   const handlePrevious = () => {
+    if (isSubmitting) return
     // Save current data before going back
     const currentStepData = currentStepConfig.fields.reduce((acc, field) => {
       acc[field] = form.getValues(field)
@@ -125,6 +130,7 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
 
   const handleStepClick = async (stepIndex: number) => {
     if (!allowStepNavigation) return
+    if (isSubmitting) return
 
     // Save current step data before navigating
     const currentStepData = currentStepConfig.fields.reduce((acc, field) => {
@@ -157,6 +163,7 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
   }
 
   const handleSubmit = async () => {
+    if (isSubmitting) return
     const isValid = await validateStep(currentStep)
 
     if (isValid) {
@@ -251,7 +258,9 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
       {/* Step Content */}
       <Card>
         <CardContent className='pt-6'>
-          <div className='space-y-4'>{currentStepConfig.content(form)}</div>
+          <div key={currentStepConfig.id} className='space-y-4'>
+            {currentStepConfig.content(form)}
+          </div>
         </CardContent>
       </Card>
 
@@ -261,7 +270,7 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
           type='button'
           variant='outline'
           onClick={handlePrevious}
-          disabled={isFirstStep}
+          disabled={isFirstStep || isSubmitting}
           className='gap-2'
         >
           <ChevronLeft className='h-4 w-4' />
@@ -269,12 +278,17 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
         </Button>
 
         {!isLastStep ? (
-          <Button type='button' onClick={handleNext} className='gap-2'>
+          <Button
+            type='button'
+            onClick={handleNext}
+            className='gap-2'
+            disabled={isSubmitting}
+          >
             {nextLabel}
             <ChevronRight className='h-4 w-4' />
           </Button>
         ) : (
-          <Button type='button' onClick={handleSubmit}>
+          <Button type='button' onClick={handleSubmit} disabled={isSubmitting}>
             {submitLabel}
           </Button>
         )}
@@ -306,12 +320,13 @@ function StepperFormContent<TFieldValues extends FieldValues = FieldValues>({
 export function StepperForm<TFieldValues extends FieldValues = FieldValues>(
   props: StepperFormProps<TFieldValues>
 ) {
-  const { steps, initialData, ...rest } = props
+  const { steps, initialData, initialCompletedSteps, ...rest } = props
 
   return (
     <StepperProvider<TFieldValues>
       totalSteps={steps.length}
       initialData={initialData}
+      initialCompletedSteps={initialCompletedSteps}
     >
       <StepperFormContent {...rest} steps={steps} />
     </StepperProvider>
