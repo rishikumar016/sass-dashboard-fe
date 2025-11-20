@@ -1,14 +1,10 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
+import { Link } from '@tanstack/react-router'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
 import { ModelsItem } from '@varaha-erp/typescript-sdk'
-import {
-  Trash2,
-  Copy,
-  Package,
-} from 'lucide-react'
+import { Trash2, Copy, Package } from 'lucide-react'
 import { toast } from 'sonner'
-import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -25,12 +21,10 @@ type DataTableRowActionsProps = {
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
-  const { openDialog } = useDialog()
   const item = row.original
-  const { useDeleteItem, useUpdateItem } = useApi()
+  const { useDeleteItem } = useApi()
 
   const { mutateAsync: deleteItem } = useDeleteItem()
-  const { mutateAsync: updateItem } = useUpdateItem()
 
   const handleCopyItemId = () => {
     if (item.id) {
@@ -56,25 +50,18 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     })
   }
 
+  const editItemUrl = `/inventory/items/${item.id}?type=edit`
+  const viewItemUrl = `/inventory/items/${item.id}`
+
   return (
-    <Can
-      permissions={[
-        'item:update',
-        'item:delete',
-      ]}
-    >
+    <Can permissions={['item:update', 'item:delete']}>
       <div className='flex items-center gap-2'>
-        <Button
-          variant='ghost'
-          size='icon'
-          className='h-8 w-8'
-          onClick={() =>
-            openDialog('itemsEdit', { item, mode: 'edit' })
-          }
-        >
-          <Package className='h-4 w-4' />
-          <span className='sr-only'>Edit item</span>
-        </Button>
+        <Link to={editItemUrl}>
+          <Button variant='ghost' size='icon' className='h-8 w-8'>
+            <Package className='h-4 w-4' />
+            <span className='sr-only'>Edit item</span>
+          </Button>
+        </Link>
 
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
@@ -88,14 +75,18 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align='end' className='w-[200px]'>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() =>
-                openDialog('itemsEdit', { item, mode: 'edit' })
-              }
-            >
-              <Package className='mr-2 h-4 w-4' />
-              Edit item
-            </DropdownMenuItem>
+            <Link to={viewItemUrl}>
+              <DropdownMenuItem>
+                <Package className='mr-2 h-4 w-4' />
+                View Details
+              </DropdownMenuItem>
+            </Link>
+            <Link to={editItemUrl}>
+              <DropdownMenuItem>
+                <Package className='mr-2 h-4 w-4' />
+                Edit item
+              </DropdownMenuItem>
+            </Link>
             <DropdownMenuItem onClick={handleCopyItemId}>
               <Copy className='mr-2 h-4 w-4' />
               Copy item ID

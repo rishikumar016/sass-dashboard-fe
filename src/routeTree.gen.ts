@@ -40,6 +40,7 @@ import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_auth
 import { Route as AuthenticatedInventoryCategoriesRouteImport } from './routes/_authenticated/inventory/categories'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
 import { Route as AuthenticatedInventoryItemsIndexRouteImport } from './routes/_authenticated/inventory/items/index'
+import { Route as AuthenticatedInventoryItemsAddRouteImport } from './routes/_authenticated/inventory/items/add'
 import { Route as AuthenticatedInventoryItemsIdRouteImport } from './routes/_authenticated/inventory/items/$id'
 
 const ForbiddenRoute = ForbiddenRouteImport.update({
@@ -209,6 +210,12 @@ const AuthenticatedInventoryItemsIndexRoute =
     path: '/inventory/items/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedInventoryItemsAddRoute =
+  AuthenticatedInventoryItemsAddRouteImport.update({
+    id: '/inventory/items/add',
+    path: '/inventory/items/add',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInventoryItemsIdRoute =
   AuthenticatedInventoryItemsIdRouteImport.update({
     id: '/inventory/items/$id',
@@ -247,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/users': typeof AuthenticatedUsersIndexRoute
   '/work-centers': typeof AuthenticatedWorkCentersIndexRoute
   '/inventory/items/$id': typeof AuthenticatedInventoryItemsIdRoute
+  '/inventory/items/add': typeof AuthenticatedInventoryItemsAddRoute
   '/inventory/items': typeof AuthenticatedInventoryItemsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -279,6 +287,7 @@ export interface FileRoutesByTo {
   '/users': typeof AuthenticatedUsersIndexRoute
   '/work-centers': typeof AuthenticatedWorkCentersIndexRoute
   '/inventory/items/$id': typeof AuthenticatedInventoryItemsIdRoute
+  '/inventory/items/add': typeof AuthenticatedInventoryItemsAddRoute
   '/inventory/items': typeof AuthenticatedInventoryItemsIndexRoute
 }
 export interface FileRoutesById {
@@ -314,6 +323,7 @@ export interface FileRoutesById {
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/work-centers/': typeof AuthenticatedWorkCentersIndexRoute
   '/_authenticated/inventory/items/$id': typeof AuthenticatedInventoryItemsIdRoute
+  '/_authenticated/inventory/items/add': typeof AuthenticatedInventoryItemsAddRoute
   '/_authenticated/inventory/items/': typeof AuthenticatedInventoryItemsIndexRoute
 }
 export interface FileRouteTypes {
@@ -349,6 +359,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/work-centers'
     | '/inventory/items/$id'
+    | '/inventory/items/add'
     | '/inventory/items'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -381,6 +392,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/work-centers'
     | '/inventory/items/$id'
+    | '/inventory/items/add'
     | '/inventory/items'
   id:
     | '__root__'
@@ -415,6 +427,7 @@ export interface FileRouteTypes {
     | '/_authenticated/users/'
     | '/_authenticated/work-centers/'
     | '/_authenticated/inventory/items/$id'
+    | '/_authenticated/inventory/items/add'
     | '/_authenticated/inventory/items/'
   fileRoutesById: FileRoutesById
 }
@@ -652,6 +665,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInventoryItemsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/inventory/items/add': {
+      id: '/_authenticated/inventory/items/add'
+      path: '/inventory/items/add'
+      fullPath: '/inventory/items/add'
+      preLoaderRoute: typeof AuthenticatedInventoryItemsAddRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/inventory/items/$id': {
       id: '/_authenticated/inventory/items/$id'
       path: '/inventory/items/$id'
@@ -700,6 +720,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedWorkCentersIndexRoute: typeof AuthenticatedWorkCentersIndexRoute
   AuthenticatedInventoryItemsIdRoute: typeof AuthenticatedInventoryItemsIdRoute
+  AuthenticatedInventoryItemsAddRoute: typeof AuthenticatedInventoryItemsAddRoute
   AuthenticatedInventoryItemsIndexRoute: typeof AuthenticatedInventoryItemsIndexRoute
 }
 
@@ -719,6 +740,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedWorkCentersIndexRoute: AuthenticatedWorkCentersIndexRoute,
   AuthenticatedInventoryItemsIdRoute: AuthenticatedInventoryItemsIdRoute,
+  AuthenticatedInventoryItemsAddRoute: AuthenticatedInventoryItemsAddRoute,
   AuthenticatedInventoryItemsIndexRoute: AuthenticatedInventoryItemsIndexRoute,
 }
 

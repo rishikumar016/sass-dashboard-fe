@@ -1,10 +1,12 @@
+import { getRouteApi } from '@tanstack/react-router'
 import { Box, Upload } from 'lucide-react'
-import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/auth/can'
 
+const route = getRouteApi('/_authenticated/inventory/items/')
+
 export function ItemsPrimaryButtons() {
-  const { openDialog } = useDialog()
+  const navigate = route.useNavigate()
 
   return (
     <div className='flex gap-2'>
@@ -20,7 +22,7 @@ export function ItemsPrimaryButtons() {
       <Can permission='item:create'>
         <Button
           className='space-x-1'
-          onClick={() => openDialog('itemsAdd', { mode: 'add' })}
+          onClick={() => navigate({ to: '/inventory/items/add' })}
         >
           <span>Add Item</span> <Box size={18} />
         </Button>

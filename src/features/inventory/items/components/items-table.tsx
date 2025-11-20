@@ -112,7 +112,7 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
           },
           {
             columnId: 'item_type',
-            title: 'Item Type',
+            title: 'Variants',
             options: [
               { label: 'Raw Material', value: 'RAW_MATERIAL' },
               { label: 'Component', value: 'COMPONENT' },

@@ -26,9 +26,6 @@ export function InventoryItemFormRoute() {
 
   const isEditMode = search.type === 'edit' && !!id
   const isViewMode = !!id && !search.type
-  const shouldFetchItem = Boolean(
-    id && id !== 'new' && (isEditMode || isViewMode)
-  )
 
   const {
     data: item,
@@ -45,25 +42,15 @@ export function InventoryItemFormRoute() {
         Authorization: `Bearer ${getCookie('verp_access_token')}`,
       },
     }),
-    enabled: shouldFetchItem,
   })
 
   const currentItem: ModelsItem | undefined = useMemo(() => {
-    if (!shouldFetchItem) return undefined
     return item?.data as ModelsItem
-  }, [item?.data, shouldFetchItem])
-  //   const currentItem = isEditMode
-  //     ? items.find((item) => item.id === id)
-  //     : undefined
+  }, [item?.data])
 
   const handleNavigateBack = () => {
     navigate({ to: '..' })
   }
-
-  const pageTitle = isEditMode ? 'Edit Item' : 'Create Item'
-  const pageSubtitle = isEditMode
-    ? 'Update inventory item information'
-    : 'Add a new item to the catalog'
 
   return (
     <>
@@ -132,10 +119,10 @@ export function InventoryItemFormRoute() {
           <div className='space-y-6'>
             <div className='flex flex-wrap items-center justify-between gap-4'>
               <div>
-                <h2 className='text-2xl font-bold tracking-tight'>
-                  {pageTitle}
-                </h2>
-                <p className='text-muted-foreground'>{pageSubtitle}</p>
+                <h2 className='text-2xl font-bold tracking-tight'>Edit Item</h2>
+                <p className='text-muted-foreground'>
+                  Update inventory item information
+                </p>
               </div>
               <Button variant='outline' onClick={handleNavigateBack}>
                 Cancel
@@ -144,7 +131,7 @@ export function InventoryItemFormRoute() {
 
             <InventoryItemForm
               item={currentItem}
-              mode={isEditMode ? 'edit' : 'add'}
+              mode='edit'
               onSuccess={handleNavigateBack}
             />
           </div>
