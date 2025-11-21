@@ -26,7 +26,7 @@ import {
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
-import { PredefinedRoles } from '../data/data'
+import { PredefinedRoles } from '@/constants/roles'
 
 const StatusOptions = [
   { value: 'Active', label: 'Active', color: 'text-green-600' },

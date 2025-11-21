@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
+import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
@@ -117,6 +118,17 @@ function getItemFormDefaults(item?: ModelsItem) {
   }
 }
 
+// SKU SHOULD MATCH THIS PATTERN "RM-CLAY-001"
+const SKU_PATTERN = /^[A-Z]{2,}-[A-Z]{2,}-\d{2,6}$/ 
+
+// EXTENDED SCHEMA
+const ExtendedServicesCreateItemRequest = zServicesCreateItemRequest.extend({
+  sku: z
+    .string()
+    .min(8)
+    .regex(SKU_PATTERN, 'SKU must match the pattern "RM-CLAY-001"'),
+})
+
 const ITEM_FORM_STEPS = (
   categories: ModelsCategory[],
   categoriesLoading: boolean,
@@ -230,7 +242,7 @@ export function InventoryItemForm({
 
   const form = useForm<ItemFormValues>({
     resolver: zodResolver(
-      isEdit ? zServicesUpdateItemRequest : zServicesCreateItemRequest
+      isEdit ? zServicesUpdateItemRequest : ExtendedServicesCreateItemRequest
     ),
     defaultValues,
   })

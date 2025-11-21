@@ -26,6 +26,18 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import { ItemFormValues } from './inventory-item-form'
 
+const UNIT_OF_MEASURE_OPTIONS = [
+  { value: 'kg', label: 'Kilogram (kg)' },
+  { value: 'g', label: 'Gram (g)' },
+  { value: 'mg', label: 'Milligram (mg)' },
+  { value: 'lb', label: 'Pound (lb)' },
+  { value: 'oz', label: 'Ounce (oz)' },
+  { value: 'l', label: 'Litre (L)' },
+  { value: 'ml', label: 'Millilitre (mL)' },
+  { value: 'pcs', label: 'Pieces (pcs)' },
+  { value: 'unit', label: 'Unit' },
+]
+
 type SectionProps = {
   form: UseFormReturn<ItemFormValues>
 }
@@ -187,9 +199,23 @@ export function PricingAndTaxSection({ form }: SectionProps) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Unit of Measure</FormLabel>
-                <FormControl>
-                  <Input placeholder='kg' {...field} />
-                </FormControl>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value ?? undefined}
+                >
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder='Select unit' />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {UNIT_OF_MEASURE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <FormMessage />
               </FormItem>
             )}

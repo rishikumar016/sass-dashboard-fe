@@ -173,18 +173,27 @@ function SidebarMenuCollapsedDropdown({
   )
 }
 
-function checkIsActive(href: string, item: NavItem, mainNav = false) {
-  const hrefPath = href.split('?')[0]
-  const itemUrlPath = item.url?.split('?')[0] ?? ''
+function normalizePath(path?: string) {
+  const normalized = (path?.split('?')[0] ?? '').replace(/\/+$/, '')
+  return normalized === '' ? '/' : normalized
+}
 
-  return (
-    hrefPath === itemUrlPath ||
-    !!item?.items?.filter((i) => {
-      const childUrlPath = i.url?.split('?')[0] ?? ''
-      return childUrlPath === hrefPath
-    }).length ||
-    (mainNav &&
-      hrefPath.split('/')[1] !== '' &&
-      hrefPath.split('/')[1] === itemUrlPath.split('/')[1])
+function checkIsActive(href: string, item: NavItem, mainNav = false): boolean {
+  const hrefPath = normalizePath(href)
+  const itemUrlPath = normalizePath(item.url)
+
+  const matchesSelf =
+    itemUrlPath !== '/' &&
+    (hrefPath === itemUrlPath || hrefPath.startsWith(`${itemUrlPath}/`))
+
+  const matchesChildren = item.items?.some((child) =>
+    checkIsActive(href, child)
   )
+
+  const matchesMainSection =
+    mainNav &&
+    hrefPath.split('/')[1] !== '' &&
+    hrefPath.split('/')[1] === itemUrlPath.split('/')[1]
+
+  return !!(matchesSelf || matchesChildren || matchesMainSection)
 }
