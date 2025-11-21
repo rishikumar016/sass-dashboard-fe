@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
+import z from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
 import {
   ModelsDepartment,
   ServicesCreateDepartmentRequest,
-  ServicesUpdateDepartmentRequest,
 } from '@varaha-erp/typescript-sdk'
 import '@varaha-erp/typescript-sdk/zod.gen'
 import {
@@ -42,7 +42,6 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
-
 type DepartmentsActionDialogProps = {
   dialogId?: string
   dialogData?: {
@@ -50,6 +49,29 @@ type DepartmentsActionDialogProps = {
     mode?: 'add' | 'edit'
   }
 }
+
+// CODE SHOULD MATCH THIS PATTERN "DEPT-001 or DEPT"
+const CODE_PATTERN = /^[A-Z]{3,}-\d{2,3}$|^[A-Z]{3,}$/
+// EXTENDED SCHEMA
+const ExtendedServicesCreateDepartmentRequest =
+  zServicesCreateDepartmentRequest.extend({
+    code: z
+      .string()
+      .min(3)
+      .regex(CODE_PATTERN, 'Code must match the pattern "DEPT-001 or DEPT"'),
+  })
+
+const ExtendedServicesUpdateDepartmentRequest =
+  zServicesUpdateDepartmentRequest.extend({
+    code: z
+      .string()
+      .min(3)
+      .regex(CODE_PATTERN, 'Code must match the pattern "DEPT-001 or DEPT"'),
+  })
+
+type DepartmentFormValues =
+  | z.infer<typeof ExtendedServicesCreateDepartmentRequest>
+  | z.infer<typeof ExtendedServicesUpdateDepartmentRequest>
 
 export function DepartmentsActionDialog({
   dialogId,
@@ -90,13 +112,11 @@ export function DepartmentsActionDialog({
     }
   }
 
-  const form = useForm<
-    ServicesCreateDepartmentRequest | ServicesUpdateDepartmentRequest
-  >({
+  const form = useForm<DepartmentFormValues>({
     resolver: zodResolver(
       isEdit
-        ? zServicesUpdateDepartmentRequest
-        : zServicesCreateDepartmentRequest
+        ? ExtendedServicesUpdateDepartmentRequest
+        : ExtendedServicesCreateDepartmentRequest
     ),
     defaultValues: getDepartmentData(),
   })
@@ -109,9 +129,7 @@ export function DepartmentsActionDialog({
     }
   }, [isEdit, currentRow])
 
-  const onSubmit = async (
-    values: ServicesCreateDepartmentRequest | ServicesUpdateDepartmentRequest
-  ) => {
+  const onSubmit = async (values: DepartmentFormValues) => {
     // Close dialog immediately
     form.reset()
     closeDialog()

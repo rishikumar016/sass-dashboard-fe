@@ -13,6 +13,7 @@ import {
 } from '@varaha-erp/typescript-sdk/zod.gen'
 import { UserPlus } from 'lucide-react'
 import { useRoles } from '@/api/others/roles-query'
+import { PredefinedRoles } from '@/constants/roles'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
@@ -39,11 +40,20 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { PasswordInput } from '@/components/password-input'
-import { PredefinedRoles } from '@/constants/roles'
+
+// EMPLOYEE ID SHOULD MATCH THIS PATTERN "EMP-001"
+const EMPLOYEE_ID_PATTERN = /^[A-Z]{3,}-\d{2,3}$/
 
 // Schema for creating new user (with password)
 const createUserSchema = zServicesCreateUserRequest
   .extend({
+    employee_id: z
+      .string()
+      .min(5)
+      .regex(
+        EMPLOYEE_ID_PATTERN,
+        'Employee ID must match the pattern "EMP-001"'
+      ),
     confirmPassword: z.string().min(1, 'Please confirm your password'),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -55,6 +65,10 @@ const createUserSchema = zServicesCreateUserRequest
 const updateUserSchema = zServicesUpdateUserRequest.extend({
   // Add email field for form display (but won't be sent to API)
   email: z.string().email('Please enter a valid email').optional(),
+  employee_id: z
+    .string()
+    .min(5)
+    .regex(EMPLOYEE_ID_PATTERN, 'Employee ID must match the pattern "EMP-001"'),
   password: z.string().optional(),
   confirmPassword: z.string().optional(),
 })
@@ -90,18 +104,17 @@ export function UsersActionDialog({
   const getUserData = () => {
     if (!isEdit || !currentRow) {
       return {
-        full_name: 'Test User',
-        email: 'test@example.com',
+        full_name: '',
+        email: '',
         employee_id: '',
         department_id: '',
         role_id: '',
         status: 'Active' as const,
-        password: '12345678',
-        confirmPassword: '12345678',
+        password: '',
+        confirmPassword: '',
       }
     }
 
-    // currentRow is ModelsUser from the SDK
     return {
       full_name: currentRow?.full_name || '',
       email: currentRow?.email || '',
@@ -239,7 +252,7 @@ export function UsersActionDialog({
                         </span>
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder='EMP001' {...field} />
+                        <Input placeholder='EMP-001' {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
