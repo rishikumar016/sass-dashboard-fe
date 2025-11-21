@@ -10,6 +10,7 @@ import { DepartmentsActionDialog } from '@/features/departments/components/depar
 import React from 'react'
 import { CategoriesActionDialog } from '@/features/inventory/categories/components/categories-action-dialog'
 import { ItemsActionDialog } from '@/features/inventory/items/components/items-action-dialog'
+import { LocationsActionDialog } from '@/features/inventory/locations/components/locations-action-dialog'
 
 export type DialogType = 
   | 'deleteDialog'
@@ -23,7 +24,9 @@ export type DialogType =
   | 'categoriesEdit'
   | 'itemsAdd'
   | 'itemsEdit'
-type DialogContentComponents = {
+  | 'locationsAdd'
+  | 'locationsEdit'
+  type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{ dialogId?: string; dialogData?: any }>
 }
 
@@ -39,6 +42,8 @@ const dialogContentComponents: DialogContentComponents = {
   categoriesEdit: CategoriesActionDialog,
   itemsAdd: ItemsActionDialog,
   itemsEdit: ItemsActionDialog,
+  locationsAdd: LocationsActionDialog,
+  locationsEdit: LocationsActionDialog,
 }
 
 export const DialogHandler = () => {
