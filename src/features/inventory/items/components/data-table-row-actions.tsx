@@ -52,6 +52,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
 
   const editItemUrl = `/inventory/items/${item.id}?type=edit`
   const viewItemUrl = `/inventory/items/${item.id}`
+  const stockItemUrl = `/inventory/items/${item.id}/stock`
 
   return (
     <Can permissions={['item:update', 'item:delete']}>
@@ -75,6 +76,12 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align='end' className='w-[200px]'>
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <Link to={stockItemUrl}>
+              <DropdownMenuItem>
+                <Package className='mr-2 h-4 w-4' />
+                Stock Activity
+              </DropdownMenuItem>
+            </Link>
             <Link to={viewItemUrl}>
               <DropdownMenuItem>
                 <Package className='mr-2 h-4 w-4' />
@@ -87,6 +94,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
                 Edit item
               </DropdownMenuItem>
             </Link>
+
             <DropdownMenuItem onClick={handleCopyItemId}>
               <Copy className='mr-2 h-4 w-4' />
               Copy item ID

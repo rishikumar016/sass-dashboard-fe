@@ -17,7 +17,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { InventoryItemForm } from './inventory-item-form'
 import { ItemView } from './item-view'
 
-const route = getRouteApi('/_authenticated/inventory/items/$id')
+const route = getRouteApi('/_authenticated/inventory/items/$id/')
 
 export function InventoryItemFormRoute() {
   const { id } = route.useParams()

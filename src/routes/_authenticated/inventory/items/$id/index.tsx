@@ -6,7 +6,7 @@ const routeSchema = z.object({
   type: z.enum(['edit']).optional().catch('edit'),
 })
 
-export const Route = createFileRoute('/_authenticated/inventory/items/$id')({
+export const Route = createFileRoute('/_authenticated/inventory/items/$id/')({
   component: InventoryItemFormRoute,
   validateSearch: routeSchema,
 })

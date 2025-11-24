@@ -5,6 +5,7 @@ import { createDepartmentHooks } from './modules/department'
 import { createCategoriesHooks } from './modules/categories'
 import { createItemsHooks } from './modules/items'
 import { createLocationsHooks } from './modules/locations'
+import { createStockHooks } from './modules/stock'
 
 export function useApi() {
   const queryClient = useQueryClient()
@@ -16,6 +17,7 @@ export function useApi() {
     ...createCategoriesHooks(queryClient),
     ...createItemsHooks(queryClient), 
     ...createLocationsHooks(queryClient),
+    ...createStockHooks(queryClient),
   }
 }
 
