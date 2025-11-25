@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { ModelsItem } from '@varaha-erp/typescript-sdk'
+import { ModelsItem } from 'client'
 import { InventoryItemForm } from './item-form/inventory-item-form'
 
 type ItemsActionDialogProps = {

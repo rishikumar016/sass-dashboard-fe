@@ -1,93 +1,91 @@
-// lib/apiClient.ts
-import { createClient, Client } from '@varaha-erp/typescript-sdk'
-import { toast } from 'sonner'
+import axios from 'axios'
+import { redirect } from '@tanstack/react-router'
+import { client } from 'client/client.gen'
 import { useAuthStore } from '@/stores/auth-store'
-import { refreshAccessToken } from './auth-refresh'
-import { getCookie } from './cookies'
 
-export function AuthClient() {
-  return createClient({
-    baseUrl: import.meta.env.VITE_API_URL,
-    throwOnError: true,
+let isRefreshing = false
+
+let interceptorId: number | null = null
+
+export const setupApiClient = () => {
+  const {
+    refreshToken,
+    setAccessToken,
+    setRefreshToken,
+    setExpiresAt,
+    setUser,
+    reset,
+    accessToken,
+  } = useAuthStore.getState().auth
+
+  client.setConfig({
+    baseURL: import.meta.env.VITE_API_URL,
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
   })
-}
 
-export function AuthenticatedClient() {
-  const Token = getCookie('verp_access_token')
+  // Remove existing interceptor if any
+  if (interceptorId !== null) {
+    client.instance.interceptors.response.eject(interceptorId)
+  }
 
-  const client = createClient({
-    baseUrl: import.meta.env.VITE_API_URL,
-    headers: { Authorization: `Bearer ${Token}` },
-    credentials: 'include',
-    throwOnError: true,
-  })
+  // Add the interceptor only once
+  interceptorId = client.instance.interceptors.response.use(
+    undefined,
+    async (error) => {
+      const originalRequest = error.config
 
-  // RESOLVE PATH
-  const resolvePath = (obj: any, path: (string | symbol)[]) =>
-    path.reduce((acc, key) => (acc == null ? acc : acc[key]), obj)
-
-  // EXAMPLE WHEN WE WILL CALL THE FOLLOWING FUNCTION: client.users.getAll() WILL RETURN client.users.getAll() WHICH IS A FUNCTION WHICH WILL BE EXECUTED WHEN WE CALL IT.
-
-  // resolvePath(client, ['users', 'getAll'])
-  // would return client.users.getAll()
-
-  // WRAP CLIENT
-  const wrap = (target: Client, path: (string | symbol)[] = []): Client =>
-    new Proxy(target, {
-      // GET
-      get(obj, prop, receiver) {
-        // GET VALUE
-        const value = Reflect.get(obj, prop, receiver)
-        // GET NEXT PATH
-        const nextPath = [...path, prop]
-        // CHECK IF VALUE IS A FUNCTION
-        if (typeof value === 'function') {
-          return async (...args: any[]) => {
-            try {
-              // CALL VALUE WITH ARGS AND RETURN RESULT IF SOMETHING GOES WRONG THROW ERROR
-              return await value.apply(obj, args)
-            } catch (err: any) {
-              // GET STATUS
-              const status = err?.error?.code
-              // CHECK IF STATUS IS 401
-
-              if (status === 'TOKEN_EXPIRED') {
-                toast.error('Unauthorized!')
-                useAuthStore.getState().auth.reset()
-                const redirect = window.location.href
-                window.location.href = `/sign-in?redirect=${encodeURIComponent(redirect)}`
-              }
-
-              if (status === 'TOKEN_INVALID') {
-                // REFRESH ACCESS TOKEN
-                const ok = await refreshAccessToken()
-                if (ok) {
-                  // GET RETRIED CLIENT
-                  const client = AuthenticatedClient()
-                  // GET REBOUND
-                  const rebound = resolvePath(client, nextPath)
-                  if (typeof rebound === 'function') {
-                    // CALL REBOUND WITH ARGS AND RETURN RESULT IF SOMETHING GOES WRONG THROW ERROR
-                    return await rebound.apply(resolvePath(client, path), args)
-                  }
-                } else {
-                  toast.error('Session expired!')
-                  useAuthStore.getState().auth.reset()
-                  // const redirect = window.location.href
-                  // window.location.href = `/sign-in?redirect=${encodeURIComponent(redirect)}`
-                }
-              }
-              throw err
-            }
-          }
+      // Check if it's a 401 error and we haven't already tried to refresh
+      if (error.response?.status === 401 && !originalRequest._retry) {
+        if (isRefreshing) {
+          return Promise.reject(error)
         }
-        // CHECK IF VALUE IS AN OBJECT AND RETURN WRAPPED VALUE
-        if (value && typeof value === 'object') return wrap(value, nextPath)
-        // RETURN VALUE
-        return value
-      },
-    })
 
-  // RETURN WRAPPED BASE
-  return wrap(client)
+        originalRequest._retry = true
+        isRefreshing = true
+
+        try {
+          const { data } = await axios.post(
+            import.meta.env.VITE_API_URL + '/auth/refresh',
+            {
+              refresh_token: refreshToken,
+            }
+          )
+
+          if (data.data.access_token) {
+            setAccessToken(data.data.access_token)
+            setRefreshToken(data.data.refresh_token)
+            setExpiresAt(data.data.expires_at)
+            setUser(data.data.user)
+
+            // Update the Authorization header for future requests
+            client.setConfig({
+              headers: {
+                Authorization: `Bearer ${data.data.access_token}`,
+              },
+            })
+
+            // Update the failed request's authorization header
+            originalRequest.headers.Authorization = `Bearer ${data.data.access_token}`
+
+            // Retry the original request
+            return client.instance(originalRequest)
+          }
+        } catch (refreshError) {
+          reset()
+
+          // Redirect to sign-in
+          throw redirect({
+            to: '/sign-in',
+            search: { redirect: location.href },
+          })
+        } finally {
+          isRefreshing = false
+        }
+      }
+
+      return Promise.reject(error)
+    }
+  )
 }

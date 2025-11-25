@@ -6,7 +6,7 @@ import {
   ColumnDef,
 } from '@tanstack/react-table'
 // import { useApi } from '@/api'
-import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { ModelsUser } from 'client'
 // import { Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useSheet } from '@/context/sheet-context'

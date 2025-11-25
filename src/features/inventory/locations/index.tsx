@@ -1,6 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { ModelsLocation } from '@varaha-erp/typescript-sdk'
+import { ModelsLocation } from 'client'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'

@@ -1,4 +1,4 @@
-import { ModelsItem } from '@varaha-erp/typescript-sdk'
+import { ModelsItem } from 'client'
 import {
   Package,
   Barcode,

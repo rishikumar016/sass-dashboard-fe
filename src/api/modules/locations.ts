@@ -2,15 +2,14 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import {
   GetInventoryLocationsResponse,
   ModelsLocation,
-} from '@varaha-erp/typescript-sdk'
+} from 'client'
 import {
   deleteInventoryLocationsByIdMutation,
   getInventoryLocationsOptions,
   getInventoryLocationsQueryKey,
   postInventoryLocationsMutation,
   putInventoryLocationsByIdMutation,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
-import { AuthenticatedClient } from '@/lib/api-client'
+} from 'client/@tanstack/react-query.gen'
 
 export function createLocationsHooks(
   queryClient: ReturnType<typeof useQueryClient>
@@ -19,9 +18,7 @@ export function createLocationsHooks(
     // GET ALL LOCATIONS
     useLocations: () => {
       return useQuery({
-        ...getInventoryLocationsOptions({
-          client: AuthenticatedClient(),
-        }),
+        ...getInventoryLocationsOptions(),
         queryKey: getInventoryLocationsQueryKey(),
       })
     },
@@ -29,9 +26,7 @@ export function createLocationsHooks(
     // UPDATE LOCATION BY ID
     useUpdateLocation: () => {
       return useMutation({
-        ...putInventoryLocationsByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...putInventoryLocationsByIdMutation(),
         // When mutate is called:
         onMutate: async (variables, context) => {
           // Cancel any outgoing refetches
@@ -91,9 +86,7 @@ export function createLocationsHooks(
     // CREATE NEW LOCATION
     useCreateLocation: () => {
       return useMutation({
-        ...postInventoryLocationsMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...postInventoryLocationsMutation(),
         onMutate: async (newLocation, context) => {
           await context.client.cancelQueries({
             queryKey: getInventoryLocationsQueryKey(),
@@ -145,9 +138,7 @@ export function createLocationsHooks(
     // DELETE LOCATION BY ID
     useDeleteLocation: () => {
       return useMutation({
-        ...deleteInventoryLocationsByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...deleteInventoryLocationsByIdMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getInventoryLocationsQueryKey(),

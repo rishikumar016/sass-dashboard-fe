@@ -1,5 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { ModelsUser } from 'client'
 import { useApi } from '@/api'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'

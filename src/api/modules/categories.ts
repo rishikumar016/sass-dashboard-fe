@@ -2,15 +2,14 @@ import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import {
   GetInventoryCategoriesResponse,
   ModelsCategory,
-} from '@varaha-erp/typescript-sdk'
+} from 'client'
 import {
   deleteInventoryCategoriesByIdMutation,
   getInventoryCategoriesOptions,
   getInventoryCategoriesQueryKey,
   postInventoryCategoriesMutation,
   putInventoryCategoriesByIdMutation,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
-import { AuthenticatedClient } from '@/lib/api-client'
+} from 'client/@tanstack/react-query.gen'
 
 export function createCategoriesHooks(
   queryClient: ReturnType<typeof useQueryClient>
@@ -19,9 +18,7 @@ export function createCategoriesHooks(
     // GET ALL CATEGORIES
     useCategories: () => {
       return useQuery({
-        ...getInventoryCategoriesOptions({
-          client: AuthenticatedClient(),
-        }),
+        ...getInventoryCategoriesOptions(),
         queryKey: getInventoryCategoriesQueryKey(),
       })
     },
@@ -29,9 +26,7 @@ export function createCategoriesHooks(
     // UPDATE CATEGORY BY ID
     useUpdateCategory: () => {
       return useMutation({
-        ...putInventoryCategoriesByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...putInventoryCategoriesByIdMutation(),
         // When mutate is called:
         onMutate: async (variables, context) => {
           // Cancel any outgoing refetches
@@ -91,9 +86,7 @@ export function createCategoriesHooks(
     // CREATE NEW CATEGORY
     useCreateCategory: () => {
       return useMutation({
-        ...postInventoryCategoriesMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...postInventoryCategoriesMutation(),
         onMutate: async (newCategory, context) => {
           await context.client.cancelQueries({
             queryKey: getInventoryCategoriesQueryKey(),
@@ -145,9 +138,7 @@ export function createCategoriesHooks(
     // DELETE CATEGORY BY ID
     useDeleteCategory: () => {
       return useMutation({
-        ...deleteInventoryCategoriesByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...deleteInventoryCategoriesByIdMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getInventoryCategoriesQueryKey(),

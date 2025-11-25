@@ -1,15 +1,10 @@
-    import { useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  GetInventoryLocationsResponse,
-  ModelsLocation,
-} from '@varaha-erp/typescript-sdk'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getInventoryStockCurrentOptions,
   getInventoryStockCurrentQueryKey,
   getInventoryStockTotalOptions,
   getInventoryStockTotalQueryKey,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
-import { AuthenticatedClient } from '@/lib/api-client'
+} from 'client/@tanstack/react-query.gen'
 
 export function createStockHooks(
   queryClient: ReturnType<typeof useQueryClient>
@@ -19,7 +14,6 @@ export function createStockHooks(
     useCurrentStock: (itemId: number, locationId: number) => {
       return useQuery({
         ...getInventoryStockCurrentOptions({
-          client: AuthenticatedClient(),
           query: {
             item_id: itemId,
             location_id: locationId,
@@ -39,7 +33,6 @@ export function createStockHooks(
     useTotalStock: (itemId: number) => {
       return useQuery({
         ...getInventoryStockTotalOptions({
-          client: AuthenticatedClient(),
           query: {
             item_id: itemId,
           },
@@ -56,7 +49,6 @@ export function createStockHooks(
     // useUpdateLocation: () => {
     //   return useMutation({
     //     ...putInventoryLocationsByIdMutation({
-    //       client: AuthenticatedClient(),
     //     }),
     //     // When mutate is called:
     //     onMutate: async (variables, context) => {
@@ -118,7 +110,6 @@ export function createStockHooks(
     // useCreateLocation: () => {
     //   return useMutation({
     //     ...postInventoryLocationsMutation({
-    //       client: AuthenticatedClient(),
     //     }),
     //     onMutate: async (newLocation, context) => {
     //       await context.client.cancelQueries({

@@ -9,22 +9,16 @@ import {
   deleteUsersByIdMutation,
   postUsersByIdReactivateMutation,
   postUsersByIdResetPasswordMutation,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
-import { ModelsUser } from '@varaha-erp/typescript-sdk/types.gen'
-import {
-  GetAuthMeResponse,
-  GetUsersResponse,
-} from '@varaha-erp/typescript-sdk/types.gen'
-import { AuthenticatedClient } from '@/lib/api-client'
+} from 'client/@tanstack/react-query.gen'
+import { ModelsUser } from 'client/types.gen'
+import { GetAuthMeResponse, GetUsersResponse } from 'client/types.gen'
 
 export function createUserHooks() {
   return {
     // GET CURRENT USER
     useUser: () => {
       return useQuery({
-        ...getAuthMeOptions({
-          client: AuthenticatedClient(),
-        }),
+        ...getAuthMeOptions(),
         queryKey: getAuthMeQueryKey(),
       })
     },
@@ -32,9 +26,7 @@ export function createUserHooks() {
     // GET ALL USERS
     useUsers: () => {
       return useQuery({
-        ...getUsersOptions({
-          client: AuthenticatedClient(),
-        }),
+        ...getUsersOptions(),
         queryKey: getUsersQueryKey(),
       })
     },
@@ -42,9 +34,7 @@ export function createUserHooks() {
     // UPDATE USER BY ID
     useUpdateUser: () => {
       return useMutation({
-        ...putUsersByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...putUsersByIdMutation(),
 
         // When mutate is called:
         onMutate: async (variables, context) => {
@@ -108,9 +98,7 @@ export function createUserHooks() {
     // UPDATE CURRENT USER
     useUpdateCurrentUser: () => {
       return useMutation({
-        ...putUsersByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...putUsersByIdMutation(),
         // When mutate is called:
         onMutate: async (newUser, context) => {
           // Cancel any outgoing refetches
@@ -153,9 +141,7 @@ export function createUserHooks() {
     // CREATE NEW USER
     useCreateUser: () => {
       return useMutation({
-        ...postUsersMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...postUsersMutation(),
         onMutate: async (newUser, context) => {
           await context.client.cancelQueries({ queryKey: getUsersQueryKey() })
 
@@ -201,9 +187,7 @@ export function createUserHooks() {
     // DELETE USER BY ID (Actually sets status to inactive)
     useDeleteUser: () => {
       return useMutation({
-        ...deleteUsersByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...deleteUsersByIdMutation(),
         onMutate: async (variables, context) => {
           // Cancel any outgoing refetches
           await context.client.cancelQueries({ queryKey: getUsersQueryKey() })
@@ -252,9 +236,7 @@ export function createUserHooks() {
     // REACTIVATE USER BY ID
     useReactivateUser: () => {
       return useMutation({
-        ...postUsersByIdReactivateMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...postUsersByIdReactivateMutation(),
         onMutate: async (variables, context) => {
           // Cancel any outgoing refetches
           await context.client.cancelQueries({ queryKey: getUsersQueryKey() })
@@ -303,9 +285,7 @@ export function createUserHooks() {
     // RESET PASSWORD BY ID
     useResetPassword: () => {
       return useMutation({
-        ...postUsersByIdResetPasswordMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...postUsersByIdResetPasswordMutation(),
       })
     },
   }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useApi } from '@/api'
-import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { ModelsUser } from 'client'
 import { AlertTriangle } from 'lucide-react'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'

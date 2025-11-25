@@ -4,13 +4,11 @@ import {
   postAuthLoginMutation,
   postAuthLogoutMutation,
   postAuthRegisterMutation,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
+} from 'client/@tanstack/react-query.gen'
 import { toast } from 'sonner'
 import { useAuthStore } from '@/stores/auth-store'
-import { AuthenticatedClient } from '@/lib/api-client'
 
 export function createAuthHooks() {
-  const client = AuthenticatedClient()
   const navigate = useNavigate()
   const { auth } = useAuthStore()
 
@@ -18,9 +16,7 @@ export function createAuthHooks() {
     // LOGOUT
     useLogout: () => {
       return useMutation({
-        ...postAuthLogoutMutation({
-          client,
-        }),
+        ...postAuthLogoutMutation(),
         onSuccess: () => {
           useAuthStore.getState().auth.reset()
         },
@@ -35,9 +31,7 @@ export function createAuthHooks() {
     // REGISTER
     useRegister: () => {
       return useMutation({
-        ...postAuthRegisterMutation({
-          client,
-        }),
+        ...postAuthRegisterMutation(),
         onSuccess: (response) => {
           auth.setAccessToken(response?.data?.access_token!)
           auth.setRefreshToken(response?.data?.refresh_token!)
@@ -51,9 +45,7 @@ export function createAuthHooks() {
     // LOGIN
     useLogin: () => {
       return useMutation({
-        ...postAuthLoginMutation({
-          client,
-        }),
+        ...postAuthLoginMutation(),
       })
     },
   }

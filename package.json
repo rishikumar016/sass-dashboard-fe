@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "knip": "knip"
+    "knip": "knip",
+    "generate:sdk": "npx @hey-api/openapi-ts -i ../varaha-erp/docs/swagger.json -o ./client --plugins @hey-api/client-axios @tanstack/react-query zod"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -39,8 +40,6 @@
     "@tanstack/react-query": "^5.90.2",
     "@tanstack/react-router": "^1.132.47",
     "@tanstack/react-table": "^8.21.3",
-    "@varaha-erp/typescript-sdk": "link:../varaha-erp/sdk/typescript",
-    "axios": "^1.12.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "1.1.1",
@@ -64,6 +63,7 @@
   "devDependencies": {
     "@eslint/js": "^9.37.0",
     "@faker-js/faker": "^10.0.0",
+    "@hey-api/openapi-ts": "0.88.0",
     "@tanstack/eslint-plugin-query": "^5.91.0",
     "@tanstack/react-query-devtools": "^5.90.2",
     "@tanstack/react-router-devtools": "^1.132.51",
@@ -73,6 +73,8 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.1",
     "@vitejs/plugin-react-swc": "^4.1.0",
+    "axios": "^1.12.2",
+    "zod": "^4.1.12",
     "eslint": "^9.37.0",
     "eslint-plugin-react-hooks": "^7.0.0",
     "eslint-plugin-react-refresh": "^0.4.23",

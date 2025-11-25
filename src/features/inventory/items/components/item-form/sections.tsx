@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import { UseFormReturn } from 'react-hook-form'
-import { ModelsCategory, ModelsDimensions } from '@varaha-erp/typescript-sdk'
+import { ModelsCategory, ModelsDimensions } from 'client'
 import {
   Accordion,
   AccordionContent,

@@ -5,7 +5,7 @@ import { useApi } from '@/api'
 import {
   getInventoryStockTotalOptions,
   getInventoryStockTotalQueryKey,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
+} from 'client/@tanstack/react-query.gen'
 import {
   Package,
   ArrowLeftRight,

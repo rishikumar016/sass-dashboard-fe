@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
-import { ModelsCategory } from '@varaha-erp/typescript-sdk'
+import { ModelsCategory } from 'client'
 import { useApi } from '@/api'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'

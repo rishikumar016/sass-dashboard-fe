@@ -1,5 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { ModelsItem } from '@varaha-erp/typescript-sdk'
+import { ModelsItem } from 'client'
 import { cn } from '@/lib/utils'
 import { getItemTypeBadgeClass } from '@/constants/item-type-styles'
 import { getStatusBadgeClass } from '@/constants/status-styles'

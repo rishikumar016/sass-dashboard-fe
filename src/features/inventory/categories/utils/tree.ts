@@ -1,4 +1,4 @@
-import { ModelsCategory } from '@varaha-erp/typescript-sdk'
+import { ModelsCategory } from 'client'
 
 export type CategoryNode = ModelsCategory & {
   id: string

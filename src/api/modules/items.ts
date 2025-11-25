@@ -5,8 +5,7 @@ import {
   getInventoryItemsQueryKey,
   postInventoryItemsMutation,
   putInventoryItemsByIdMutation,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
-import { AuthenticatedClient } from '@/lib/api-client'
+} from 'client/@tanstack/react-query.gen'
 
 export function createItemsHooks(
   queryClient: ReturnType<typeof useQueryClient>
@@ -15,9 +14,7 @@ export function createItemsHooks(
     // GET ALL ITEMS
     useItems: () => {
       return useQuery({
-        ...getInventoryItemsOptions({
-          client: AuthenticatedClient(),
-        }),
+        ...getInventoryItemsOptions(),
         queryKey: getInventoryItemsQueryKey(),
       })
     },
@@ -25,9 +22,7 @@ export function createItemsHooks(
     // UPDATE ITEM BY ID
     useUpdateItem: () => {
       return useMutation({
-        ...putInventoryItemsByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...putInventoryItemsByIdMutation(),
         // When mutate is called:
         // onMutate: async (variables, context) => {
         //   // Cancel any outgoing refetches
@@ -87,9 +82,7 @@ export function createItemsHooks(
     // CREATE NEW ITEM
     useCreateItem: () => {
       return useMutation({
-        ...postInventoryItemsMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...postInventoryItemsMutation(),
         // onMutate: async (newCategory, context) => {
         //   await context.client.cancelQueries({
         //     queryKey: getInventoryCategoriesQueryKey(),
@@ -141,9 +134,7 @@ export function createItemsHooks(
     // DELETE ITEM BY ID
     useDeleteItem: () => {
       return useMutation({
-        ...deleteInventoryItemsByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...deleteInventoryItemsByIdMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getInventoryItemsQueryKey(),

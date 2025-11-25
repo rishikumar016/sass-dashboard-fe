@@ -7,12 +7,12 @@ import { useApi } from '@/api'
 import {
   ServicesCreateCategoryRequest,
   ServicesUpdateCategoryRequest,
-} from '@varaha-erp/typescript-sdk'
-import '@varaha-erp/typescript-sdk/zod.gen'
+} from 'client'
+import 'client/zod.gen'
 import {
   zServicesCreateCategoryRequest,
   zServicesUpdateCategoryRequest,
-} from '@varaha-erp/typescript-sdk/zod.gen'
+} from 'client/zod.gen'
 import { FolderTree } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'

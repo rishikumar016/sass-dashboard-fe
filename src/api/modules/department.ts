@@ -5,12 +5,11 @@ import {
   getDepartmentsQueryKey,
   postDepartmentsMutation,
   putDepartmentsByIdMutation,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
+} from 'client/@tanstack/react-query.gen'
 import {
   GetDepartmentsResponse,
   ModelsDepartment,
-} from '@varaha-erp/typescript-sdk/types.gen'
-import { AuthenticatedClient } from '@/lib/api-client'
+} from 'client/types.gen'
 
 export function createDepartmentHooks(
   queryClient: ReturnType<typeof useQueryClient>
@@ -19,9 +18,7 @@ export function createDepartmentHooks(
     // GET ALL DEPARTMENTS
     useDepartments: () => {
       return useQuery({
-        ...getDepartmentsOptions({
-          client: AuthenticatedClient(),
-        }),
+        ...getDepartmentsOptions(),
         queryKey: getDepartmentsQueryKey(),
       })
     },
@@ -29,9 +26,7 @@ export function createDepartmentHooks(
     // UPDATE DEPARTMENT BY ID
     useUpdateDepartment: () => {
       return useMutation({
-        ...putDepartmentsByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...putDepartmentsByIdMutation(),
         // When mutate is called:
         onMutate: async (variables, context) => {
           // Cancel any outgoing refetches
@@ -91,9 +86,7 @@ export function createDepartmentHooks(
     // CREATE NEW DEPARTMENT
     useCreateDepartment: () => {
       return useMutation({
-        ...postDepartmentsMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...postDepartmentsMutation(),
         onMutate: async (newDepartment, context) => {
           await context.client.cancelQueries({
             queryKey: getDepartmentsQueryKey(),
@@ -145,9 +138,7 @@ export function createDepartmentHooks(
     // DELETE DEPARTMENT BY ID
     useDeleteDepartment: () => {
       return useMutation({
-        ...deleteDepartmentsByIdMutation({
-          client: AuthenticatedClient(),
-        }),
+        ...deleteDepartmentsByIdMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getDepartmentsQueryKey(),

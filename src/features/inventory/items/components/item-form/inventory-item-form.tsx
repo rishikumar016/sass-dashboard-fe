@@ -11,11 +11,11 @@ import {
   ModelsItemType,
   ServicesCreateItemRequest,
   ServicesUpdateItemRequest,
-} from '@varaha-erp/typescript-sdk'
+} from 'client'
 import {
   zServicesCreateItemRequest,
   zServicesUpdateItemRequest,
-} from '@varaha-erp/typescript-sdk/zod.gen'
+} from 'client/zod.gen'
 import { Form } from '@/components/ui/form'
 import { StepConfig, StepperForm } from '@/components/stepper-form'
 import {

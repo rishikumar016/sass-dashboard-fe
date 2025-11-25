@@ -2,9 +2,9 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import {
   getAuthMeOptions,
   getAuthMeQueryKey,
-} from '@varaha-erp/typescript-sdk/@tanstack/react-query.gen'
+} from 'client/@tanstack/react-query.gen'
 import { useAuthStore } from '@/stores/auth-store'
-import { AuthenticatedClient } from '@/lib/api-client'
+import { setupApiClient } from '@/lib/api-client'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 
 export const Route = createFileRoute('/_authenticated')({
@@ -17,15 +17,14 @@ export const Route = createFileRoute('/_authenticated')({
       throw redirect({ to: '/sign-in', search: { redirect: location.href } })
     }
 
+    // Setup API client with interceptor (only runs once globally)
+    setupApiClient()
+
     // Load user data BEFORE child routes check permissions
     const { setUser } = useAuthStore.getState().auth
 
     const user = await context.queryClient.ensureQueryData({
-      ...getAuthMeOptions({
-        client: AuthenticatedClient(),
-        baseUrl: import.meta.env.VITE_API_URL,
-        throwOnError: true,
-      }),
+      ...getAuthMeOptions(),
       queryKey: getAuthMeQueryKey(),
     })
 

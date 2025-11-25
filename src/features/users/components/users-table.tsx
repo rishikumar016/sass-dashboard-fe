@@ -11,7 +11,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { ModelsUser } from '@varaha-erp/typescript-sdk'
+import { ModelsUser } from 'client'
 import { cn } from '@/lib/utils'
 import { PredefinedRoles } from '@/constants/roles'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'

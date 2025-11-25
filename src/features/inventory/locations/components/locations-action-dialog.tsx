@@ -8,13 +8,13 @@ import { useApi } from '@/api'
 import {
   ServicesCreateLocationRequest,
   ServicesUpdateLocationRequest,
-} from '@varaha-erp/typescript-sdk'
-import { ModelsLocation } from '@varaha-erp/typescript-sdk'
-import '@varaha-erp/typescript-sdk/zod.gen'
+} from 'client'
+import { ModelsLocation } from 'client'
+import 'client/zod.gen'
 import {
   zServicesCreateLocationRequest,
   zServicesUpdateLocationRequest,
-} from '@varaha-erp/typescript-sdk/zod.gen'
+} from 'client/zod.gen'
 import { Building2 } from 'lucide-react'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'

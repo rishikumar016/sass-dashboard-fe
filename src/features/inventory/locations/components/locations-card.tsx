@@ -1,6 +1,6 @@
 import { format } from 'date-fns'
 import { type Row } from '@tanstack/react-table'
-import { ModelsLocation } from '@varaha-erp/typescript-sdk'
+import { ModelsLocation } from 'client'
 import { MapPin, Calendar, Hash, Building2, Package, Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getStatusBadgeClass } from '@/constants/status-styles'

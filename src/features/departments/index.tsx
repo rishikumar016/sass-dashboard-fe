@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { ModelsDepartment } from '@varaha-erp/typescript-sdk'
+import { ModelsDepartment } from 'client'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'

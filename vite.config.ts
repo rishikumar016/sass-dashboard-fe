@@ -15,11 +15,12 @@ export default defineConfig({
     tailwindcss(),
   ],
   optimizeDeps: {
-    include: ['@varaha-erp/typescript-sdk', 'axios'],
+    include: ['axios'],
   },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      client: path.resolve(__dirname, './client'),
     },
   },
 })

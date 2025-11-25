@@ -5,7 +5,7 @@
  * access to routes based on the user's role and permissions.
  */
 
-import { ServicesUserResponse } from '@varaha-erp/typescript-sdk'
+import { ServicesUserResponse } from 'client'
 
 /**
  * Route permission configuration

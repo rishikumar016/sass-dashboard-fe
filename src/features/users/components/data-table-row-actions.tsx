@@ -1,7 +1,7 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { ModelsUser, ModelsRole } from '@varaha-erp/typescript-sdk'
+import { ModelsUser, ModelsRole } from 'client'
 import {
   Trash2,
   UserPen,
