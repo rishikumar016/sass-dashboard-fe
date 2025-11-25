@@ -12,8 +12,10 @@ import {
   Edit3,
   History,
   AlertTriangle,
+  TrendingUp,
 } from 'lucide-react'
-import { AuthenticatedClient } from '@/lib/api-client'
+import { Badge } from '@/components/ui/badge'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -24,6 +26,7 @@ import { ThemeSwitch } from '@/components/theme-switch'
 import { LowStockReport } from './components/low-stock-report'
 import { StockAdjustment } from './components/stock-adjustment'
 import { StockHistory } from './components/stock-history'
+import { StockMovement } from './components/stock-movement'
 import { StockOverview } from './components/stock-overview'
 import { StockTransfer } from './components/stock-transfer'
 
@@ -31,24 +34,27 @@ const route = getRouteApi('/_authenticated/inventory/items/$id/stock')
 
 export function StockManagement() {
   const { id } = route.useParams()
+  const { useItem, useTotalStock } = useApi()
 
-  const { data: totalStock } = useQuery({
+  const { data: itemData, isLoading: isLoadingItem } = useItem(id)
+  const { data: totalStockData, isLoading: isLoadingStock } = useQuery({
     ...getInventoryStockTotalOptions({
-      client: AuthenticatedClient(),
       query: {
-        item_id: id,
+        item_id: id as unknown as number,
       },
     }),
     queryKey: getInventoryStockTotalQueryKey({
       query: {
-        item_id: id,
+        item_id: id as unknown as number,
       },
     }),
   })
 
-  console.log(totalStock)
-
   const [activeTab, setActiveTab] = useState('overview')
+
+  console.log(totalStockData)
+
+  const item = itemData?.data
 
   return (
     <>
@@ -63,14 +69,46 @@ export function StockManagement() {
 
       <Main>
         <div className='space-y-6'>
-          {/* Page Header */}
+          {/* Page Header with Item Info */}
           <div>
-            <h2 className='text-3xl font-bold tracking-tight'>
-              Stock Management
-            </h2>
-            <p className='text-muted-foreground'>
-              Manage stock movements, transfers, and adjustments
-            </p>
+            <div className='flex items-start justify-between'>
+              <div>
+                <h2 className='text-3xl font-bold tracking-tight'>
+                  Stock Management
+                </h2>
+                {isLoadingItem ? (
+                  <div className='mt-2 space-y-2'>
+                    <Skeleton className='h-4 w-64' />
+                    <Skeleton className='h-4 w-48' />
+                  </div>
+                ) : item ? (
+                  <div className='mt-2 flex flex-col gap-2'>
+                    <div className='flex items-center gap-2'>
+                      <span className='text-lg font-semibold'>{item.name}</span>
+                      <Badge variant='outline'>{item.sku}</Badge>
+                      <Badge variant='secondary' className='capitalize'>
+                        {item.item_type?.replace('_', ' ').toLowerCase()}
+                      </Badge>
+                    </div>
+                    {item.description && (
+                      <p className='text-muted-foreground text-sm'>
+                        {item.description}
+                      </p>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+              {!isLoadingStock && (
+                <div className='text-right'>
+                  <div className='text-muted-foreground text-sm'>
+                    Total Stock
+                  </div>
+                  <div className='text-3xl font-bold'>
+                    {totalStockData?.data?.total_quantity}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Tabs */}
@@ -79,10 +117,14 @@ export function StockManagement() {
             onValueChange={setActiveTab}
             className='space-y-6'
           >
-            <TabsList className='grid w-full grid-cols-5'>
+            <TabsList className='grid w-full grid-cols-6'>
               <TabsTrigger value='overview' className='gap-2'>
                 <Package className='h-4 w-4' />
                 Overview
+              </TabsTrigger>
+              <TabsTrigger value='movement' className='gap-2'>
+                <TrendingUp className='h-4 w-4' />
+                Movement
               </TabsTrigger>
               <TabsTrigger value='transfer' className='gap-2'>
                 <ArrowLeftRight className='h-4 w-4' />
@@ -104,6 +146,10 @@ export function StockManagement() {
 
             <TabsContent value='overview' className='space-y-4'>
               <StockOverview />
+            </TabsContent>
+
+            <TabsContent value='movement' className='space-y-4'>
+              <StockMovement />
             </TabsContent>
 
             <TabsContent value='transfer' className='space-y-4'>

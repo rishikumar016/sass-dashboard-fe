@@ -1,17 +1,17 @@
-import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { format } from 'date-fns'
+import { useApi } from '@/api'
+import { getRouteApi } from '@tanstack/react-router'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+  History,
+  ArrowDownCircle,
+  ArrowUpCircle,
+  ArrowLeftRight,
+  Edit3,
+  Package,
+  FileText,
+} from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -20,328 +20,274 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Skeleton } from '@/components/ui/skeleton'
-import {
-  History,
-  TrendingUp,
-  TrendingDown,
-  ArrowLeftRight,
-  Search,
-  Filter,
-  Download,
-} from 'lucide-react'
-import { useApi } from '@/api'
-import { cn } from '@/lib/utils'
+import { format } from 'date-fns'
+import { ModelsStockLedger, ModelsTransactionType } from 'client'
 
-const transactionTypes = [
-  { value: 'all', label: 'All Transactions' },
-  { value: 'RECEIPT', label: 'Receipt' },
-  { value: 'ISSUE', label: 'Issue' },
-  { value: 'TRANSFER', label: 'Transfer' },
-  { value: 'ADJUSTMENT_ADD', label: 'Adjustment (Add)' },
-  { value: 'ADJUSTMENT_SUB', label: 'Adjustment (Subtract)' },
-]
+const route = getRouteApi('/_authenticated/inventory/items/$id/stock')
 
-const getTransactionIcon = (type: string) => {
-  switch (type) {
-    case 'RECEIPT':
-      return <TrendingUp className='h-4 w-4 text-green-600' />
-    case 'ISSUE':
-      return <TrendingDown className='h-4 w-4 text-red-600' />
-    case 'TRANSFER':
-      return <ArrowLeftRight className='h-4 w-4 text-blue-600' />
-    default:
-      return <History className='h-4 w-4' />
+const TRANSACTION_CONFIG: Record<
+  ModelsTransactionType,
+  {
+    label: string
+    icon: any
+    color: string
+    bgColor: string
   }
-}
-
-const getTransactionBadge = (type: string) => {
-  const colors = {
-    RECEIPT: 'bg-green-500/10 text-green-700 border-green-500/30 dark:text-green-400',
-    ISSUE: 'bg-red-500/10 text-red-700 border-red-500/30 dark:text-red-400',
-    TRANSFER: 'bg-blue-500/10 text-blue-700 border-blue-500/30 dark:text-blue-400',
-    ADJUSTMENT_ADD: 'bg-purple-500/10 text-purple-700 border-purple-500/30 dark:text-purple-400',
-    ADJUSTMENT_SUB: 'bg-orange-500/10 text-orange-700 border-orange-500/30 dark:text-orange-400',
-  }
-  return colors[type as keyof typeof colors] || ''
+> = {
+  RECEIPT: {
+    label: 'Receipt',
+    icon: ArrowDownCircle,
+    color: 'text-green-600',
+    bgColor: 'bg-green-500/10',
+  },
+  ISSUE: {
+    label: 'Issue',
+    icon: ArrowUpCircle,
+    color: 'text-red-600',
+    bgColor: 'bg-red-500/10',
+  },
+  TRANSFER: {
+    label: 'Transfer',
+    icon: ArrowLeftRight,
+    color: 'text-blue-600',
+    bgColor: 'bg-blue-500/10',
+  },
+  RETURN: {
+    label: 'Return',
+    icon: ArrowDownCircle,
+    color: 'text-purple-600',
+    bgColor: 'bg-purple-500/10',
+  },
+  ADJUSTMENT_ADD: {
+    label: 'Adjustment (+)',
+    icon: Edit3,
+    color: 'text-green-600',
+    bgColor: 'bg-green-500/10',
+  },
+  ADJUSTMENT_SUB: {
+    label: 'Adjustment (-)',
+    icon: Edit3,
+    color: 'text-orange-600',
+    bgColor: 'bg-orange-500/10',
+  },
+  PRODUCTION: {
+    label: 'Production',
+    icon: Package,
+    color: 'text-indigo-600',
+    bgColor: 'bg-indigo-500/10',
+  },
+  CONSUMPTION: {
+    label: 'Consumption',
+    icon: Package,
+    color: 'text-amber-600',
+    bgColor: 'bg-amber-500/10',
+  },
+  SALE: {
+    label: 'Sale',
+    icon: ArrowUpCircle,
+    color: 'text-red-600',
+    bgColor: 'bg-red-500/10',
+  },
+  PURCHASE: {
+    label: 'Purchase',
+    icon: ArrowDownCircle,
+    color: 'text-green-600',
+    bgColor: 'bg-green-500/10',
+  },
+  SCRAP: {
+    label: 'Scrap',
+    icon: ArrowUpCircle,
+    color: 'text-gray-600',
+    bgColor: 'bg-gray-500/10',
+  },
+  CYCLE_COUNT: {
+    label: 'Cycle Count',
+    icon: FileText,
+    color: 'text-cyan-600',
+    bgColor: 'bg-cyan-500/10',
+  },
 }
 
 export function StockHistory() {
-  const api = useApi()
-  const [selectedItem, setSelectedItem] = useState<string>('')
-  const [selectedLocation, setSelectedLocation] = useState<string>('')
-  const [transactionType, setTransactionType] = useState<string>('all')
-  const [searchTerm, setSearchTerm] = useState('')
-  const [page, setPage] = useState(1)
+  const { id } = route.useParams()
+  const { useStockHistory, useLocations } = useApi()
 
-  // Fetch items
-  const { data: itemsData } = useQuery({
-    queryKey: ['inventory-items'],
-    queryFn: async () => {
-      const response = await api.GET('/inventory/items', {
-        params: { query: { active: true, page: 1, page_size: 100 } },
-      })
-      return response.data
-    },
-  })
+  const { data: historyData, isLoading: isLoadingHistory } = useStockHistory(
+    Number(id)
+  )
+  const { data: locationsData, isLoading: isLoadingLocations } = useLocations()
 
-  // Fetch locations
-  const { data: locationsData } = useQuery({
-    queryKey: ['inventory-locations'],
-    queryFn: async () => {
-      const response = await api.GET('/inventory/locations', {
-        params: { query: { active: true, page: 1, page_size: 100 } },
-      })
-      return response.data
-    },
-  })
+  const isLoading = isLoadingHistory || isLoadingLocations
 
-  // Fetch stock history
-  const { data: historyData, isLoading } = useQuery({
-    queryKey: ['stock-history', selectedItem, selectedLocation, transactionType, page],
-    queryFn: async () => {
-      if (!selectedItem) return null
-      
-      const params: any = {
-        item_id: selectedItem,
-        page,
-        page_size: 50,
-      }
-      
-      if (selectedLocation) params.location_id = selectedLocation
-      if (transactionType !== 'all') params.transaction_type = transactionType
-
-      const response = await api.GET('/inventory/stock/history', {
-        params: { query: params },
-      })
-      return response.data
-    },
-    enabled: !!selectedItem,
-  })
-
-  const items = itemsData?.data || []
-  const locations = locationsData?.data || []
-  const history = historyData?.data || []
-
-  return (
-    <div className='space-y-6'>
-      {/* Filters Card */}
-      <Card className='border-2'>
+  if (isLoading) {
+    return (
+      <Card>
         <CardHeader>
-          <CardTitle className='flex items-center gap-2'>
-            <Filter className='h-5 w-5' />
-            Filters
-          </CardTitle>
+          <Skeleton className='h-6 w-48' />
         </CardHeader>
         <CardContent>
-          <div className='grid gap-4 md:grid-cols-4'>
-            <div className='space-y-2'>
-              <label className='text-sm font-medium'>Item</label>
-              <Select value={selectedItem} onValueChange={setSelectedItem}>
-                <SelectTrigger>
-                  <SelectValue placeholder='Select item' />
-                </SelectTrigger>
-                <SelectContent>
-                  {items.map((item: any) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className='space-y-2'>
-              <label className='text-sm font-medium'>Location (Optional)</label>
-              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger>
-                  <SelectValue placeholder='All locations' />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value=''>All Locations</SelectItem>
-                  {locations.map((location: any) => (
-                    <SelectItem key={location.id} value={location.id}>
-                      {location.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className='space-y-2'>
-              <label className='text-sm font-medium'>Transaction Type</label>
-              <Select value={transactionType} onValueChange={setTransactionType}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {transactionTypes.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className='flex items-end space-x-2'>
-              <Button variant='outline' className='flex-1' onClick={() => {
-                setSelectedItem('')
-                setSelectedLocation('')
-                setTransactionType('all')
-              }}>
-                Clear
-              </Button>
-              <Button variant='outline' size='icon'>
-                <Download className='h-4 w-4' />
-              </Button>
-            </div>
-          </div>
+          <Skeleton className='h-96 w-full' />
         </CardContent>
       </Card>
+    )
+  }
 
-      {/* History Table */}
-      <Card className='border-2'>
-        <CardHeader>
-          <CardTitle className='flex items-center gap-2'>
-            <History className='h-5 w-5' />
-            Stock Movement History
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {!selectedItem ? (
-            <div className='flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed'>
-              <div className='text-center'>
-                <Search className='mx-auto h-12 w-12 text-muted-foreground' />
-                <h3 className='mt-4 text-lg font-semibold'>Select an Item</h3>
-                <p className='text-sm text-muted-foreground'>
-                  Choose an item from the filters above to view its stock history
-                </p>
-              </div>
-            </div>
-          ) : isLoading ? (
-            <div className='space-y-3'>
-              {[...Array(10)].map((_, i) => (
-                <Skeleton key={i} className='h-16 w-full' />
-              ))}
-            </div>
-          ) : history.length === 0 ? (
-            <div className='flex min-h-[400px] items-center justify-center rounded-lg border-2 border-dashed'>
-              <div className='text-center'>
-                <History className='mx-auto h-12 w-12 text-muted-foreground' />
-                <h3 className='mt-4 text-lg font-semibold'>No History Found</h3>
-                <p className='text-sm text-muted-foreground'>
-                  No stock movements found for the selected filters
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className='overflow-x-auto'>
+  const transactions = Array.isArray(historyData?.data?.data)
+    ? (historyData.data.data as ModelsStockLedger[])
+    : []
+
+  const locations = Array.isArray(locationsData?.data)
+    ? locationsData.data
+    : []
+
+  // Create location lookup
+  const locationMap = locations.reduce(
+    (acc: any, loc: any) => {
+      acc[loc.id] = loc
+      return acc
+    },
+    {} as Record<string, any>
+  )
+
+  return (
+    <Card className='border-2'>
+      <CardHeader>
+        <CardTitle className='flex items-center gap-2'>
+          <History className='h-5 w-5' />
+          Transaction History
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {transactions.length === 0 ? (
+          <div className='flex flex-col items-center justify-center py-12 text-center'>
+            <History className='mb-4 h-12 w-12 text-muted-foreground/50' />
+            <h3 className='text-lg font-semibold'>No Transactions</h3>
+            <p className='text-sm text-muted-foreground'>
+              No stock movements have been recorded for this item
+            </p>
+          </div>
+        ) : (
+          <div className='space-y-4'>
+            <div className='rounded-lg border'>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date & Time</TableHead>
-                    <TableHead>Transaction Type</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Type</TableHead>
                     <TableHead>Location</TableHead>
                     <TableHead className='text-right'>Quantity</TableHead>
+                    <TableHead className='text-right'>Balance</TableHead>
                     <TableHead>Reference</TableHead>
                     <TableHead>Batch/Serial</TableHead>
-                    <TableHead>Performed By</TableHead>
                     <TableHead>Notes</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {history.map((record: any) => (
-                    <TableRow key={record.id}>
-                      <TableCell className='font-mono text-xs'>
-                        {format(new Date(record.created_at), 'dd MMM yyyy')}
-                        <br />
-                        <span className='text-muted-foreground'>
-                          {format(new Date(record.created_at), 'HH:mm:ss')}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <div className='flex items-center gap-2'>
-                          {getTransactionIcon(record.transaction_type)}
-                          <Badge
-                            variant='outline'
-                            className={cn('text-xs', getTransactionBadge(record.transaction_type))}
-                          >
-                            {record.transaction_type.replace('_', ' ')}
-                          </Badge>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div className='flex flex-col'>
-                          <span className='font-medium'>{record.location?.name}</span>
-                          <span className='text-xs text-muted-foreground'>
-                            {record.location?.code}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className='text-right'>
-                        <span
-                          className={cn(
-                            'font-mono text-lg font-bold',
-                            record.transaction_type === 'RECEIPT' ||
-                              record.transaction_type === 'ADJUSTMENT_ADD'
-                              ? 'text-green-600'
-                              : 'text-red-600'
-                          )}
-                        >
-                          {record.transaction_type === 'RECEIPT' ||
-                          record.transaction_type === 'ADJUSTMENT_ADD'
-                            ? '+'
+                  {transactions.map((transaction, index) => {
+                    const config =
+                      TRANSACTION_CONFIG[
+                        transaction.transaction_type as ModelsTransactionType
+                      ] || TRANSACTION_CONFIG.RECEIPT
+                    const Icon = config.icon
+                    const location = locationMap[transaction.location_id || '']
+                    const isPositive =
+                      (transaction.quantity || 0) > 0
+
+                    return (
+                      <TableRow key={transaction.uuid || index}>
+                        <TableCell className='text-sm text-muted-foreground'>
+                          {transaction.created_at
+                            ? format(
+                                new Date(transaction.created_at),
+                                'MMM dd, yyyy HH:mm'
+                              )
                             : '-'}
-                          {record.quantity}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        {record.reference_no ? (
-                          <div className='flex flex-col'>
-                            <span className='font-mono text-xs'>{record.reference_no}</span>
-                            {record.reference_type && (
-                              <span className='text-xs text-muted-foreground'>
-                                {record.reference_type}
+                        </TableCell>
+                        <TableCell>
+                          <div className='flex items-center gap-2'>
+                            <div className={`rounded-full ${config.bgColor} p-1.5`}>
+                              <Icon className={`h-3.5 w-3.5 ${config.color}`} />
+                            </div>
+                            <span className='text-sm font-medium'>
+                              {config.label}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          {location ? (
+                            <div className='flex flex-col'>
+                              <span className='text-sm font-medium'>
+                                {location.name}
                               </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className='text-muted-foreground'>—</span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {record.batch_number || record.serial_number ? (
-                          <div className='flex flex-col text-xs'>
-                            {record.batch_number && (
-                              <span className='font-mono'>Batch: {record.batch_number}</span>
-                            )}
-                            {record.serial_number && (
-                              <span className='font-mono'>S/N: {record.serial_number}</span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className='text-muted-foreground'>—</span>
-                        )}
-                      </TableCell>
-                      <TableCell className='text-xs'>{record.created_by || '—'}</TableCell>
-                      <TableCell className='max-w-xs'>
-                        {record.notes ? (
-                          <p className='truncate text-xs text-muted-foreground'>
-                            {record.notes}
-                          </p>
-                        ) : (
-                          <span className='text-muted-foreground'>—</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                              <span className='text-xs text-muted-foreground'>
+                                {location.code}
+                              </span>
+                            </div>
+                          ) : (
+                            '-'
+                          )}
+                        </TableCell>
+                        <TableCell className='text-right'>
+                          <span
+                            className={`font-semibold ${
+                              isPositive
+                                ? 'text-green-600'
+                                : 'text-red-600'
+                            }`}
+                          >
+                            {isPositive ? '+' : ''}
+                            {transaction.quantity?.toLocaleString()}
+                          </span>
+                        </TableCell>
+                        <TableCell className='text-right font-medium'>
+                          {transaction.balance_after?.toLocaleString() || '-'}
+                        </TableCell>
+                        <TableCell>
+                          {transaction.reference_no ? (
+                            <div className='flex flex-col'>
+                              <Badge variant='outline' className='w-fit'>
+                                {transaction.reference_no}
+                              </Badge>
+                              {transaction.reference_type && (
+                                <span className='text-xs text-muted-foreground'>
+                                  {transaction.reference_type}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            '-'
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {transaction.batch_number || transaction.serial_number ? (
+                            <div className='flex flex-col gap-1'>
+                              {transaction.batch_number && (
+                                <Badge variant='secondary' className='w-fit text-xs'>
+                                  B: {transaction.batch_number}
+                                </Badge>
+                              )}
+                              {transaction.serial_number && (
+                                <Badge variant='secondary' className='w-fit text-xs'>
+                                  S: {transaction.serial_number}
+                                </Badge>
+                              )}
+                            </div>
+                          ) : (
+                            '-'
+                          )}
+                        </TableCell>
+                        <TableCell className='max-w-xs truncate text-sm text-muted-foreground'>
+                          {transaction.notes || '-'}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
                 </TableBody>
               </Table>
             </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   )
 }

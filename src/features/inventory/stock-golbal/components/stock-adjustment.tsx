@@ -1,0 +1,315 @@
+'use client'
+
+import { z } from 'zod'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useApi } from '@/api'
+import {
+  zModelsAdjustmentReason,
+  zServicesAdjustStockRequest,
+} from 'client/zod.gen'
+import { Edit3 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+
+const REFERENCE_TYPES = [
+  'OPENING_BALANCE',
+  'PURCHASE_ORDER',
+  'GOODS_RECEIPT',
+  'SALES_ORDER',
+  'PRODUCTION_ORDER',
+  'WORK_ORDER',
+  'OTHER',
+] as const
+
+export function StockAdjustment() {
+  const { useStockAdjustment, useLocations, useItems } = useApi()
+
+  const { data: locationsData } = useLocations()
+  const { data: itemsData } = useItems()
+
+  const { mutateAsync: adjustStock } = useStockAdjustment()
+
+  const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
+  const items = Array.isArray(itemsData?.data) ? itemsData.data : []
+
+  const zModifiedSchema = zServicesAdjustStockRequest.extend({
+    adjustment_qty: z
+      .string()
+      .refine((val: string) => !Number.isNaN(parseInt(val, 10)), {
+        message: 'Expected number, received a string',
+      }),
+  })
+
+  const form = useForm<z.infer<typeof zModifiedSchema>>({
+    resolver: zodResolver(zModifiedSchema),
+
+    defaultValues: {
+      item_id: undefined,
+      location_id: undefined,
+      adjustment_qty: '',
+      reason: zModelsAdjustmentReason.enum.PHYSICAL_COUNT,
+      notes: undefined,
+      batch_number: undefined,
+      serial_number: undefined,
+      reference_no: undefined,
+      reference_type: undefined,
+    },
+  })
+
+  const onSubmit = async (values: z.infer<typeof zModifiedSchema>) => {
+    console.log(values)
+    await adjustStock({
+      body: {
+        ...values,
+        adjustment_qty: parseInt(values.adjustment_qty, 10),
+      },
+    })
+    form.reset()
+  }
+
+  return (
+    <Card className='border-2'>
+      <CardHeader>
+        <CardTitle className='flex items-center gap-2'>
+          <Edit3 className='h-5 w-5' />
+          Stock Adjustment
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-6'>
+            <div className='grid gap-6 md:grid-cols-2'>
+              {/* Location */}
+              <FormField
+                control={form.control}
+                name='location_id'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location </FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select location' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {locations.map((location: any) => (
+                          <SelectItem key={location.id} value={location.id}>
+                            {location.name} ({location.code})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Item */}
+              <FormField
+                control={form.control}
+                name='item_id'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Item</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select item' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {items.map((item: any) => (
+                          <SelectItem key={item.id} value={item.id}>
+                            {item.name} ({item.sku})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Quantity */}
+              <FormField
+                control={form.control}
+                name='adjustment_qty'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Quantity</FormLabel>
+                    <FormControl>
+                      <Input
+                        type='number'
+                        placeholder='Enter quantity'
+                        {...field}
+                      />
+                    </FormControl>
+
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Reason */}
+              <FormField
+                control={form.control}
+                name='reason'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Reason </FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select reason' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {zModelsAdjustmentReason.options.map((reason) => (
+                          <SelectItem key={reason} value={reason}>
+                            {reason}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Batch Number */}
+              <FormField
+                control={form.control}
+                name='batch_number'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Batch Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder='Optional' {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Serial Number */}
+              <FormField
+                control={form.control}
+                name='serial_number'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Serial Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder='Optional' {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Reference Number */}
+              <FormField
+                control={form.control}
+                name='reference_no'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Reference Number</FormLabel>
+                    <FormControl>
+                      <Input placeholder='e.g., ADJ-001' {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Reference Type */}
+              <FormField
+                control={form.control}
+                name='reference_type'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Reference Type</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select reference type' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {REFERENCE_TYPES.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {type.replace(/_/g, ' ')}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {/* Notes */}
+            <FormField
+              control={form.control}
+              name='notes'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    Notes
+                    <span className='text-muted-foreground ml-1 text-xs'>
+                      (Required for audit trail)
+                    </span>
+                  </FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder='Provide detailed explanation for this adjustment...'
+                      className='resize-none'
+                      rows={4}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Explain why this adjustment is being made
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className='flex justify-end gap-3'>
+              <Button
+                type='button'
+                variant='outline'
+                onClick={() => form.reset()}
+              >
+                Reset
+              </Button>
+              <Button type='submit'>Adjust Stock</Button>
+            </div>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  )
+}

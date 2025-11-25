@@ -1,8 +1,10 @@
 import { AxiosError } from 'axios'
+import { ResponseErrorInfo } from 'client/types.gen'
 import { toast } from 'sonner'
 
 export function handleServerError(error: unknown) {
   // eslint-disable-next-line no-console
+  console.log(error)
 
   let errMsg = 'Something went wrong!'
   if (
@@ -18,5 +20,8 @@ export function handleServerError(error: unknown) {
     errMsg = error?.response?.data?.error?.message || 'Something went wrong!'
   }
 
-  toast.error(errMsg)
+  toast.error(
+    (error as AxiosError<{ error: ResponseErrorInfo }>)?.response?.data?.error
+      ?.message || errMsg
+  )
 }

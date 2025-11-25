@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import {
   deleteInventoryItemsByIdMutation,
+  getInventoryItemsByIdOptions,
+  getInventoryItemsByIdQueryKey,
   getInventoryItemsOptions,
   getInventoryItemsQueryKey,
   postInventoryItemsMutation,
@@ -16,6 +18,22 @@ export function createItemsHooks(
       return useQuery({
         ...getInventoryItemsOptions(),
         queryKey: getInventoryItemsQueryKey(),
+      })
+    },
+
+    // GET ITEM BY ID
+    useItem: (id: string) => {
+      return useQuery({
+        ...getInventoryItemsByIdOptions({
+          path: {
+            id,
+          },
+        }),
+        queryKey: getInventoryItemsByIdQueryKey({
+          path: {
+            id,
+          },
+        }),
       })
     },
 

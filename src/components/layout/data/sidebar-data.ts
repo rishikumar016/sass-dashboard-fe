@@ -127,8 +127,8 @@ export const sidebarData: SidebarData = {
               icon: MapPin,
             },
             {
-              title: 'Stock Overview',
-              url: '/inventory/stock-overview',
+              title: 'Stock',
+              url: '/inventory/stock',
               icon: BarChart3,
             },
             {

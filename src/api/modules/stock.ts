@@ -1,9 +1,14 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getInventoryStockCurrentOptions,
   getInventoryStockCurrentQueryKey,
+  getInventoryStockHistoryOptions,
+  getInventoryStockHistoryQueryKey,
   getInventoryStockTotalOptions,
   getInventoryStockTotalQueryKey,
+  postInventoryStockAdjustmentMutation,
+  postInventoryStockMovementMutation,
+  postInventoryStockTransferMutation,
 } from 'client/@tanstack/react-query.gen'
 
 export function createStockHooks(
@@ -11,25 +16,24 @@ export function createStockHooks(
 ) {
   return {
     // GET CURRENT STOCK
-    useCurrentStock: (itemId: number, locationId: number) => {
+    useCurrentStock: (itemId?: string, locationId?: string) => {
       return useQuery({
         ...getInventoryStockCurrentOptions({
           query: {
-            item_id: itemId,
-            location_id: locationId,
+            item_id: itemId as unknown as number,
+            location_id: locationId as unknown as number,
           },
         }),
         queryKey: getInventoryStockCurrentQueryKey({
           query: {
-            item_id: itemId,
-            location_id: locationId,
+            item_id: itemId as unknown as number,
+            location_id: locationId as unknown as number,
           },
         }),
       })
     },
 
     // GET TOTAL STOCK
-
     useTotalStock: (itemId: number) => {
       return useQuery({
         ...getInventoryStockTotalOptions({
@@ -42,6 +46,71 @@ export function createStockHooks(
             item_id: itemId,
           },
         }),
+      })
+    },
+
+    // GET STOCK HISTORY
+    useStockHistory: (itemId: string, locationId?: string) => {
+      return useQuery({
+        ...getInventoryStockHistoryOptions({
+          query: {
+            item_id: itemId as unknown as number,
+            location_id: locationId as unknown as number,
+          },
+        }),
+        queryKey: getInventoryStockHistoryQueryKey({
+          query: {
+            item_id: itemId as unknown as number,
+            location_id: locationId as unknown as number,
+          },
+        }),
+        enabled: !!itemId,
+      })
+    },
+
+    // STOCK TRANSFER
+    useStockTransfer: () => {
+      return useMutation({
+        ...postInventoryStockTransferMutation(),
+        onSuccess: () => {
+          // Invalidate all stock-related queries
+          queryClient.invalidateQueries({
+            predicate: (query) =>
+              query.queryKey[0] === 'getInventoryStockCurrent' ||
+              query.queryKey[0] === 'getInventoryStockTotal' ||
+              query.queryKey[0] === 'getInventoryStockHistory',
+          })
+        },
+      })
+    },
+
+    // STOCK ADJUSTMENT
+    useStockAdjustment: () => {
+      return useMutation({
+        ...postInventoryStockAdjustmentMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            predicate: (query) =>
+              query.queryKey[0] === 'getInventoryStockCurrent' ||
+              query.queryKey[0] === 'getInventoryStockTotal' ||
+              query.queryKey[0] === 'getInventoryStockHistory',
+          })
+        },
+      })
+    },
+
+    // STOCK MOVEMENT (Generic - Receipt/Issue)
+    useStockMovement: () => {
+      return useMutation({
+        ...postInventoryStockMovementMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            predicate: (query) =>
+              query.queryKey[0] === 'getInventoryStockCurrent' ||
+              query.queryKey[0] === 'getInventoryStockTotal' ||
+              query.queryKey[0] === 'getInventoryStockHistory',
+          })
+        },
       })
     },
 
