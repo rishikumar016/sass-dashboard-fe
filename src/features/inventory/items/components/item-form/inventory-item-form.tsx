@@ -35,29 +35,6 @@ type InventoryItemFormProps = {
   allowStepNavigation?: boolean
 }
 
-// barcode?: string;
-//     category_id?: string;
-//     currency?: string;
-//     description?: string;
-//     dimensions?: ModelsDimensions;
-//     hsn_code?: string;
-//     image_url?: string;
-//     is_batch_tracked?: boolean;
-//     is_serial_tracked?: boolean;
-//     item_type: ModelsItemType;
-//     lead_time_days?: number;
-//     name: string;
-//     notes?: string;
-//     quality_grade?: string;
-//     reorder_point?: number;
-//     reorder_quantity?: number;
-//     safety_stock?: number;
-//     sku: string;
-//     tax_rate?: number;
-//     unit_of_measure: string;
-//     unit_price?: number;
-//     weight?: number;
-
 export type ItemFormValues =
   | ServicesCreateItemRequest
   | ServicesUpdateItemRequest
@@ -119,7 +96,7 @@ function getItemFormDefaults(item?: ModelsItem) {
 }
 
 // SKU SHOULD MATCH THIS PATTERN "RM-CLAY-001"
-const SKU_PATTERN = /^[A-Z]{2,}-[A-Z]{2,}-\d{2,6}$/ 
+const SKU_PATTERN = /^[A-Z]{2,}-[A-Z]{2,}-\d{2,6}$/
 
 // EXTENDED SCHEMA
 const ExtendedServicesCreateItemRequest = zServicesCreateItemRequest.extend({
@@ -144,7 +121,6 @@ const ITEM_FORM_STEPS = (
       'description',
       'item_type',
       'category_id',
-      'unit_of_measure',
       'unit_price',
       'currency',
       'tax_rate',
@@ -167,6 +143,7 @@ const ITEM_FORM_STEPS = (
     description: 'Physical specs & inventory',
     fields: [
       'weight',
+      'unit_of_measure',
       'dimensions.length',
       'dimensions.width',
       'dimensions.height',
@@ -257,22 +234,29 @@ export function InventoryItemForm({
   )
 
   const handleSubmit = async (values: ItemFormValues) => {
-    console.log('values', values)
+    const refactoredDimensions = {
+      height: form.getValues('dimensions.height') ?? undefined,
+      length: form.getValues('dimensions.length') ?? undefined,
+      unit: form.getValues('dimensions.unit') ?? undefined,
+      width: form.getValues('dimensions.width') ?? undefined,
+    }
+
+    const payload = {
+      ...values,
+      dimensions: refactoredDimensions,
+    }
 
     if (isEdit && item?.id) {
-      const { sku: _sku, ...updateData } =
-        values as ServicesUpdateItemRequest & {
-          sku?: string
-        }
+      const { sku: _sku, ...updatePayload } = payload as any
       await updateItem({
         path: {
           id: item.id,
         },
-        body: updateData,
+        body: updatePayload as ServicesUpdateItemRequest,
       })
     } else {
       await createItem({
-        body: values as ServicesCreateItemRequest,
+        body: payload as ServicesCreateItemRequest,
       })
     }
 

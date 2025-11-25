@@ -38,6 +38,15 @@ const UNIT_OF_MEASURE_OPTIONS = [
   { value: 'unit', label: 'Unit' },
 ]
 
+const DIMENSIONS_OPTIONS = [
+  { value: 'cm', label: 'Centimetre (cm)' },
+  { value: 'm', label: 'Metre (m)' },
+  { value: 'in', label: 'Inch (in)' },
+  { value: 'ft', label: 'Foot (ft)' },
+  { value: 'yd', label: 'Yard (yd)' },
+  { value: 'mm', label: 'Millimetre (mm)' },
+]
+
 type SectionProps = {
   form: UseFormReturn<ItemFormValues>
 }
@@ -56,7 +65,9 @@ export function BasicInformationSection({
 }: BasicSectionProps) {
   return (
     <AccordionItem value='basic-information'>
-      <AccordionTrigger className='text-lg'>Identification &amp; Classification</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>
+        Identification &amp; Classification
+      </AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-2'>
           <FormField
@@ -195,34 +206,6 @@ export function PricingAndTaxSection({ form }: SectionProps) {
         <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-3'>
           <FormField
             control={form.control}
-            name='unit_of_measure'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Unit of Measure</FormLabel>
-                <Select
-                  onValueChange={field.onChange}
-                  value={field.value ?? undefined}
-                >
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder='Select unit' />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {UNIT_OF_MEASURE_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
             name='unit_price'
             render={({ field }) => (
               <FormItem>
@@ -291,20 +274,44 @@ export function PricingAndTaxSection({ form }: SectionProps) {
 export function PhysicalAttributesSection({ form }: SectionProps) {
   return (
     <AccordionItem value='physical-attributes'>
-      <AccordionTrigger className='text-lg'>Physical Specifications</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>
+        Physical Specifications
+      </AccordionTrigger>
       <AccordionContent>
-        <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-4'>
+          <FormField
+            control={form.control}
+            name='unit_of_measure'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Unit of Measure</FormLabel>
+                <Select
+                  onValueChange={field.onChange}
+                  value={field.value ?? undefined}
+                >
+                  <FormControl className='w-full'>
+                    <SelectTrigger>
+                      <SelectValue placeholder='Select unit' />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {UNIT_OF_MEASURE_OPTIONS.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name='weight'
             render={({ field }) => (
               <FormItem>
-                <FormLabel>
-                  Weight (kg)
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
+                <FormLabel>Weight</FormLabel>
                 <FormControl>
                   <Input
                     type='number'
@@ -323,61 +330,43 @@ export function PhysicalAttributesSection({ form }: SectionProps) {
             )}
           />
 
-          <div className='space-y-2'>
-            <FormLabel>Dimensions (Optional)</FormLabel>
-            <div className='grid grid-cols-2 gap-4 py-4 md:grid-cols-4'>
-              {(
-                ['dimensions.length', 'dimensions.width', 'dimensions.height'] as const
-              ).map((dimensionField) => {
-                const dimensionKey = dimensionField.split('.')[1] as keyof ModelsDimensions
+          {/* <div className='space-y-2'> */}
+          {/* <FormLabel>Dimensions (Optional)</FormLabel> */}
+          {/* <div className='grid grid-cols-2 gap-4 py-4 md:grid-cols-4'> */}
+          {(
+            [
+              'dimensions.length',
+              'dimensions.width',
+              'dimensions.height',
+            ] as const
+          ).map((dimensionField) => {
+            const dimensionKey = dimensionField.split(
+              '.'
+            )[1] as keyof ModelsDimensions
 
-                return (
-                  <FormField
-                    key={dimensionField}
-                    control={form.control}
-                    name={dimensionField}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className='text-xs capitalize'>
-                          {dimensionKey}
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            type='number'
-                            placeholder='0'
-                            value={field.value ?? ''}
-                            onChange={(e) => {
-                              const value = e.target.value
-                                ? parseFloat(e.target.value)
-                                : undefined
-                              const current = form.getValues('dimensions') || {}
-                              form.setValue('dimensions', {
-                                ...current,
-                                [dimensionKey]: value,
-                              } as ModelsDimensions)
-                            }}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                )
-              })}
+            return (
               <FormField
+                key={dimensionField}
                 control={form.control}
-                name='dimensions.unit'
+                name={dimensionField}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className='text-xs'>Unit</FormLabel>
+                    <FormLabel className='text-xs capitalize'>
+                      {dimensionKey}
+                    </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder='cm'
+                        type='number'
+                        placeholder='0'
                         value={field.value ?? ''}
                         onChange={(e) => {
+                          const value = e.target.value
+                            ? parseFloat(e.target.value)
+                            : undefined
                           const current = form.getValues('dimensions') || {}
                           form.setValue('dimensions', {
                             ...current,
-                            unit: e.target.value || undefined,
+                            [dimensionKey]: value,
                           } as ModelsDimensions)
                         }}
                       />
@@ -385,9 +374,39 @@ export function PhysicalAttributesSection({ form }: SectionProps) {
                   </FormItem>
                 )}
               />
-            </div>
-          </div>
+            )
+          })}
+          <FormField
+            control={form.control}
+            name='dimensions.unit'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className='text-xs'>Unit</FormLabel>
+                <FormControl>
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value ?? undefined}
+                  >
+                    <FormControl className='w-full'>
+                      <SelectTrigger>
+                        <SelectValue placeholder='Select unit' />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {DIMENSIONS_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+              </FormItem>
+            )}
+          />
+          {/* </div> */}
         </div>
+        {/* </div> */}
       </AccordionContent>
     </AccordionItem>
   )
@@ -456,7 +475,9 @@ export function InventoryControlSection({ form }: SectionProps) {
 export function QualityComplianceSection({ form }: SectionProps) {
   return (
     <AccordionItem value='quality-compliance'>
-      <AccordionTrigger className='text-lg'>Quality &amp; Compliance</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>
+        Quality &amp; Compliance
+      </AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-4 py-4 lg:grid-cols-3'>
           <FormField
@@ -505,7 +526,9 @@ export function QualityComplianceSection({ form }: SectionProps) {
 export function TrackingInformationSection({ form }: SectionProps) {
   return (
     <AccordionItem value='tracking-information'>
-      <AccordionTrigger className='text-lg'>Tracking &amp; Additional Information</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>
+        Tracking &amp; Additional Information
+      </AccordionTrigger>
       <AccordionContent>
         <div className='grid grid-cols-1 gap-6 py-4 lg:grid-cols-2'>
           <div className='space-y-3'>
