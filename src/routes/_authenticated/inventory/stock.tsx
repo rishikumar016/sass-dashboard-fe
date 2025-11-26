@@ -1,6 +1,6 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
-import { StockManagement } from '@/features/inventory/stock-golbal'
+import { StockManagement } from '@/features/inventory/stock-global'
 
 const stockSchema = z.object({
   item_id: z.string().optional(),

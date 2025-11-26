@@ -21,7 +21,6 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-
 import {
   Select,
   SelectContent,
@@ -52,37 +51,40 @@ export function StockAdjustment() {
   const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
   const items = Array.isArray(itemsData?.data) ? itemsData.data : []
 
-  const zModifiedSchema = zServicesAdjustStockRequest.extend({
-    adjustment_qty: z
-      .string()
-      .refine((val: string) => !Number.isNaN(parseInt(val, 10)), {
-        message: 'Expected number, received a string',
-      }),
+  // Client-side schema with coercion for form inputs
+  const formSchema = z.object({
+    item_id: z.string().min(1, 'Item is required'),
+    location_id: z.string().min(1, 'Location is required'),
+    adjustment_qty: z.coerce.number().int('Must be a whole number'),
+    reason: zModelsAdjustmentReason,
+    notes: z.string().min(1, 'Notes are required'),
+    batch_number: z.string().optional(),
+    serial_number: z.string().optional(),
+    expiry_date: z.string().optional(),
+    reference_no: z.string().optional(),
+    reference_type: z.string().optional(),
   })
 
-  const form = useForm<z.infer<typeof zModifiedSchema>>({
-    resolver: zodResolver(zModifiedSchema),
-
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
-      item_id: undefined,
-      location_id: undefined,
-      adjustment_qty: '',
+      item_id: '',
+      location_id: '',
+      adjustment_qty: 0,
       reason: zModelsAdjustmentReason.enum.PHYSICAL_COUNT,
-      notes: undefined,
-      batch_number: undefined,
-      serial_number: undefined,
-      reference_no: undefined,
-      reference_type: undefined,
+      notes: '',
+      batch_number: '',
+      serial_number: '',
+      expiry_date: '',
+      reference_no: '',
+      reference_type: '',
     },
   })
 
-  const onSubmit = async (values: z.infer<typeof zModifiedSchema>) => {
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     console.log(values)
     await adjustStock({
-      body: {
-        ...values,
-        adjustment_qty: parseInt(values.adjustment_qty, 10),
-      },
+      body: values,
     })
     form.reset()
   }

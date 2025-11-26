@@ -4,10 +4,7 @@ import z from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
-import {
-  zServicesStockMovementRequest,
-  zModelsTransactionType,
-} from 'client/zod.gen'
+import { zModelsTransactionType } from 'client/zod.gen'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -55,36 +52,45 @@ export function StockMovement() {
   const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
   const items = Array.isArray(itemsData?.data) ? itemsData.data : []
 
-  const zModifiedSchema = zServicesStockMovementRequest.extend({
-    quantity: z
-      .string()
-      .refine((val: string) => !Number.isNaN(parseInt(val, 10)), {
-        message: 'Expected number, received a string',
-      }),
+  // Client-side schema with coercion for form inputs
+  const formSchema = z.object({
+    item_id: z.string().min(1, 'Item is required'),
+    location_id: z.string().min(1, 'Location is required'),
+    transaction_type: zModelsTransactionType,
+    quantity: z.coerce
+      .number()
+      .int('Must be a whole number')
+      .positive('Must be positive'),
+    unit_cost: z.coerce.number().optional(),
+    reference_type: z.string().optional(),
+    reference_no: z.string().optional(),
+    reference_id: z.coerce.number().optional(),
+    batch_number: z.string().optional(),
+    serial_number: z.string().optional(),
+    expiry_date: z.string().optional(),
+    notes: z.string().optional(),
   })
 
-  const form = useForm<z.infer<typeof zModifiedSchema>>({
-    resolver: zodResolver(zModifiedSchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
-      item_id: undefined,
-      location_id: undefined,
+      item_id: '',
+      location_id: '',
       transaction_type: zModelsTransactionType.enum.RECEIPT,
-      quantity: '',
+      quantity: 0,
       unit_cost: 0,
       reference_type: '',
       reference_no: '',
       batch_number: '',
       serial_number: '',
+      expiry_date: '',
       notes: '',
     },
   })
 
-  const onSubmit = async (values: z.infer<typeof zModifiedSchema>) => {
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
     await recordMovement({
-      body: {
-        ...values,
-        quantity: parseInt(values.quantity, 10),
-      },
+      body: values,
     })
     form.reset()
   }

@@ -1,22 +1,22 @@
 'use client'
 
-import { useState } from 'react'
-import { useApi } from '@/api'
-import { getRouteApi } from '@tanstack/react-router'
+import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useApi } from '@/api'
+import { zServicesTransferStockRequest } from 'client/zod.gen'
+import { ArrowLeftRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -24,96 +24,70 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { ArrowLeftRight, Loader2 } from 'lucide-react'
-import { toast } from 'sonner'
-import { ServicesTransferStockRequest } from 'client'
 
-const route = getRouteApi('/_authenticated/inventory/items/$id/stock')
-
-const transferSchema = z.object({
-  from_location_id: z.string().min(1, 'From location is required'),
-  to_location_id: z.string().min(1, 'To location is required'),
-  quantity: z.coerce.number().positive('Quantity must be positive'),
-  batch_number: z.string().optional(),
-  serial_number: z.string().optional(),
-  notes: z.string().optional(),
-  reference_no: z.string().optional(),
-  reference_type: z.string().optional(),
-})
-
-type TransferFormValues = z.infer<typeof transferSchema>
+const REFERENCE_TYPES = [
+  'OPENING_BALANCE',
+  'PURCHASE_ORDER',
+  'GOODS_RECEIPT',
+  'SALES_ORDER',
+  'PRODUCTION_ORDER',
+  'WORK_ORDER',
+  'OTHER',
+] as const
 
 export function StockTransfer() {
-  const { id } = route.useParams()
-  const { useStockTransfer, useLocations, useTotalStock } = useApi()
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { useStockTransfer, useLocations, useItems } = useApi()
 
   const { data: locationsData } = useLocations()
-  const { data: stockData } = useTotalStock(Number(id))
+  const { data: itemsData } = useItems()
   const { mutateAsync: transferStock } = useStockTransfer()
 
-  const locations = Array.isArray(locationsData?.data)
-    ? locationsData.data
-    : []
-  const stockByLocation = stockData?.data?.data || {}
+  const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
+  const items = Array.isArray(itemsData?.data) ? itemsData.data : []
+  // Client-side schema with coercion for form inputs
+  const formSchema = z.object({
+    from_location_id: z.string().min(1, 'From location is required'),
+    to_location_id: z.string().min(1, 'To location is required'),
+    item_id: z.string().min(1, 'Item is required'),
+    quantity: z.coerce
+      .number()
+      .int('Must be a whole number')
+      .positive('Must be positive'),
+    batch_number: z.string().optional(),
+    serial_number: z.string().optional(),
+    expiry_date: z.string().optional(),
+    reference_type: z.string().optional(),
+    reference_no: z.string().optional(),
+    reference_id: z.coerce.number().optional(),
+    notes: z.string().optional(),
+  })
 
-  const form = useForm<TransferFormValues>({
-    resolver: zodResolver(transferSchema),
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
     defaultValues: {
       from_location_id: '',
       to_location_id: '',
+      item_id: '',
       quantity: 0,
       batch_number: '',
       serial_number: '',
+      expiry_date: '',
       notes: '',
       reference_no: '',
       reference_type: '',
     },
   })
 
+  // Watch the from location id
   const fromLocationId = form.watch('from_location_id')
-  const availableStock = fromLocationId
-    ? stockByLocation[fromLocationId] || 0
-    : 0
+  const toLocationId = form.watch('to_location_id')
 
-  const onSubmit = async (values: TransferFormValues) => {
-    if (values.from_location_id === values.to_location_id) {
-      toast.error('Cannot transfer to the same location')
-      return
-    }
-
-    if (values.quantity > availableStock) {
-      toast.error('Insufficient stock in source location')
-      return
-    }
-
-    setIsSubmitting(true)
-    try {
-      const payload: ServicesTransferStockRequest = {
-        item_id: id,
-        from_location_id: values.from_location_id,
-        to_location_id: values.to_location_id,
-        quantity: values.quantity,
-        batch_number: values.batch_number || undefined,
-        serial_number: values.serial_number || undefined,
-        notes: values.notes || undefined,
-        reference_no: values.reference_no || undefined,
-        reference_type: values.reference_type || undefined,
-      }
-
-      await transferStock({
-        body: payload,
-      })
-
-      toast.success('Stock transferred successfully')
-      form.reset()
-    } catch (error: any) {
-      toast.error(error?.message || 'Failed to transfer stock')
-    } finally {
-      setIsSubmitting(false)
-    }
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    await transferStock({
+      body: values,
+    })
+    form.reset()
   }
 
   return (
@@ -134,32 +108,26 @@ export function StockTransfer() {
                 name='from_location_id'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>From Location *</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
-                    >
-                      <FormControl>
+                    <FormLabel>From Location</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
                         <SelectTrigger>
                           <SelectValue placeholder='Select source location' />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {locations
-                          .filter(
-                            (loc: any) => (stockByLocation[loc.id] || 0) > 0
-                          )
-                          .map((location: any) => (
-                            <SelectItem key={location.id} value={location.id}>
-                              {location.name} ({location.code}) - Stock:{' '}
-                              {stockByLocation[location.id]}
-                            </SelectItem>
-                          ))}
+                        {locations.map((location: any) => (
+                          <SelectItem
+                            key={location.id}
+                            value={location.id}
+                            disabled={location.id === toLocationId}
+                          >
+                            {location.name} ({location.code})
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription>
-                      {fromLocationId && `Available: ${availableStock}`}
-                    </FormDescription>
+
                     <FormMessage />
                   </FormItem>
                 )}
@@ -171,12 +139,9 @@ export function StockTransfer() {
                 name='to_location_id'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>To Location *</FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      value={field.value}
-                    >
-                      <FormControl>
+                    <FormLabel>To Location</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
                         <SelectTrigger>
                           <SelectValue placeholder='Select destination location' />
                         </SelectTrigger>
@@ -197,29 +162,52 @@ export function StockTransfer() {
                   </FormItem>
                 )}
               />
-            </div>
 
-            {/* Quantity */}
-            <FormField
-              control={form.control}
-              name='quantity'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Quantity *</FormLabel>
-                  <FormControl>
-                    <Input
-                      type='number'
-                      placeholder='Enter quantity to transfer'
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Maximum: {availableStock}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              {/* Item */}
+              <FormField
+                control={form.control}
+                name='item_id'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Item</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select item' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {items.map((item: any) => (
+                          <SelectItem key={item.id} value={item.id}>
+                            {item.name} ({item.sku})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Quantity */}
+              <FormField
+                control={form.control}
+                name='quantity'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Quantity</FormLabel>
+                    <FormControl>
+                      <Input
+                        type='number'
+                        placeholder='Enter quantity to transfer'
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className='grid gap-6 md:grid-cols-2'>
               {/* Batch Number */}
@@ -230,7 +218,7 @@ export function StockTransfer() {
                   <FormItem>
                     <FormLabel>Batch Number</FormLabel>
                     <FormControl>
-                      <Input placeholder='Optional' {...field} />
+                      <Input placeholder='Batch Number' {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -245,7 +233,7 @@ export function StockTransfer() {
                   <FormItem>
                     <FormLabel>Serial Number</FormLabel>
                     <FormControl>
-                      <Input placeholder='Optional' {...field} />
+                      <Input placeholder='Serial Number' {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -276,9 +264,20 @@ export function StockTransfer() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Reference Type</FormLabel>
-                    <FormControl>
-                      <Input placeholder='e.g., Transfer Order' {...field} />
-                    </FormControl>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select reference type' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {REFERENCE_TYPES.map((type) => (
+                          <SelectItem key={type} value={type}>
+                            {type.replace(/_/g, ' ')}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -310,16 +309,10 @@ export function StockTransfer() {
                 type='button'
                 variant='outline'
                 onClick={() => form.reset()}
-                disabled={isSubmitting}
               >
                 Reset
               </Button>
-              <Button type='submit' disabled={isSubmitting}>
-                {isSubmitting && (
-                  <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-                )}
-                Transfer Stock
-              </Button>
+              <Button type='submit'>Transfer Stock</Button>
             </div>
           </form>
         </Form>

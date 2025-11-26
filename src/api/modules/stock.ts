@@ -50,18 +50,32 @@ export function createStockHooks(
     },
 
     // GET STOCK HISTORY
-    useStockHistory: (itemId: string, locationId?: string) => {
+    useStockHistory: (
+      itemId: string,
+      options?: {
+        location_id?: string
+        transaction_type?: string
+        start_date?: string
+        end_date?: string
+      }
+    ) => {
       return useQuery({
         ...getInventoryStockHistoryOptions({
           query: {
             item_id: itemId as unknown as number,
-            location_id: locationId as unknown as number,
+            location_id: options?.location_id as unknown as number,
+            transaction_type: options?.transaction_type,
+            start_date: options?.start_date,
+            end_date: options?.end_date,
           },
         }),
         queryKey: getInventoryStockHistoryQueryKey({
           query: {
             item_id: itemId as unknown as number,
-            location_id: locationId as unknown as number,
+            location_id: options?.location_id as unknown as number,
+            transaction_type: options?.transaction_type,
+            start_date: options?.start_date,
+            end_date: options?.end_date,
           },
         }),
         enabled: !!itemId,

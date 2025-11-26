@@ -1,7 +1,11 @@
-import { useApi } from '@/api'
+import { useState } from 'react'
+import { z } from 'zod'
+import { format } from 'date-fns'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
+import { useApi } from '@/api'
+import { ModelsStockLedger, ModelsTransactionType } from 'client'
 import {
   History,
   ArrowDownCircle,
@@ -10,7 +14,27 @@ import {
   Edit3,
   Package,
   FileText,
+  Filter,
 } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form'
+import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -20,8 +44,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { format } from 'date-fns'
-import { ModelsStockLedger, ModelsTransactionType } from 'client'
 
 const route = getRouteApi('/_authenticated/inventory/items/$id/stock')
 
@@ -108,12 +130,60 @@ const TRANSACTION_CONFIG: Record<
   },
 }
 
+// Filter form schema
+const filterSchema = z.object({
+  location_id: z.string().optional(),
+  transaction_type: z.string().optional(),
+  start_date: z.string().optional(),
+  end_date: z.string().optional(),
+})
+
 export function StockHistory() {
   const { id } = route.useParams()
   const { useStockHistory, useLocations } = useApi()
 
+  // Form state for filters
+  const form = useForm<z.infer<typeof filterSchema>>({
+    resolver: zodResolver(filterSchema),
+    defaultValues: {
+      location_id: '',
+      transaction_type: '',
+      start_date: '',
+      end_date: '',
+    },
+  })
+
+  // Filter state
+  const [filters, setFilters] = useState<{
+    location_id?: string
+    transaction_type?: string
+    start_date?: string
+    end_date?: string
+  }>({})
+
+  // Handle filter submission
+  const onSubmit = async (values: z.infer<typeof filterSchema>) => {
+    setFilters({
+      location_id: values.location_id || undefined,
+      transaction_type: values.transaction_type || undefined,
+      start_date: values.start_date
+        ? new Date(values.start_date).toISOString()
+        : undefined,
+      end_date: values.end_date
+        ? new Date(values.end_date).toISOString()
+        : undefined,
+    })
+  }
+
+  // Handle clear filters
+  const handleClearFilters = () => {
+    form.reset()
+    setFilters({})
+  }
+
   const { data: historyData, isLoading: isLoadingHistory } = useStockHistory(
-    Number(id)
+    id,
+    filters
   )
   const { data: locationsData, isLoading: isLoadingLocations } = useLocations()
 
@@ -132,13 +202,11 @@ export function StockHistory() {
     )
   }
 
-  const transactions = Array.isArray(historyData?.data?.data)
-    ? (historyData.data.data as ModelsStockLedger[])
+  const transactions = Array.isArray(historyData?.data)
+    ? (historyData.data as ModelsStockLedger[])
     : []
 
-  const locations = Array.isArray(locationsData?.data)
-    ? locationsData.data
-    : []
+  const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
 
   // Create location lookup
   const locationMap = locations.reduce(
@@ -157,12 +225,163 @@ export function StockHistory() {
           Transaction History
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className='space-y-6'>
+        {/* Filter Form */}
+        <Card className='border-dashed'>
+          <CardHeader>
+            <CardTitle className='flex items-center gap-2 text-base'>
+              <Filter className='h-4 w-4' />
+              Filters
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className='space-y-4'
+              >
+                <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+                  {/* Location */}
+                  <FormField
+                    control={form.control}
+                    name='location_id'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Location</FormLabel>
+                        <Select
+                          onValueChange={(value) =>
+                            field.onChange(value === 'all' ? '' : value)
+                          }
+                          value={field.value || 'all'}
+                        >
+                          <FormControl className='w-full'>
+                            <SelectTrigger>
+                              <SelectValue placeholder='All locations' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value='all'>All Locations</SelectItem>
+                            {locations.map((location: any) => (
+                              <SelectItem key={location.id} value={location.id}>
+                                {location.name} ({location.code})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Transaction Type */}
+                  <FormField
+                    control={form.control}
+                    name='transaction_type'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Transaction Type</FormLabel>
+                        <Select
+                          onValueChange={(value) =>
+                            field.onChange(value === 'all' ? '' : value)
+                          }
+                          value={field.value || 'all'}
+                        >
+                          <FormControl className='w-full'>
+                            <SelectTrigger>
+                              <SelectValue placeholder='All types' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value='all'>All Types</SelectItem>
+                            <SelectItem value='RECEIPT'>Receipt</SelectItem>
+                            <SelectItem value='ISSUE'>Issue</SelectItem>
+                            <SelectItem value='RETURN'>Return</SelectItem>
+                            <SelectItem value='TRANSFER_IN'>
+                              Transfer In
+                            </SelectItem>
+                            <SelectItem value='TRANSFER_OUT'>
+                              Transfer Out
+                            </SelectItem>
+                            <SelectItem value='ADJUSTMENT_ADD'>
+                              Adjustment (+)
+                            </SelectItem>
+                            <SelectItem value='ADJUSTMENT_SUB'>
+                              Adjustment (-)
+                            </SelectItem>
+                            <SelectItem value='PRODUCTION'>
+                              Production
+                            </SelectItem>
+                            <SelectItem value='CONSUMPTION'>
+                              Consumption
+                            </SelectItem>
+                            <SelectItem value='SALE'>Sale</SelectItem>
+                            <SelectItem value='PURCHASE'>Purchase</SelectItem>
+                            <SelectItem value='SCRAP'>Scrap</SelectItem>
+                            <SelectItem value='CYCLE_COUNT'>
+                              Cycle Count
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Start Date */}
+                  <FormField
+                    control={form.control}
+                    name='start_date'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Start Date</FormLabel>
+                        <FormControl>
+                          <Input type='date' {...field} className='w-full' />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* End Date */}
+                  <FormField
+                    control={form.control}
+                    name='end_date'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>End Date</FormLabel>
+                        <FormControl>
+                          <Input type='date' {...field} className='w-full' />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className='flex gap-2'>
+                  <Button type='submit'>
+                    <Filter className='mr-2 h-4 w-4' />
+                    Apply Filters
+                  </Button>
+                  <Button
+                    type='button'
+                    variant='outline'
+                    onClick={handleClearFilters}
+                  >
+                    Clear
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+
+        {/* Transaction History Table */}
         {transactions.length === 0 ? (
           <div className='flex flex-col items-center justify-center py-12 text-center'>
-            <History className='mb-4 h-12 w-12 text-muted-foreground/50' />
+            <History className='text-muted-foreground/50 mb-4 h-12 w-12' />
             <h3 className='text-lg font-semibold'>No Transactions</h3>
-            <p className='text-sm text-muted-foreground'>
+            <p className='text-muted-foreground text-sm'>
               No stock movements have been recorded for this item
             </p>
           </div>
@@ -190,12 +409,11 @@ export function StockHistory() {
                       ] || TRANSACTION_CONFIG.RECEIPT
                     const Icon = config.icon
                     const location = locationMap[transaction.location_id || '']
-                    const isPositive =
-                      (transaction.quantity || 0) > 0
+                    const isPositive = (transaction.quantity || 0) > 0
 
                     return (
                       <TableRow key={transaction.uuid || index}>
-                        <TableCell className='text-sm text-muted-foreground'>
+                        <TableCell className='text-muted-foreground text-sm'>
                           {transaction.created_at
                             ? format(
                                 new Date(transaction.created_at),
@@ -205,7 +423,9 @@ export function StockHistory() {
                         </TableCell>
                         <TableCell>
                           <div className='flex items-center gap-2'>
-                            <div className={`rounded-full ${config.bgColor} p-1.5`}>
+                            <div
+                              className={`rounded-full ${config.bgColor} p-1.5`}
+                            >
                               <Icon className={`h-3.5 w-3.5 ${config.color}`} />
                             </div>
                             <span className='text-sm font-medium'>
@@ -219,7 +439,7 @@ export function StockHistory() {
                               <span className='text-sm font-medium'>
                                 {location.name}
                               </span>
-                              <span className='text-xs text-muted-foreground'>
+                              <span className='text-muted-foreground text-xs'>
                                 {location.code}
                               </span>
                             </div>
@@ -230,9 +450,7 @@ export function StockHistory() {
                         <TableCell className='text-right'>
                           <span
                             className={`font-semibold ${
-                              isPositive
-                                ? 'text-green-600'
-                                : 'text-red-600'
+                              isPositive ? 'text-green-600' : 'text-red-600'
                             }`}
                           >
                             {isPositive ? '+' : ''}
@@ -249,7 +467,7 @@ export function StockHistory() {
                                 {transaction.reference_no}
                               </Badge>
                               {transaction.reference_type && (
-                                <span className='text-xs text-muted-foreground'>
+                                <span className='text-muted-foreground text-xs'>
                                   {transaction.reference_type}
                                 </span>
                               )}
@@ -259,15 +477,22 @@ export function StockHistory() {
                           )}
                         </TableCell>
                         <TableCell>
-                          {transaction.batch_number || transaction.serial_number ? (
+                          {transaction.batch_number ||
+                          transaction.serial_number ? (
                             <div className='flex flex-col gap-1'>
                               {transaction.batch_number && (
-                                <Badge variant='secondary' className='w-fit text-xs'>
+                                <Badge
+                                  variant='secondary'
+                                  className='w-fit text-xs'
+                                >
                                   B: {transaction.batch_number}
                                 </Badge>
                               )}
                               {transaction.serial_number && (
-                                <Badge variant='secondary' className='w-fit text-xs'>
+                                <Badge
+                                  variant='secondary'
+                                  className='w-fit text-xs'
+                                >
                                   S: {transaction.serial_number}
                                 </Badge>
                               )}
@@ -276,7 +501,7 @@ export function StockHistory() {
                             '-'
                           )}
                         </TableCell>
-                        <TableCell className='max-w-xs truncate text-sm text-muted-foreground'>
+                        <TableCell className='text-muted-foreground max-w-xs truncate text-sm'>
                           {transaction.notes || '-'}
                         </TableCell>
                       </TableRow>
