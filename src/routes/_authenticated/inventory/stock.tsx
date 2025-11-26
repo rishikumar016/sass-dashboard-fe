@@ -4,6 +4,10 @@ import { StockManagement } from '@/features/inventory/stock-global'
 
 const stockSchema = z.object({
   item_id: z.string().optional(),
+  tab: z
+    .enum(['overview', 'movement', 'transfer', 'adjustment', 'history'])
+    .optional()
+    .catch('overview'),
 })
 
 export const Route = createFileRoute('/_authenticated/inventory/stock')({
