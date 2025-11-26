@@ -71,12 +71,7 @@ export function StockOverview() {
     <div className='space-y-6'>
       {/* Select item dropdown */}
       <div className='flex items-center justify-start'>
-        <Select
-          {...(item_id ? { value: item_id } : {})}
-          onValueChange={handleItemChange}
-          // default value to the first item in the list
-          defaultValue={itemsData?.data?.[0]?.id}
-        >
+        <Select onValueChange={handleItemChange} value={item_id || ''}>
           <SelectTrigger className='min-w-48'>
             <SelectValue placeholder='Select item' />
           </SelectTrigger>

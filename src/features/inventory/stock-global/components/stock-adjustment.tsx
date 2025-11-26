@@ -1,8 +1,10 @@
 'use client'
 
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import {
   zModelsAdjustmentReason,
@@ -30,6 +32,8 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
+const route = getRouteApi('/_authenticated/inventory/stock')
+
 const REFERENCE_TYPES = [
   'OPENING_BALANCE',
   'PURCHASE_ORDER',
@@ -41,6 +45,8 @@ const REFERENCE_TYPES = [
 ] as const
 
 export function StockAdjustment() {
+  const { item_id } = route.useSearch()
+
   const { useStockAdjustment, useLocations, useItems } = useApi()
 
   const { data: locationsData } = useLocations()
@@ -68,7 +74,7 @@ export function StockAdjustment() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      item_id: '',
+      item_id: item_id || '',
       location_id: '',
       adjustment_qty: 0,
       reason: zModelsAdjustmentReason.enum.PHYSICAL_COUNT,
@@ -80,6 +86,13 @@ export function StockAdjustment() {
       reference_type: '',
     },
   })
+
+  // Pre-fill item_id from URL params
+  useEffect(() => {
+    if (item_id) {
+      form.setValue('item_id', item_id)
+    }
+  }, [item_id, form])
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     console.log(values)

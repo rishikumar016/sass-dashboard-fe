@@ -1,22 +1,13 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { z } from 'zod'
 import { format } from 'date-fns'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { ModelsStockLedger, ModelsTransactionType } from 'client'
+import { ModelsStockLedger } from 'client'
 import { zModelsTransactionType } from 'client/zod.gen'
-import {
-  History,
-  ArrowDownCircle,
-  ArrowUpCircle,
-  ArrowLeftRight,
-  Edit3,
-  Package,
-  FileText,
-  Filter,
-} from 'lucide-react'
-import { T } from 'node_modules/@faker-js/faker/dist/airline-DF6RqYmq'
+import { History, Filter } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -55,7 +46,11 @@ const filterSchema = z.object({
   end_date: z.string().optional(),
 })
 
+const route = getRouteApi('/_authenticated/inventory/stock')
+
 export function StockHistory() {
+  const { item_id } = route.useSearch()
+
   const { useStockHistory, useLocations, useItems } = useApi()
 
   // Form state for filters
@@ -93,6 +88,14 @@ export function StockHistory() {
         : undefined,
     })
   }
+
+  // Pre-fill item_id from URL params and auto-submit
+  useEffect(() => {
+    if (item_id && !selectedItemId) {
+      form.setValue('item_id', item_id)
+      setSelectedItemId(item_id)
+    }
+  }, [item_id, form, selectedItemId])
 
   // Handle clear filters
   const handleClearFilters = () => {

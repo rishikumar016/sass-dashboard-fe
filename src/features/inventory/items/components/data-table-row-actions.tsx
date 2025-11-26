@@ -52,7 +52,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
 
   const editItemUrl = `/inventory/items/${item.id}?type=edit`
   const viewItemUrl = `/inventory/items/${item.id}`
-  const stockItemUrl = `/inventory/items/${item.id}/stock`
+  const stockItemUrl = `/inventory/stock?item_id=${item.id}&tab=overview`
 
   return (
     <Can permissions={['item:update', 'item:delete']}>

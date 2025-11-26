@@ -1,8 +1,10 @@
 'use client'
 
+import { useEffect } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { zServicesTransferStockRequest } from 'client/zod.gen'
 import { ArrowLeftRight } from 'lucide-react'
@@ -26,6 +28,8 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
+const route = getRouteApi('/_authenticated/inventory/stock')
+
 const REFERENCE_TYPES = [
   'OPENING_BALANCE',
   'PURCHASE_ORDER',
@@ -37,6 +41,8 @@ const REFERENCE_TYPES = [
 ] as const
 
 export function StockTransfer() {
+  const { item_id } = route.useSearch()
+
   const { useStockTransfer, useLocations, useItems } = useApi()
 
   const { data: locationsData } = useLocations()
@@ -68,7 +74,7 @@ export function StockTransfer() {
     defaultValues: {
       from_location_id: '',
       to_location_id: '',
-      item_id: '',
+      item_id: item_id || '',
       quantity: 0,
       batch_number: '',
       serial_number: '',
@@ -78,6 +84,13 @@ export function StockTransfer() {
       reference_type: '',
     },
   })
+
+  // Pre-fill item_id from URL params
+  useEffect(() => {
+    if (item_id) {
+      form.setValue('item_id', item_id)
+    }
+  }, [item_id, form])
 
   // Watch the from location id
   const fromLocationId = form.watch('from_location_id')

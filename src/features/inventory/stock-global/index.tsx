@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getRouteApi } from '@tanstack/react-router'
 import {
   Package,
   ArrowLeftRight,
@@ -21,8 +22,27 @@ import { StockMovement } from './components/stock-movement'
 import { StockOverview } from './components/stock-overview'
 import { StockTransfer } from './components/stock-transfer'
 
+const route = getRouteApi('/_authenticated/inventory/stock')
+
 export function StockManagement() {
-  const [activeTab, setActiveTab] = useState('overview')
+  const search = route.useSearch()
+  const navigate = route.useNavigate()
+  const activeTab = search.tab ?? 'overview'
+
+  const handleTabChange = (value: string) => {
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        tab: value as
+          | 'overview'
+          | 'movement'
+          | 'transfer'
+          | 'adjustment'
+          | 'history'
+          | 'alerts',
+      }),
+    })
+  }
 
   return (
     <>
@@ -54,7 +74,7 @@ export function StockManagement() {
           {/* Tabs */}
           <Tabs
             value={activeTab}
-            onValueChange={setActiveTab}
+            onValueChange={handleTabChange}
             className='space-y-6'
           >
             <TabsList className='grid w-full grid-cols-6'>

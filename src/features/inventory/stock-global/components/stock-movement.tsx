@@ -1,8 +1,10 @@
 'use client'
 
+import { useEffect } from 'react'
 import z from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { zModelsTransactionType } from 'client/zod.gen'
 import { Button } from '@/components/ui/button'
@@ -32,6 +34,8 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
+const route = getRouteApi('/_authenticated/inventory/stock')
+
 const REFERENCE_TYPES = [
   'OPENING_BALANCE',
   'PURCHASE_ORDER',
@@ -43,6 +47,8 @@ const REFERENCE_TYPES = [
 ] as const
 
 export function StockMovement() {
+  const { item_id } = route.useSearch()
+
   const { useStockMovement, useLocations, useItems } = useApi()
 
   const { data: locationsData } = useLocations()
@@ -74,7 +80,7 @@ export function StockMovement() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      item_id: '',
+      item_id: item_id || '',
       location_id: '',
       transaction_type: zModelsTransactionType.enum.RECEIPT,
       quantity: 0,
@@ -87,6 +93,13 @@ export function StockMovement() {
       notes: '',
     },
   })
+
+  // Pre-fill item_id from URL params
+  useEffect(() => {
+    if (item_id) {
+      form.setValue('item_id', item_id)
+    }
+  }, [item_id, form])
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     await recordMovement({
