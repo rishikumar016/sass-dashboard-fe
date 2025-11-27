@@ -1,32 +1,13 @@
 import { useState, useEffect } from 'react'
-import { z } from 'zod'
 import { format } from 'date-fns'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { ModelsStockLedger } from 'client'
-import { zModelsTransactionType } from 'client/zod.gen'
 import { History, Filter } from 'lucide-react'
+import { useDialog } from '@/context/dialog-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   Table,
@@ -37,35 +18,14 @@ import {
   TableRow,
 } from '@/components/ui/table'
 
-// Filter form schema
-const filterSchema = z.object({
-  item_id: z.string().min(1, 'Item is required'),
-  location_id: z.string().optional(),
-  transaction_type: zModelsTransactionType,
-  start_date: z.string().optional(),
-  end_date: z.string().optional(),
-})
-
 const route = getRouteApi('/_authenticated/inventory/stock')
 
 export function StockHistory() {
   const { item_id } = route.useSearch()
+  const { openDialog } = useDialog()
+  const { useStockHistory, useLocations } = useApi()
 
-  const { useStockHistory, useLocations, useItems } = useApi()
-
-  // Form state for filters
-  const form = useForm<z.infer<typeof filterSchema>>({
-    resolver: zodResolver(filterSchema),
-    defaultValues: {
-      item_id: '',
-      location_id: '',
-      transaction_type: zModelsTransactionType.enum.RECEIPT,
-      start_date: '',
-      end_date: '',
-    },
-  })
-
-  // Selected item and filter state
+  // Selected item and filter state (same as before!)
   const [selectedItemId, setSelectedItemId] = useState<string>('')
   const [filters, setFilters] = useState<{
     location_id?: string
@@ -74,44 +34,33 @@ export function StockHistory() {
     end_date?: string
   }>({})
 
-  // Handle filter submission
-  const onSubmit = async (values: z.infer<typeof filterSchema>) => {
-    setSelectedItemId(values.item_id)
-    setFilters({
-      location_id: values.location_id || undefined,
-      transaction_type: values.transaction_type || undefined,
-      start_date: values.start_date
-        ? new Date(values.start_date).toISOString()
-        : undefined,
-      end_date: values.end_date
-        ? new Date(values.end_date).toISOString()
-        : undefined,
+  // Pre-fill item_id from URL params
+  useEffect(() => {
+    if (item_id && !selectedItemId) {
+      setSelectedItemId(item_id)
+    }
+  }, [item_id, selectedItemId])
+
+  // Handle opening filter dialog
+  const handleOpenFilter = () => {
+    openDialog('historyFilter', {
+      selectedItemId,
+      filters,
+      onApplyFilters: (itemId: string, newFilters: typeof filters) => {
+        setSelectedItemId(itemId)
+        setFilters(newFilters)
+      },
     })
   }
 
-  // Pre-fill item_id from URL params and auto-submit
-  useEffect(() => {
-    if (item_id && !selectedItemId) {
-      form.setValue('item_id', item_id)
-      setSelectedItemId(item_id)
-    }
-  }, [item_id, form, selectedItemId])
-
-  // Handle clear filters
-  const handleClearFilters = () => {
-    form.reset()
-    setSelectedItemId('')
-    setFilters({})
-  }
-
+  // API call - same as before!
   const { data: historyData, isLoading: isLoadingHistory } = useStockHistory(
     selectedItemId,
     selectedItemId ? filters : undefined
   )
   const { data: locationsData, isLoading: isLoadingLocations } = useLocations()
-  const { data: itemsData, isLoading: isLoadingItems } = useItems()
 
-  const isLoading = isLoadingHistory || isLoadingLocations || isLoadingItems
+  const isLoading = isLoadingHistory || isLoadingLocations
 
   if (isLoading && !selectedItemId) {
     return (
@@ -130,7 +79,6 @@ export function StockHistory() {
     ? (historyData.data as ModelsStockLedger[])
     : []
   const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
-  const items = Array.isArray(itemsData?.data) ? itemsData.data : []
 
   // Create location lookup
   const locationMap = locations.reduce(
@@ -143,168 +91,47 @@ export function StockHistory() {
 
   return (
     <Card className='border-2'>
-      <CardHeader>
+      <CardHeader className='flex flex-row items-center justify-between'>
         <CardTitle className='flex items-center gap-2'>
           <History className='h-5 w-5' />
           Transaction History
         </CardTitle>
+
+        <Button onClick={handleOpenFilter}>
+          <Filter className='mr-2 h-4 w-4' />
+          Filter
+        </Button>
       </CardHeader>
       <CardContent className='space-y-6'>
-        {/* Filter Form */}
-        <Card className='border-dashed'>
-          <CardHeader>
-            <CardTitle className='flex items-center gap-2 text-base'>
-              <Filter className='h-4 w-4' />
-              Filters
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className='space-y-4'
-              >
-                <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
-                  {/* Item */}
-                  <FormField
-                    control={form.control}
-                    name='item_id'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Item *</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          value={field.value}
-                        >
-                          <FormControl className='w-full'>
-                            <SelectTrigger>
-                              <SelectValue placeholder='Select item' />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {items.map((item: any) => (
-                              <SelectItem key={item.id} value={item.id}>
-                                {item.name} ({item.sku})
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Location */}
-                  <FormField
-                    control={form.control}
-                    name='location_id'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Location</FormLabel>
-                        <Select
-                          onValueChange={(value) =>
-                            field.onChange(value === 'all' ? '' : value)
-                          }
-                          value={field.value || 'all'}
-                        >
-                          <FormControl className='w-full'>
-                            <SelectTrigger>
-                              <SelectValue placeholder='All locations' />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value='all'>All Locations</SelectItem>
-                            {locations.map((location: any) => (
-                              <SelectItem key={location.id} value={location.id}>
-                                {location.name} ({location.code})
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Transaction Type */}
-                  <FormField
-                    control={form.control}
-                    name='transaction_type'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Transaction Type</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          value={field.value}
-                        >
-                          <FormControl className='w-full'>
-                            <SelectTrigger>
-                              <SelectValue placeholder='Select transaction type' />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {Object.values(zModelsTransactionType.enum).map(
-                              (type) => (
-                                <SelectItem key={type} value={type}>
-                                  {type}
-                                </SelectItem>
-                              )
-                            )}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Start Date */}
-                  <FormField
-                    control={form.control}
-                    name='start_date'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Start Date</FormLabel>
-                        <FormControl>
-                          <Input type='date' {...field} className='w-full' />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* End Date */}
-                  <FormField
-                    control={form.control}
-                    name='end_date'
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>End Date</FormLabel>
-                        <FormControl>
-                          <Input type='date' {...field} className='w-full' />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className='flex gap-2'>
-                  <Button type='submit'>
-                    <Filter className='mr-2 h-4 w-4' />
-                    Apply Filters
-                  </Button>
-                  <Button
-                    type='button'
-                    variant='outline'
-                    onClick={handleClearFilters}
-                  >
-                    Clear
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+        {/* Active Filters Display */}
+        {selectedItemId &&
+          Object.keys(filters).some(
+            (key) => filters[key as keyof typeof filters]
+          ) && (
+            <div className='flex flex-wrap gap-2'>
+              {filters.location_id && (
+                <Badge variant='secondary'>
+                  Location:{' '}
+                  {locationMap[filters.location_id]?.name || 'Unknown'}
+                </Badge>
+              )}
+              {filters.transaction_type && (
+                <Badge variant='secondary'>
+                  Type: {filters.transaction_type}
+                </Badge>
+              )}
+              {filters.start_date && (
+                <Badge variant='secondary'>
+                  From: {format(new Date(filters.start_date), 'MMM dd, yyyy')}
+                </Badge>
+              )}
+              {filters.end_date && (
+                <Badge variant='secondary'>
+                  To: {format(new Date(filters.end_date), 'MMM dd, yyyy')}
+                </Badge>
+              )}
+            </div>
+          )}
 
         {/* Transaction History Table */}
         {!selectedItemId ? (

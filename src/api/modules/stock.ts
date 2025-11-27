@@ -49,7 +49,6 @@ export function createStockHooks(
       })
     },
 
-    // GET STOCK HISTORY
     useStockHistory: (
       itemId: string,
       options?: {
@@ -59,26 +58,24 @@ export function createStockHooks(
         end_date?: string
       }
     ) => {
+      const queryParams = {
+        item_id: itemId as unknown as number,
+        location_id: options?.location_id as unknown as number,
+        transaction_type: options?.transaction_type,
+        start_date: options?.start_date,
+        end_date: options?.end_date,
+      }
+
+      const queryKey = getInventoryStockHistoryQueryKey({
+        query: queryParams,
+      })
       return useQuery({
         ...getInventoryStockHistoryOptions({
-          query: {
-            item_id: itemId as unknown as number,
-            location_id: options?.location_id as unknown as number,
-            transaction_type: options?.transaction_type,
-            start_date: options?.start_date,
-            end_date: options?.end_date,
-          },
+          query: queryParams,
         }),
-        queryKey: getInventoryStockHistoryQueryKey({
-          query: {
-            item_id: itemId as unknown as number,
-            location_id: options?.location_id as unknown as number,
-            transaction_type: options?.transaction_type,
-            start_date: options?.start_date,
-            end_date: options?.end_date,
-          },
-        }),
+        queryKey,
         enabled: !!itemId,
+        staleTime: 0, // Always refetch when queryKey changes
       })
     },
 

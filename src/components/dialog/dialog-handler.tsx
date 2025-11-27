@@ -1,18 +1,19 @@
 'use client'
 
+import React from 'react'
 import { useDialog } from '@/context/dialog-context'
 import { Dialog } from '@/components/ui/dialog'
 import { DeleteDialog } from '@/components/dialog/delete-dialog'
-import { UsersActionDialog } from '@/features/users/components/users-action-dialog'
-import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
-import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-import-dialog'
 import { DepartmentsActionDialog } from '@/features/departments/components/departments-action-dialog'
-import React from 'react'
 import { CategoriesActionDialog } from '@/features/inventory/categories/components/categories-action-dialog'
 import { ItemsActionDialog } from '@/features/inventory/items/components/items-action-dialog'
 import { LocationsActionDialog } from '@/features/inventory/locations/components/locations-action-dialog'
+import { HistoryFilterDialog } from '@/features/inventory/stock-global/components/history-filter-dialog'
+import { UsersActionDialog } from '@/features/users/components/users-action-dialog'
+import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-import-dialog'
+import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
 
-export type DialogType = 
+export type DialogType =
   | 'deleteDialog'
   | 'usersAdd'
   | 'usersEdit'
@@ -26,8 +27,12 @@ export type DialogType =
   | 'itemsEdit'
   | 'locationsAdd'
   | 'locationsEdit'
-  type DialogContentComponents = {
-  [type in DialogType]: React.ComponentType<{ dialogId?: string; dialogData?: any }>
+  | 'historyFilter'
+type DialogContentComponents = {
+  [type in DialogType]: React.ComponentType<{
+    dialogId?: string
+    dialogData?: any
+  }>
 }
 
 const dialogContentComponents: DialogContentComponents = {
@@ -44,6 +49,7 @@ const dialogContentComponents: DialogContentComponents = {
   itemsEdit: ItemsActionDialog,
   locationsAdd: LocationsActionDialog,
   locationsEdit: LocationsActionDialog,
+  historyFilter: HistoryFilterDialog,
 }
 
 export const DialogHandler = () => {
