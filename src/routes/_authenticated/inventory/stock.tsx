@@ -5,7 +5,14 @@ import { StockManagement } from '@/features/inventory/stock-global'
 const stockSchema = z.object({
   item_id: z.string().optional(),
   tab: z
-    .enum(['overview', 'movement', 'transfer', 'adjustment', 'history'])
+    .enum([
+      'overview',
+      'movement',
+      'transfer',
+      'adjustment',
+      'history',
+      'current',
+    ])
     .optional()
     .catch('overview'),
 })
