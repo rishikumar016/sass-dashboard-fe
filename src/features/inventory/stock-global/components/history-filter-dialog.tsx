@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -5,8 +6,10 @@ import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { zModelsTransactionType } from 'client/zod.gen'
 import { Filter } from 'lucide-react'
+import { DateRange } from 'react-day-picker'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
+import { DateRangePicker } from '@/components/ui/date-range-picker'
 import {
   DialogContent,
   DialogDescription,
@@ -22,7 +25,6 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -71,6 +73,22 @@ export const HistoryFilterDialog = ({
   const { closeDialog, closeDialogById } = useDialog()
   const { item_id } = route.useSearch()
   const { useLocations, useItems } = useApi()
+
+  // Initialize date range state from filters
+  const initialDateRange: DateRange | undefined =
+    dialogData?.filters?.start_date || dialogData?.filters?.end_date
+      ? {
+          from: dialogData?.filters?.start_date
+            ? new Date(dialogData.filters.start_date)
+            : undefined,
+          to: dialogData?.filters?.end_date
+            ? new Date(dialogData.filters.end_date)
+            : undefined,
+        }
+      : undefined
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(
+    initialDateRange
+  )
 
   const { data: locationsData } = useLocations()
   const { data: itemsData } = useItems()
@@ -130,6 +148,7 @@ export const HistoryFilterDialog = ({
       start_date: '',
       end_date: '',
     })
+    setDateRange(undefined)
   }
 
   const handleCancel = () => {
@@ -147,14 +166,11 @@ export const HistoryFilterDialog = ({
           <Filter className='h-5 w-5' />
           Filter Transaction History
         </DialogTitle>
-        <DialogDescription>
-          Select filters to view specific stock transactions
-        </DialogDescription>
       </DialogHeader>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-8 md:grid-cols-2'>
             {/* Item */}
             <FormField
               control={form.control}
@@ -247,30 +263,28 @@ export const HistoryFilterDialog = ({
               )}
             />
 
-            {/* Start Date */}
+            {/* Date Range Picker */}
             <FormField
               control={form.control}
               name='start_date'
-              render={({ field }) => (
+              render={() => (
                 <FormItem>
-                  <FormLabel>Start Date</FormLabel>
+                  <FormLabel>Date Range</FormLabel>
                   <FormControl>
-                    <Input type='date' {...field} className='w-full' />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* End Date */}
-            <FormField
-              control={form.control}
-              name='end_date'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>End Date</FormLabel>
-                  <FormControl>
-                    <Input type='date' {...field} className='w-full' />
+                    <DateRangePicker
+                      value={dateRange}
+                      onChange={(range) => {
+                        setDateRange(range)
+                        form.setValue(
+                          'start_date',
+                          range?.from?.toISOString().split('T')[0] || ''
+                        )
+                        form.setValue(
+                          'end_date',
+                          range?.to?.toISOString().split('T')[0] || ''
+                        )
+                      }}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -280,16 +294,13 @@ export const HistoryFilterDialog = ({
         </form>
       </Form>
 
-      <DialogFooter className='gap-2 sm:gap-0'>
+      <DialogFooter className='gap-2'>
         <Button type='button' variant='outline' onClick={handleClearFilters}>
-          Clear Filters
+          Clear
         </Button>
-        <Button type='button' variant='outline' onClick={handleCancel}>
-          Cancel
-        </Button>
+
         <Button type='submit' onClick={form.handleSubmit(onSubmit)}>
-          <Filter className='mr-2 h-4 w-4' />
-          Apply Filters
+          Apply
         </Button>
       </DialogFooter>
     </DialogContent>

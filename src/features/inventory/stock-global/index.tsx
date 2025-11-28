@@ -1,12 +1,11 @@
-import { useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import {
   Package,
   ArrowLeftRight,
   Edit3,
   History,
-  AlertTriangle,
   TrendingUp,
+  Layers,
 } from 'lucide-react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfigDrawer } from '@/components/config-drawer'
@@ -17,6 +16,7 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 // import { LowStockReport } from './components/low-stock-report'
 import { StockAdjustment } from './components/stock-adjustment'
+import { StockCurrent } from './components/stock-current'
 import { StockHistory } from './components/stock-history'
 import { StockMovement } from './components/stock-movement'
 import { StockOverview } from './components/stock-overview'
@@ -39,7 +39,7 @@ export function StockManagement() {
           | 'transfer'
           | 'adjustment'
           | 'history'
-          | 'alerts',
+          | 'current',
       }),
     })
   }
@@ -98,6 +98,10 @@ export function StockManagement() {
                 <History className='h-4 w-4' />
                 History
               </TabsTrigger>
+              <TabsTrigger value='current' className='gap-2'>
+                <Layers className='h-4 w-4' />
+                Current
+              </TabsTrigger>
               {/* <TabsTrigger value='alerts' className='gap-2'>
                 <AlertTriangle className='h-4 w-4' />
                 Alerts
@@ -124,7 +128,11 @@ export function StockManagement() {
               <StockHistory />
             </TabsContent>
 
-            {/* <TabsContent value='alerts' className='space-y-4'>
+            <TabsContent value='current' className='space-y-4'>
+              <StockCurrent />
+            </TabsContent>
+
+            <TabsContent value='alerts' className='space-y-4'>
               <LowStockReport />
             </TabsContent> */}
           </Tabs>
