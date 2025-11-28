@@ -1,5 +1,4 @@
 import {
-  ArrowLeftRight,
   AudioWaveform,
   BarChart3,
   Boxes,
@@ -23,7 +22,6 @@ import {
   Settings,
   Shapes,
   ShieldCheck,
-  SlidersHorizontal,
   Star,
   Store,
   Timer,
@@ -112,11 +110,6 @@ export const sidebarData: SidebarData = {
           icon: Boxes,
           items: [
             {
-              title: 'Items',
-              url: '/inventory/items',
-              icon: Package,
-            },
-            {
               title: 'Categories',
               url: '/inventory/categories',
               icon: ListTree,
@@ -127,28 +120,18 @@ export const sidebarData: SidebarData = {
               icon: MapPin,
             },
             {
+              title: 'Items',
+              url: '/inventory/items',
+              icon: Package,
+            },
+            {
               title: 'Stock',
               url: '/inventory/stock',
               icon: BarChart3,
             },
             {
-              title: 'Transfers',
-              url: '/inventory/transfers',
-              icon: ArrowLeftRight,
-            },
-            {
-              title: 'Adjustments',
-              url: '/inventory/adjustments',
-              icon: SlidersHorizontal,
-            },
-            {
-              title: 'Cost Planning',
-              url: '/inventory/cost-planning',
-              icon: Calculator,
-            },
-            {
-              title: 'Molds',
-              url: '/inventory/molds',
+              title: 'Reorder',
+              url: '/inventory/reorder-management',
               icon: Shapes,
             },
           ],

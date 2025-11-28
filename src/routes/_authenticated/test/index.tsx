@@ -6,7 +6,7 @@ import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
 import { UserRegistrationExample } from '@/components/stepper-form/examples'
 import { ArtifactMoldManagement } from '@/features/artifact-molds/ui'
-import {ReorderManagementPage} from '@/features/reorder'
+import {ReorderManagementPage} from '@/features/inventory/reorder'
 
 export const Route = createFileRoute('/_authenticated/test/')({
   component: ReorderManagementPage

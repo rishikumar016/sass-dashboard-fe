@@ -38,6 +38,7 @@ import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_auth
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedInventoryStockRouteImport } from './routes/_authenticated/inventory/stock'
+import { Route as AuthenticatedInventoryReorderManagementRouteImport } from './routes/_authenticated/inventory/reorder-management'
 import { Route as AuthenticatedInventoryLocationsRouteImport } from './routes/_authenticated/inventory/locations'
 import { Route as AuthenticatedInventoryCategoriesRouteImport } from './routes/_authenticated/inventory/categories'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
@@ -200,6 +201,12 @@ const AuthenticatedInventoryStockRoute =
     path: '/inventory/stock',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedInventoryReorderManagementRoute =
+  AuthenticatedInventoryReorderManagementRouteImport.update({
+    id: '/inventory/reorder-management',
+    path: '/inventory/reorder-management',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInventoryLocationsRoute =
   AuthenticatedInventoryLocationsRouteImport.update({
     id: '/inventory/locations',
@@ -254,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/inventory/categories': typeof AuthenticatedInventoryCategoriesRoute
   '/inventory/locations': typeof AuthenticatedInventoryLocationsRoute
+  '/inventory/reorder-management': typeof AuthenticatedInventoryReorderManagementRoute
   '/inventory/stock': typeof AuthenticatedInventoryStockRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -289,6 +297,7 @@ export interface FileRoutesByTo {
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/inventory/categories': typeof AuthenticatedInventoryCategoriesRoute
   '/inventory/locations': typeof AuthenticatedInventoryLocationsRoute
+  '/inventory/reorder-management': typeof AuthenticatedInventoryReorderManagementRoute
   '/inventory/stock': typeof AuthenticatedInventoryStockRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -327,6 +336,7 @@ export interface FileRoutesById {
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/inventory/categories': typeof AuthenticatedInventoryCategoriesRoute
   '/_authenticated/inventory/locations': typeof AuthenticatedInventoryLocationsRoute
+  '/_authenticated/inventory/reorder-management': typeof AuthenticatedInventoryReorderManagementRoute
   '/_authenticated/inventory/stock': typeof AuthenticatedInventoryStockRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -365,6 +375,7 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/inventory/categories'
     | '/inventory/locations'
+    | '/inventory/reorder-management'
     | '/inventory/stock'
     | '/settings/account'
     | '/settings/appearance'
@@ -400,6 +411,7 @@ export interface FileRouteTypes {
     | '/errors/$error'
     | '/inventory/categories'
     | '/inventory/locations'
+    | '/inventory/reorder-management'
     | '/inventory/stock'
     | '/settings/account'
     | '/settings/appearance'
@@ -437,6 +449,7 @@ export interface FileRouteTypes {
     | '/_authenticated/errors/$error'
     | '/_authenticated/inventory/categories'
     | '/_authenticated/inventory/locations'
+    | '/_authenticated/inventory/reorder-management'
     | '/_authenticated/inventory/stock'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
@@ -677,6 +690,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInventoryStockRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/inventory/reorder-management': {
+      id: '/_authenticated/inventory/reorder-management'
+      path: '/inventory/reorder-management'
+      fullPath: '/inventory/reorder-management'
+      preLoaderRoute: typeof AuthenticatedInventoryReorderManagementRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/inventory/locations': {
       id: '/_authenticated/inventory/locations'
       path: '/inventory/locations'
@@ -751,6 +771,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
   AuthenticatedInventoryCategoriesRoute: typeof AuthenticatedInventoryCategoriesRoute
   AuthenticatedInventoryLocationsRoute: typeof AuthenticatedInventoryLocationsRoute
+  AuthenticatedInventoryReorderManagementRoute: typeof AuthenticatedInventoryReorderManagementRoute
   AuthenticatedInventoryStockRoute: typeof AuthenticatedInventoryStockRoute
   AuthenticatedAppsIndexRoute: typeof AuthenticatedAppsIndexRoute
   AuthenticatedArtifactMastersIndexRoute: typeof AuthenticatedArtifactMastersIndexRoute
@@ -772,6 +793,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,
   AuthenticatedInventoryCategoriesRoute: AuthenticatedInventoryCategoriesRoute,
   AuthenticatedInventoryLocationsRoute: AuthenticatedInventoryLocationsRoute,
+  AuthenticatedInventoryReorderManagementRoute:
+    AuthenticatedInventoryReorderManagementRoute,
   AuthenticatedInventoryStockRoute: AuthenticatedInventoryStockRoute,
   AuthenticatedAppsIndexRoute: AuthenticatedAppsIndexRoute,
   AuthenticatedArtifactMastersIndexRoute:

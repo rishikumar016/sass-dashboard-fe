@@ -15,7 +15,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { LowStockReport } from './components/low-stock-report'
+// import { LowStockReport } from './components/low-stock-report'
 import { StockAdjustment } from './components/stock-adjustment'
 import { StockHistory } from './components/stock-history'
 import { StockMovement } from './components/stock-movement'
@@ -124,9 +124,9 @@ export function StockManagement() {
               <StockHistory />
             </TabsContent>
 
-            <TabsContent value='alerts' className='space-y-4'>
+            {/* <TabsContent value='alerts' className='space-y-4'>
               <LowStockReport />
-            </TabsContent>
+            </TabsContent> */}
           </Tabs>
         </div>
       </Main>
