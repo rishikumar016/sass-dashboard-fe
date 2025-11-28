@@ -132,7 +132,7 @@ export function StockManagement() {
               <StockCurrent />
             </TabsContent>
 
-            <TabsContent value='alerts' className='space-y-4'>
+            {/* <TabsContent value='alerts' className='space-y-4'>
               <LowStockReport />
             </TabsContent> */}
           </Tabs>
