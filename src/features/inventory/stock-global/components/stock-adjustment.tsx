@@ -11,7 +11,6 @@ import {
   zServicesAdjustStockRequest,
 } from 'client/zod.gen'
 import { Edit3 } from 'lucide-react'
-import { F } from 'node_modules/@faker-js/faker/dist/airline-DF6RqYmq'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { DateInput } from '@/components/ui/date-input'
@@ -59,26 +58,20 @@ export function StockAdjustment() {
   const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
   const items = Array.isArray(itemsData?.data) ? itemsData.data : []
 
-  // Client-side schema with coercion for form inputs
-  const formSchema = z.object({
-    item_id: z.string().min(1, 'Item is required'),
-    location_id: z.string().min(1, 'Location is required'),
-    adjustment_qty: z.coerce.number().int('Must be a whole number'),
-    reason: zModelsAdjustmentReason,
-    notes: z.string().min(1, 'Notes are required'),
-    batch_number: z.string().optional(),
-    serial_number: z.string().optional(),
-    expiry_date: z.string().optional(),
-    reference_no: z.string().optional(),
-    reference_type: z.string().optional(),
+  const zModifiedSchema = zServicesAdjustStockRequest.extend({
+    adjustment_qty: z
+      .string()
+      .refine((val: string) => !Number.isNaN(parseInt(val, 10)), {
+        message: 'Expected number, received a string',
+      }),
   })
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof zModifiedSchema>>({
+    resolver: zodResolver(zModifiedSchema),
     defaultValues: {
       item_id: item_id || '',
       location_id: '',
-      adjustment_qty: 0,
+      adjustment_qty: '',
       reason: zModelsAdjustmentReason.enum.PHYSICAL_COUNT,
       notes: '',
       batch_number: '',
@@ -96,10 +89,12 @@ export function StockAdjustment() {
     }
   }, [item_id, form])
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    console.log(values)
+  const onSubmit = async (values: z.infer<typeof zModifiedSchema>) => {
     await adjustStock({
-      body: values,
+      body: {
+        ...values,
+        adjustment_qty: parseInt(values.adjustment_qty, 10),
+      },
     })
     form.reset()
   }
