@@ -15,6 +15,10 @@ const stockSchema = z.object({
     ])
     .optional()
     .catch('overview'),
+  location_id: z.string().optional(),
+  transaction_type: z.string().optional(),
+  start_date: z.string().optional(),
+  end_date: z.string().optional(),
 })
 
 export const Route = createFileRoute('/_authenticated/inventory/stock')({

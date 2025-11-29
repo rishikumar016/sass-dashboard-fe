@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react'
 import { format } from 'date-fns'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
@@ -21,44 +20,31 @@ import {
 const route = getRouteApi('/_authenticated/inventory/stock')
 
 export function StockHistory() {
-  const { item_id } = route.useSearch()
+  const searchParams = route.useSearch()
   const { openDialog } = useDialog()
-  const { useStockHistory, useLocations } = useApi()
+  const { useStockHistory, useLocations, useItems } = useApi()
 
-  // Selected item and filter state (same as before!)
-  const [selectedItemId, setSelectedItemId] = useState<string>('')
-  const [filters, setFilters] = useState<{
-    location_id?: string
-    transaction_type?: string
-    start_date?: string
-    end_date?: string
-  }>({})
-
-  // Pre-fill item_id from URL params
-  useEffect(() => {
-    if (item_id && !selectedItemId) {
-      setSelectedItemId(item_id)
-    }
-  }, [item_id, selectedItemId])
+  // Extract filters from URL params
+  const selectedItemId = searchParams.item_id || ''
+  const filters = {
+    location_id: searchParams.location_id,
+    transaction_type: searchParams.transaction_type,
+    start_date: searchParams.start_date,
+    end_date: searchParams.end_date,
+  }
 
   // Handle opening filter dialog
   const handleOpenFilter = () => {
-    openDialog('historyFilter', {
-      selectedItemId,
-      filters,
-      onApplyFilters: (itemId: string, newFilters: typeof filters) => {
-        setSelectedItemId(itemId)
-        setFilters(newFilters)
-      },
-    })
+    openDialog('historyFilter', {})
   }
 
-  // API call - same as before!
+  // API call
   const { data: historyData, isLoading: isLoadingHistory } = useStockHistory(
     selectedItemId,
     selectedItemId ? filters : undefined
   )
   const { data: locationsData, isLoading: isLoadingLocations } = useLocations()
+  const { data: itemsData } = useItems()
 
   const isLoading = isLoadingHistory || isLoadingLocations
 
@@ -79,6 +65,7 @@ export function StockHistory() {
     ? (historyData.data as ModelsStockLedger[])
     : []
   const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
+  const items = Array.isArray(itemsData?.data) ? itemsData.data : []
 
   // Create location lookup
   const locationMap = locations.reduce(
@@ -88,6 +75,9 @@ export function StockHistory() {
     },
     {} as Record<string, any>
   )
+
+  // Get selected item name
+  const selectedItem = items.find((item: any) => item.id === selectedItemId)
 
   return (
     <Card className='border-2'>
@@ -104,34 +94,35 @@ export function StockHistory() {
       </CardHeader>
       <CardContent className='space-y-6'>
         {/* Active Filters Display */}
-        {selectedItemId &&
-          Object.keys(filters).some(
-            (key) => filters[key as keyof typeof filters]
-          ) && (
-            <div className='flex flex-wrap gap-2'>
-              {filters.location_id && (
-                <Badge variant='secondary'>
-                  Location:{' '}
-                  {locationMap[filters.location_id]?.name || 'Unknown'}
-                </Badge>
-              )}
-              {filters.transaction_type && (
-                <Badge variant='secondary'>
-                  Type: {filters.transaction_type}
-                </Badge>
-              )}
-              {filters.start_date && (
-                <Badge variant='secondary'>
-                  From: {format(new Date(filters.start_date), 'MMM dd, yyyy')}
-                </Badge>
-              )}
-              {filters.end_date && (
-                <Badge variant='secondary'>
-                  To: {format(new Date(filters.end_date), 'MMM dd, yyyy')}
-                </Badge>
-              )}
-            </div>
-          )}
+        {selectedItemId && (
+          <div className='flex flex-wrap gap-2'>
+            {selectedItem && (
+              <Badge variant='secondary'>
+                Item: {selectedItem.name} ({selectedItem.sku})
+              </Badge>
+            )}
+            {filters.location_id && (
+              <Badge variant='secondary'>
+                Location: {locationMap[filters.location_id]?.name || 'Unknown'}
+              </Badge>
+            )}
+            {filters.transaction_type && (
+              <Badge variant='secondary'>
+                Type: {filters.transaction_type}
+              </Badge>
+            )}
+            {filters.start_date && (
+              <Badge variant='secondary'>
+                From: {format(new Date(filters.start_date), 'MMM dd, yyyy')}
+              </Badge>
+            )}
+            {filters.end_date && (
+              <Badge variant='secondary'>
+                To: {format(new Date(filters.end_date), 'MMM dd, yyyy')}
+              </Badge>
+            )}
+          </div>
+        )}
 
         {/* Transaction History Table */}
         {!selectedItemId ? (

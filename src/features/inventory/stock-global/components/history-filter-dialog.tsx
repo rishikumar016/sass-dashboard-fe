@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { getRouteApi } from '@tanstack/react-router'
+import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { zModelsTransactionType } from 'client/zod.gen'
 import { Filter } from 'lucide-react'
@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
 import {
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -37,7 +36,7 @@ import {
 const filterSchema = z.object({
   item_id: z.string().min(1, 'Item is required'),
   location_id: z.string().optional(),
-  transaction_type: zModelsTransactionType.optional(),
+  transaction_type: z.string().optional(),
   start_date: z.string().optional(),
   end_date: z.string().optional(),
 })
@@ -46,43 +45,24 @@ const route = getRouteApi('/_authenticated/inventory/stock')
 
 type HistoryFilterDialogProps = {
   dialogId?: string
-  dialogData?: {
-    selectedItemId?: string
-    filters?: {
-      location_id?: string
-      transaction_type?: string
-      start_date?: string
-      end_date?: string
-    }
-    onApplyFilters?: (
-      itemId: string,
-      filters: {
-        location_id?: string
-        transaction_type?: string
-        start_date?: string
-        end_date?: string
-      }
-    ) => void
-  }
+  dialogData?: any
 }
 
-export const HistoryFilterDialog = ({
-  dialogId,
-  dialogData,
-}: HistoryFilterDialogProps) => {
+export const HistoryFilterDialog = ({ dialogId }: HistoryFilterDialogProps) => {
   const { closeDialog, closeDialogById } = useDialog()
-  const { item_id } = route.useSearch()
+  const navigate = useNavigate()
+  const searchParams = route.useSearch()
   const { useLocations, useItems } = useApi()
 
-  // Initialize date range state from filters
+  // Initialize date range state from URL params
   const initialDateRange: DateRange | undefined =
-    dialogData?.filters?.start_date || dialogData?.filters?.end_date
+    searchParams.start_date || searchParams.end_date
       ? {
-          from: dialogData?.filters?.start_date
-            ? new Date(dialogData.filters.start_date)
+          from: searchParams.start_date
+            ? new Date(searchParams.start_date)
             : undefined,
-          to: dialogData?.filters?.end_date
-            ? new Date(dialogData.filters.end_date)
+          to: searchParams.end_date
+            ? new Date(searchParams.end_date)
             : undefined,
         }
       : undefined
@@ -111,26 +91,31 @@ export const HistoryFilterDialog = ({
   const form = useForm<z.infer<typeof filterSchema>>({
     resolver: zodResolver(filterSchema),
     defaultValues: {
-      item_id: dialogData?.selectedItemId || item_id || '',
-      location_id: dialogData?.filters?.location_id || '',
-      transaction_type: dialogData?.filters?.transaction_type as any,
-      start_date: formatDateForInput(dialogData?.filters?.start_date),
-      end_date: formatDateForInput(dialogData?.filters?.end_date),
+      item_id: searchParams.item_id || '',
+      location_id: searchParams.location_id || '',
+      transaction_type: searchParams.transaction_type as any,
+      start_date: formatDateForInput(searchParams.start_date),
+      end_date: formatDateForInput(searchParams.end_date),
     },
   })
 
   // Handle filter submission
   const onSubmit = async (values: z.infer<typeof filterSchema>) => {
-    // Call the callback function passed from parent
-    dialogData?.onApplyFilters?.(values.item_id, {
-      location_id: values.location_id || undefined,
-      transaction_type: values.transaction_type || undefined,
-      start_date: values.start_date
-        ? new Date(values.start_date).toISOString()
-        : undefined,
-      end_date: values.end_date
-        ? new Date(values.end_date).toISOString()
-        : undefined,
+    // Update URL search params
+    await navigate({
+      to: '/inventory/stock',
+      search: {
+        tab: searchParams.tab,
+        item_id: values.item_id,
+        location_id: values.location_id || undefined,
+        transaction_type: values.transaction_type || undefined,
+        start_date: values.start_date
+          ? new Date(values.start_date).toISOString()
+          : undefined,
+        end_date: values.end_date
+          ? new Date(values.end_date).toISOString()
+          : undefined,
+      },
     })
 
     // Close the dialog
@@ -142,13 +127,21 @@ export const HistoryFilterDialog = ({
   }
   const handleClearFilters = () => {
     form.reset({
-      item_id: dialogData?.selectedItemId || item_id || '',
+      item_id: '',
       location_id: '',
-      transaction_type: undefined,
+      transaction_type: '' as any,
       start_date: '',
       end_date: '',
     })
     setDateRange(undefined)
+
+    // Clear URL params but preserve tab
+    navigate({
+      to: '/inventory/stock',
+      search: {
+        tab: searchParams.tab,
+      },
+    })
   }
 
   const handleCancel = () => {
@@ -160,7 +153,7 @@ export const HistoryFilterDialog = ({
   }
 
   return (
-    <DialogContent className='sm:max-w-4xl'>
+    <DialogContent className='sm:max-w-3xl'>
       <DialogHeader>
         <DialogTitle className='flex items-center gap-2'>
           <Filter className='h-5 w-5' />
@@ -238,7 +231,7 @@ export const HistoryFilterDialog = ({
                   <FormLabel>Transaction Type</FormLabel>
                   <Select
                     onValueChange={(value) =>
-                      field.onChange(value === 'all' ? undefined : value)
+                      field.onChange(value === 'all' ? '' : value)
                     }
                     value={field.value || 'all'}
                   >
