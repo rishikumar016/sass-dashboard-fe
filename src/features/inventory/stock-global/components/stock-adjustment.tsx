@@ -176,11 +176,36 @@ export function StockAdjustment() {
                   <FormItem>
                     <FormLabel>Quantity</FormLabel>
                     <FormControl>
-                      <Input
-                        type='number'
-                        placeholder='Enter quantity'
-                        {...field}
-                      />
+                      <div className='flex items-center gap-2'>
+                        <Button
+                          type='button'
+                          variant='outline'
+                          size='icon'
+                          onClick={() => {
+                            const currentValue = Number(field.value) || 0
+                            field.onChange(currentValue - 1)
+                          }}
+                        >
+                          -
+                        </Button>
+                        <Input
+                          type='number'
+                          placeholder='Enter quantity'
+                          className='text-center'
+                          {...field}
+                        />
+                        <Button
+                          type='button'
+                          variant='outline'
+                          size='icon'
+                          onClick={() => {
+                            const currentValue = Number(field.value) || 0
+                            field.onChange(currentValue + 1)
+                          }}
+                        >
+                          +
+                        </Button>
+                      </div>
                     </FormControl>
 
                     <FormMessage />
