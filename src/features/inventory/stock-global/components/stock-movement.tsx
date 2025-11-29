@@ -6,7 +6,10 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { zModelsTransactionType } from 'client/zod.gen'
+import {
+  zModelsTransactionType,
+  zServicesStockMovementRequest,
+} from 'client/zod.gen'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -58,32 +61,21 @@ export function StockMovement() {
   const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
   const items = Array.isArray(itemsData?.data) ? itemsData.data : []
 
-  // Client-side schema with coercion for form inputs
-  const formSchema = z.object({
-    item_id: z.string().min(1, 'Item is required'),
-    location_id: z.string().min(1, 'Location is required'),
-    transaction_type: zModelsTransactionType,
-    quantity: z.coerce
-      .number()
-      .int('Must be a whole number')
-      .positive('Must be positive'),
-    unit_cost: z.coerce.number().optional(),
-    reference_type: z.string().optional(),
-    reference_no: z.string().optional(),
-    reference_id: z.coerce.number().optional(),
-    batch_number: z.string().optional(),
-    serial_number: z.string().optional(),
-    expiry_date: z.string().optional(),
-    notes: z.string().optional(),
+  const zModifiedSchema = zServicesStockMovementRequest.extend({
+    quantity: z
+      .string()
+      .refine((val: string) => !Number.isNaN(parseInt(val, 10)), {
+        message: 'Expected number, received a string',
+      }),
   })
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof zModifiedSchema>>({
+    resolver: zodResolver(zModifiedSchema),
     defaultValues: {
       item_id: item_id || '',
       location_id: '',
       transaction_type: zModelsTransactionType.enum.RECEIPT,
-      quantity: 0,
+      quantity: '',
       unit_cost: 0,
       reference_type: '',
       reference_no: '',
@@ -101,9 +93,12 @@ export function StockMovement() {
     }
   }, [item_id, form])
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: z.infer<typeof zModifiedSchema>) => {
     await recordMovement({
-      body: values,
+      body: {
+        ...values,
+        quantity: parseInt(values.quantity, 10),
+      },
     })
     form.reset()
   }

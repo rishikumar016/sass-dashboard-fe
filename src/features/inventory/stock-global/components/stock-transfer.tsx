@@ -51,31 +51,24 @@ export function StockTransfer() {
 
   const locations = Array.isArray(locationsData?.data) ? locationsData.data : []
   const items = Array.isArray(itemsData?.data) ? itemsData.data : []
-  // Client-side schema with coercion for form inputs
-  const formSchema = z.object({
-    from_location_id: z.string().min(1, 'From location is required'),
-    to_location_id: z.string().min(1, 'To location is required'),
-    item_id: z.string().min(1, 'Item is required'),
-    quantity: z.coerce
-      .number()
-      .int('Must be a whole number')
-      .positive('Must be positive'),
-    batch_number: z.string().optional(),
-    serial_number: z.string().optional(),
-    expiry_date: z.string().optional(),
-    reference_type: z.string().optional(),
-    reference_no: z.string().optional(),
-    reference_id: z.coerce.number().optional(),
-    notes: z.string().optional(),
+
+  const zModifiedSchema = zServicesTransferStockRequest.extend({
+    quantity: z
+      .string()
+      .refine((val: string) => !Number.isNaN(parseInt(val, 10)), {
+        message: 'Expected number, received a string',
+      }),
+    batch_number: z.string(),
+    serial_number: z.string(),
   })
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof zModifiedSchema>>({
+    resolver: zodResolver(zModifiedSchema),
     defaultValues: {
       from_location_id: '',
       to_location_id: '',
       item_id: item_id || '',
-      quantity: 0,
+      quantity: '',
       batch_number: '',
       serial_number: '',
       expiry_date: '',
@@ -96,9 +89,12 @@ export function StockTransfer() {
   const fromLocationId = form.watch('from_location_id')
   const toLocationId = form.watch('to_location_id')
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: z.infer<typeof zModifiedSchema>) => {
     await transferStock({
-      body: values,
+      body: {
+        ...values,
+        quantity: parseInt(values.quantity, 10),
+      },
     })
     form.reset()
   }
