@@ -11,8 +11,10 @@ import {
   zServicesAdjustStockRequest,
 } from 'client/zod.gen'
 import { Edit3 } from 'lucide-react'
+import { F } from 'node_modules/@faker-js/faker/dist/airline-DF6RqYmq'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DateInput } from '@/components/ui/date-input'
 import {
   Form,
   FormControl,
@@ -278,6 +280,26 @@ export function StockAdjustment() {
                         ))}
                       </SelectContent>
                     </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              {/* Expiry Date */}
+              <FormField
+                control={form.control}
+                name='expiry_date'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Expiry Date</FormLabel>
+                    <FormControl>
+                      <DateInput
+                        value={field.value}
+                        onChange={(date) => {
+                          // Convert Date to ISO 8601 string for API
+                          field.onChange(date ? date.toISOString() : '')
+                        }}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
