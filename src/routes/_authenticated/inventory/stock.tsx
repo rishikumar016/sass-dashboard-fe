@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { StockManagement } from '@/features/inventory/stock-global'
 
 const stockSchema = z.object({
-  item_id: z.string().optional(),
+  item_id: z.string().optional().catch(''),
   tab: z
     .enum([
       'overview',

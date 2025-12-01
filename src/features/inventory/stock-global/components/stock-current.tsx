@@ -65,9 +65,11 @@ export function StockCurrent() {
   const handleItemChange = (item_id: string) => {
     navigate({
       to: '/inventory/stock',
-      search: {
+      search: (prev) => ({
+        ...prev,
         item_id: item_id,
-      },
+        tab: 'current',
+      }),
     })
   }
 
