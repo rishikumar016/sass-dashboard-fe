@@ -42,7 +42,10 @@ import { Route as AuthenticatedInventoryReorderManagementRouteImport } from './r
 import { Route as AuthenticatedInventoryLocationsRouteImport } from './routes/_authenticated/inventory/locations'
 import { Route as AuthenticatedInventoryCategoriesRouteImport } from './routes/_authenticated/inventory/categories'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
+import { Route as AuthenticatedProcurementMaterialRequestsIndexRouteImport } from './routes/_authenticated/procurement/material-requests/index'
 import { Route as AuthenticatedInventoryItemsIndexRouteImport } from './routes/_authenticated/inventory/items/index'
+import { Route as AuthenticatedProcurementMaterialRequestsMyRequestsRouteImport } from './routes/_authenticated/procurement/material-requests/my-requests'
+import { Route as AuthenticatedProcurementMaterialRequestsAddRouteImport } from './routes/_authenticated/procurement/material-requests/add'
 import { Route as AuthenticatedInventoryItemsAddRouteImport } from './routes/_authenticated/inventory/items/add'
 import { Route as AuthenticatedInventoryItemsIdIndexRouteImport } from './routes/_authenticated/inventory/items/$id/index'
 
@@ -225,10 +228,28 @@ const AuthenticatedErrorsErrorRoute =
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedProcurementMaterialRequestsIndexRoute =
+  AuthenticatedProcurementMaterialRequestsIndexRouteImport.update({
+    id: '/procurement/material-requests/',
+    path: '/procurement/material-requests/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedInventoryItemsIndexRoute =
   AuthenticatedInventoryItemsIndexRouteImport.update({
     id: '/inventory/items/',
     path: '/inventory/items/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProcurementMaterialRequestsMyRequestsRoute =
+  AuthenticatedProcurementMaterialRequestsMyRequestsRouteImport.update({
+    id: '/procurement/material-requests/my-requests',
+    path: '/procurement/material-requests/my-requests',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProcurementMaterialRequestsAddRoute =
+  AuthenticatedProcurementMaterialRequestsAddRouteImport.update({
+    id: '/procurement/material-requests/add',
+    path: '/procurement/material-requests/add',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedInventoryItemsAddRoute =
@@ -278,7 +299,10 @@ export interface FileRoutesByFullPath {
   '/users': typeof AuthenticatedUsersIndexRoute
   '/work-centers': typeof AuthenticatedWorkCentersIndexRoute
   '/inventory/items/add': typeof AuthenticatedInventoryItemsAddRoute
+  '/procurement/material-requests/add': typeof AuthenticatedProcurementMaterialRequestsAddRoute
+  '/procurement/material-requests/my-requests': typeof AuthenticatedProcurementMaterialRequestsMyRequestsRoute
   '/inventory/items': typeof AuthenticatedInventoryItemsIndexRoute
+  '/procurement/material-requests': typeof AuthenticatedProcurementMaterialRequestsIndexRoute
   '/inventory/items/$id': typeof AuthenticatedInventoryItemsIdIndexRoute
 }
 export interface FileRoutesByTo {
@@ -314,7 +338,10 @@ export interface FileRoutesByTo {
   '/users': typeof AuthenticatedUsersIndexRoute
   '/work-centers': typeof AuthenticatedWorkCentersIndexRoute
   '/inventory/items/add': typeof AuthenticatedInventoryItemsAddRoute
+  '/procurement/material-requests/add': typeof AuthenticatedProcurementMaterialRequestsAddRoute
+  '/procurement/material-requests/my-requests': typeof AuthenticatedProcurementMaterialRequestsMyRequestsRoute
   '/inventory/items': typeof AuthenticatedInventoryItemsIndexRoute
+  '/procurement/material-requests': typeof AuthenticatedProcurementMaterialRequestsIndexRoute
   '/inventory/items/$id': typeof AuthenticatedInventoryItemsIdIndexRoute
 }
 export interface FileRoutesById {
@@ -353,7 +380,10 @@ export interface FileRoutesById {
   '/_authenticated/users/': typeof AuthenticatedUsersIndexRoute
   '/_authenticated/work-centers/': typeof AuthenticatedWorkCentersIndexRoute
   '/_authenticated/inventory/items/add': typeof AuthenticatedInventoryItemsAddRoute
+  '/_authenticated/procurement/material-requests/add': typeof AuthenticatedProcurementMaterialRequestsAddRoute
+  '/_authenticated/procurement/material-requests/my-requests': typeof AuthenticatedProcurementMaterialRequestsMyRequestsRoute
   '/_authenticated/inventory/items/': typeof AuthenticatedInventoryItemsIndexRoute
+  '/_authenticated/procurement/material-requests/': typeof AuthenticatedProcurementMaterialRequestsIndexRoute
   '/_authenticated/inventory/items/$id/': typeof AuthenticatedInventoryItemsIdIndexRoute
 }
 export interface FileRouteTypes {
@@ -392,7 +422,10 @@ export interface FileRouteTypes {
     | '/users'
     | '/work-centers'
     | '/inventory/items/add'
+    | '/procurement/material-requests/add'
+    | '/procurement/material-requests/my-requests'
     | '/inventory/items'
+    | '/procurement/material-requests'
     | '/inventory/items/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -428,7 +461,10 @@ export interface FileRouteTypes {
     | '/users'
     | '/work-centers'
     | '/inventory/items/add'
+    | '/procurement/material-requests/add'
+    | '/procurement/material-requests/my-requests'
     | '/inventory/items'
+    | '/procurement/material-requests'
     | '/inventory/items/$id'
   id:
     | '__root__'
@@ -466,7 +502,10 @@ export interface FileRouteTypes {
     | '/_authenticated/users/'
     | '/_authenticated/work-centers/'
     | '/_authenticated/inventory/items/add'
+    | '/_authenticated/procurement/material-requests/add'
+    | '/_authenticated/procurement/material-requests/my-requests'
     | '/_authenticated/inventory/items/'
+    | '/_authenticated/procurement/material-requests/'
     | '/_authenticated/inventory/items/$id/'
   fileRoutesById: FileRoutesById
 }
@@ -718,11 +757,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/procurement/material-requests/': {
+      id: '/_authenticated/procurement/material-requests/'
+      path: '/procurement/material-requests'
+      fullPath: '/procurement/material-requests'
+      preLoaderRoute: typeof AuthenticatedProcurementMaterialRequestsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/inventory/items/': {
       id: '/_authenticated/inventory/items/'
       path: '/inventory/items'
       fullPath: '/inventory/items'
       preLoaderRoute: typeof AuthenticatedInventoryItemsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/procurement/material-requests/my-requests': {
+      id: '/_authenticated/procurement/material-requests/my-requests'
+      path: '/procurement/material-requests/my-requests'
+      fullPath: '/procurement/material-requests/my-requests'
+      preLoaderRoute: typeof AuthenticatedProcurementMaterialRequestsMyRequestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/procurement/material-requests/add': {
+      id: '/_authenticated/procurement/material-requests/add'
+      path: '/procurement/material-requests/add'
+      fullPath: '/procurement/material-requests/add'
+      preLoaderRoute: typeof AuthenticatedProcurementMaterialRequestsAddRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/inventory/items/add': {
@@ -783,7 +843,10 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedUsersIndexRoute: typeof AuthenticatedUsersIndexRoute
   AuthenticatedWorkCentersIndexRoute: typeof AuthenticatedWorkCentersIndexRoute
   AuthenticatedInventoryItemsAddRoute: typeof AuthenticatedInventoryItemsAddRoute
+  AuthenticatedProcurementMaterialRequestsAddRoute: typeof AuthenticatedProcurementMaterialRequestsAddRoute
+  AuthenticatedProcurementMaterialRequestsMyRequestsRoute: typeof AuthenticatedProcurementMaterialRequestsMyRequestsRoute
   AuthenticatedInventoryItemsIndexRoute: typeof AuthenticatedInventoryItemsIndexRoute
+  AuthenticatedProcurementMaterialRequestsIndexRoute: typeof AuthenticatedProcurementMaterialRequestsIndexRoute
   AuthenticatedInventoryItemsIdIndexRoute: typeof AuthenticatedInventoryItemsIdIndexRoute
 }
 
@@ -807,7 +870,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedUsersIndexRoute: AuthenticatedUsersIndexRoute,
   AuthenticatedWorkCentersIndexRoute: AuthenticatedWorkCentersIndexRoute,
   AuthenticatedInventoryItemsAddRoute: AuthenticatedInventoryItemsAddRoute,
+  AuthenticatedProcurementMaterialRequestsAddRoute:
+    AuthenticatedProcurementMaterialRequestsAddRoute,
+  AuthenticatedProcurementMaterialRequestsMyRequestsRoute:
+    AuthenticatedProcurementMaterialRequestsMyRequestsRoute,
   AuthenticatedInventoryItemsIndexRoute: AuthenticatedInventoryItemsIndexRoute,
+  AuthenticatedProcurementMaterialRequestsIndexRoute:
+    AuthenticatedProcurementMaterialRequestsIndexRoute,
   AuthenticatedInventoryItemsIdIndexRoute:
     AuthenticatedInventoryItemsIdIndexRoute,
 }

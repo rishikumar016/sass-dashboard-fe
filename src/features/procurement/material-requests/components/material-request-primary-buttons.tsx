@@ -1,0 +1,27 @@
+import { Plus, FileText } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { Button } from '@/components/ui/button'
+import { Can } from '@/components/auth/can'
+
+export function MaterialRequestPrimaryButtons() {
+  return (
+    <div className='flex gap-2'>
+      <Can permission='material_request:read'>
+        <Button variant='outline' className='space-x-1' asChild>
+          <Link to='/procurement/material-requests/my-requests'>
+            <span>My Requests</span>
+            <FileText size={18} />
+          </Link>
+        </Button>
+      </Can>
+      <Can permission='material_request:create'>
+        <Button className='space-x-1' asChild>
+          <Link to='/procurement/material-requests/add'>
+            <span>Create Request</span>
+            <Plus size={18} />
+          </Link>
+        </Button>
+      </Can>
+    </div>
+  )
+}

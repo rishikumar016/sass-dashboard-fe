@@ -7,9 +7,10 @@ import { DialogHandler } from '@/components/dialog/dialog-handler'
 import { UserRegistrationExample } from '@/components/stepper-form/examples'
 import { ArtifactMoldManagement } from '@/features/artifact-molds/ui'
 import {ReorderManagementPage} from '@/features/inventory/reorder'
+import { MaterialRequests } from '@/features/procurement/material-requests'
 
 export const Route = createFileRoute('/_authenticated/test/')({
-  component: ReorderManagementPage
+  component: MaterialRequests
 })
 
 function RouteComponent() {
