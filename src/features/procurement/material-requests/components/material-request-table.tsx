@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import {
   type SortingState,
   type VisibilityState,
+  type ExpandedState,
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
   getFilteredRowModel,
@@ -11,6 +13,7 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
+import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -42,7 +45,7 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [sorting, setSorting] = useState<SortingState>([])
-
+  const [expanded, setExpanded] = useState<ExpandedState>({})
   const {
     columnFilters,
     onColumnFiltersChange,
@@ -71,6 +74,7 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
       rowSelection,
       columnFilters,
       columnVisibility,
+      expanded,
     },
     enableRowSelection: true,
     onPaginationChange,
@@ -78,6 +82,8 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnVisibilityChange: setColumnVisibility,
+    onExpandedChange: setExpanded,
+    getExpandedRowModel: getExpandedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -129,7 +135,7 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
           },
         ]}
       >
-        <DataTableBulkActions table={table} />
+        {/* <DataTableBulkActions table={table} /> */}
       </DataTableToolbar>
 
       <div className='overflow-hidden rounded-md border'>
@@ -161,27 +167,115 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className='group/row'
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cn(
-                        'group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                        cell.column.columnDef.meta?.className,
-                        cell.column.columnDef.meta?.tdClassName
-                      )}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                <>
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && 'selected'}
+                    className='group/row'
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          'group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                          cell.column.columnDef.meta?.className,
+                          cell.column.columnDef.meta?.tdClassName
+                        )}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {row.getIsExpanded() && (
+                    <TableRow className='hover:bg-transparent'>
+                      <TableCell colSpan={columns.length} className='bg-muted/50 p-4'>
+                        <div className='space-y-4'>
+                          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+                            <div>
+                              <dt className='text-sm font-medium text-muted-foreground'>
+                                Department
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.department?.name || '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-sm font-medium text-muted-foreground'>
+                                Requested By
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.requested_by_user?.full_name || '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-sm font-medium text-muted-foreground'>
+                                Items Count
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.items?.length || 0} {row.original.items?.length === 1 ? 'item' : 'items'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-sm font-medium text-muted-foreground'>
+                                Requested Date
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.requested_date
+                                  ? format(new Date(row.original.requested_date), 'PPP')
+                                  : '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-sm font-medium text-muted-foreground'>
+                                Fulfillment Progress
+                              </dt>
+                              <dd className='mt-1'>
+                                <div className='flex items-center gap-2'>
+                                  <div className='h-2 w-24 overflow-hidden rounded-full bg-muted'>
+                                    <div
+                                      className='h-full bg-primary transition-all'
+                                      style={{ width: `${row.original.fulfillment_percent || 0}%` }}
+                                    />
+                                  </div>
+                                  <span className='text-sm tabular-nums'>
+                                    {row.original.fulfillment_percent || 0}%
+                                  </span>
+                                </div>
+                              </dd>
+                            </div>
+                          </div>
+                          {row.original.description && (
+                            <div>
+                              <dt className='text-sm font-medium text-muted-foreground'>
+                                Description
+                              </dt>
+                              <dd className='mt-1 text-sm text-muted-foreground'>
+                                {row.original.description}
+                              </dd>
+                            </div>
+                          )}
+                          <div className='flex items-center gap-2 pt-2'>
+                            <span className='text-sm font-medium text-muted-foreground'>
+                              Quick Actions:
+                            </span>
+                            <div className='flex gap-2'>
+                              <button className='text-sm text-primary hover:underline'>
+                                View Full Details
+                              </button>
+                              <span className='text-muted-foreground'>•</span>
+                              <button className='text-sm text-primary hover:underline'>
+                                Export PDF
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </>
               ))
             ) : (
               <TableRow>

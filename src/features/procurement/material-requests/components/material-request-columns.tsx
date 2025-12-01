@@ -1,8 +1,9 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { format } from 'date-fns'
-import { Flame } from 'lucide-react'
+import { Flame, ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
@@ -34,32 +35,56 @@ interface MaterialRequest {
 
 export const materialRequestColumns: ColumnDef<MaterialRequest>[] = [
   {
-    id: 'select',
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && 'indeterminate')
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label='Select all'
-        className='translate-y-0.5'
-      />
-    ),
+    id: 'expander',
+    header: () => null,
     cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label='Select row'
-        className='translate-y-0.5'
-      />
+      <Button
+        variant='ghost'
+        size='sm'
+        onClick={() => row.toggleExpanded()}
+        className='h-8 w-8 p-0'
+      >
+        {row.getIsExpanded() ? (
+          <ChevronDown className='h-4 w-4' />
+        ) : (
+          <ChevronRight className='h-4 w-4' />
+        )}
+        <span className='sr-only'>Toggle row expanded</span>
+      </Button>
     ),
     enableSorting: false,
     enableHiding: false,
     meta: {
-      className: cn('max-md:sticky start-0 z-10 rounded-tl-[inherit]'),
+      className: 'w-12',
     },
   },
+  // {
+  //   id: 'select',
+  //   header: ({ table }) => (
+  //     <Checkbox
+  //       checked={
+  //         table.getIsAllPageRowsSelected() ||
+  //         (table.getIsSomePageRowsSelected() && 'indeterminate')
+  //       }
+  //       onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+  //       aria-label='Select all'
+  //       className='translate-y-0.5'
+  //     />
+  //   ),
+  //   cell: ({ row }) => (
+  //     <Checkbox
+  //       checked={row.getIsSelected()}
+  //       onCheckedChange={(value) => row.toggleSelected(!!value)}
+  //       aria-label='Select row'
+  //       className='translate-y-0.5'
+  //     />
+  //   ),
+  //   enableSorting: false,
+  //   enableHiding: false,
+  //   meta: {
+  //     className: cn('max-md:sticky start-0 z-10'),
+  //   },
+  // },
   {
     accessorKey: 'request_number',
     id: 'request_number',
@@ -166,70 +191,6 @@ export const materialRequestColumns: ColumnDef<MaterialRequest>[] = [
           )}
         </div>
       )
-    },
-  },
-  {
-    accessorKey: 'fulfillment_percent',
-    id: 'fulfillment_percent',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Fulfillment' />
-    ),
-    cell: ({ row }) => {
-      const percent = (row.getValue('fulfillment_percent') as number) || 0
-      return (
-        <div className='flex items-center gap-2'>
-          <div className='h-2 w-20 overflow-hidden rounded-full bg-muted'>
-            <div
-              className='h-full bg-primary transition-all'
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-          <span className='text-xs text-muted-foreground tabular-nums'>
-            {percent}%
-          </span>
-        </div>
-      )
-    },
-    meta: { className: 'w-32' },
-  },
-  {
-    accessorKey: 'department',
-    id: 'department',
-    accessorFn: (row) => row.department?.name,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Department' />
-    ),
-    cell: ({ row }) => {
-      const departmentName = row.original.department?.name
-      return <span className='text-sm'>{departmentName || '-'}</span>
-    },
-  },
-  {
-    accessorKey: 'items',
-    id: 'items',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Items' />
-    ),
-    cell: ({ row }) => {
-      const itemCount = row.original.items?.length || 0
-      return (
-        <span className='text-sm text-muted-foreground'>
-          {itemCount} {itemCount === 1 ? 'item' : 'items'}
-        </span>
-      )
-    },
-    enableSorting: false,
-  },
-  {
-    accessorKey: 'requested_date',
-    id: 'requested_date',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Requested' />
-    ),
-    cell: ({ row }) => {
-      const date = row.getValue('requested_date') as string
-      if (!date) return '-'
-      return format(new Date(date), 'dd MMM yyyy')
     },
   },
   {
