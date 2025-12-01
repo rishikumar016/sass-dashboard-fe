@@ -1,4 +1,6 @@
+import { z } from 'zod'
 import { getRouteApi } from '@tanstack/react-router'
+import { stockSchema } from '@/routes/_authenticated/inventory/stock'
 import {
   Package,
   ArrowLeftRight,
@@ -27,19 +29,15 @@ const route = getRouteApi('/_authenticated/inventory/stock')
 export function StockManagement() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  const activeTab = search.tab ?? 'overview'
+  type TabValue = z.infer<typeof stockSchema>['tab']
+
+  const activeTab: TabValue = search.tab ?? 'overview'
 
   const handleTabChange = (value: string) => {
     navigate({
       search: (prev) => ({
         ...prev,
-        tab: value as
-          | 'overview'
-          | 'movement'
-          | 'transfer'
-          | 'adjustment'
-          | 'history'
-          | 'current',
+        tab: value as TabValue,
       }),
     })
   }
