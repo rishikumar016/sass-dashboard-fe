@@ -8,7 +8,7 @@ export function MaterialRequestPrimaryButtons() {
     <div className='flex gap-2'>
       <Can permission='material_request:read'>
         <Button variant='outline' className='space-x-1' asChild>
-          <Link to='/procurement/material-requests/my-requests'>
+          <Link to='/procurement/material-request/my-requests'>
             <span>My Requests</span>
             <FileText size={18} />
           </Link>
@@ -16,7 +16,7 @@ export function MaterialRequestPrimaryButtons() {
       </Can>
       <Can permission='material_request:create'>
         <Button className='space-x-1' asChild>
-          <Link to='/procurement/material-requests/add'>
+          <Link to='/procurement/material-request/add'>
             <span>Create Request</span>
             <Plus size={18} />
           </Link>

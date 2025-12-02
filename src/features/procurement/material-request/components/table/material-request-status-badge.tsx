@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { getStatusBadgeClass } from '../data/constants'
+import { getStatusBadgeClass } from '../../constant'
 
 interface MaterialRequestStatusBadgeProps {
   status: string

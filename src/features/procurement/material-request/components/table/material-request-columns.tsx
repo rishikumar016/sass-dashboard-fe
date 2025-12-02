@@ -1,39 +1,18 @@
-import { type ColumnDef } from '@tanstack/react-table'
 import { format } from 'date-fns'
+import { type ColumnDef } from '@tanstack/react-table'
+import { ModelsMaterialRequest } from 'client'
 import { Flame, ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
-import { MaterialRequestStatusBadge } from './material-request-status-badge'
-import { MaterialRequestPriorityBadge } from './material-request-priority-badge'
-import { MaterialRequestTypeBadge } from './material-request-type-badge'
 import { DataTableRowActions } from './data-table-row-actions'
+import { MaterialRequestPriorityBadge } from './material-request-priority-badge'
+import { MaterialRequestStatusBadge } from './material-request-status-badge'
+import { MaterialRequestTypeBadge } from './material-request-type-badge'
 
-// Mock type - replace with actual type from client
-interface MaterialRequest {
-  id: string
-  request_number: string
-  title: string
-  status: string
-  priority: string
-  type: string
-  required_by_date: string
-  requested_date: string
-  fulfillment_percent: number
-  department?: {
-    name: string
-  }
-  requested_by_user?: {
-    full_name: string
-  }
-  is_urgent?: boolean
-  items?: Array<{ id: string }>
-}
-
-export const materialRequestColumns: ColumnDef<MaterialRequest>[] = [
+export const materialRequestColumns: ColumnDef<ModelsMaterialRequest>[] = [
   {
     id: 'expander',
     header: () => null,
@@ -153,9 +132,7 @@ export const materialRequestColumns: ColumnDef<MaterialRequest>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Type' />
     ),
-    cell: ({ row }) => (
-      <MaterialRequestTypeBadge type={row.getValue('type')} />
-    ),
+    cell: ({ row }) => <MaterialRequestTypeBadge type={row.getValue('type')} />,
     filterFn: (row, _id, value) => {
       const filters = value as string[] | undefined
       if (!filters || filters.length === 0) return true
@@ -173,19 +150,24 @@ export const materialRequestColumns: ColumnDef<MaterialRequest>[] = [
     cell: ({ row }) => {
       const date = row.getValue('required_by_date') as string
       if (!date) return '-'
-      
+
       const requiredDate = new Date(date)
       const today = new Date()
-      const isOverdue = requiredDate < today && 
+      const isOverdue =
+        requiredDate < today &&
+        row.original.status &&
         !['FULFILLED', 'CANCELLED'].includes(row.original.status)
-      
+
       return (
         <div className='flex items-center gap-2'>
-          <span className={cn(isOverdue && 'text-rose-600 font-medium')}>
+          <span className={cn(isOverdue && 'font-medium text-rose-600')}>
             {format(requiredDate, 'dd MMM yyyy')}
           </span>
           {isOverdue && (
-            <Badge variant='outline' className='bg-rose-500/15 text-rose-600 border-rose-500/30'>
+            <Badge
+              variant='outline'
+              className='border-rose-500/30 bg-rose-500/15 text-rose-600'
+            >
               OVERDUE
             </Badge>
           )}

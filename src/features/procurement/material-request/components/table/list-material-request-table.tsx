@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { format } from 'date-fns'
 import {
   type SortingState,
   type VisibilityState,
@@ -13,7 +14,6 @@ import {
   getSortedRowModel,
   useReactTable,
 } from '@tanstack/react-table'
-import { format } from 'date-fns'
 import { cn } from '@/lib/utils'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -24,14 +24,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
-import { DataTableBulkActions } from './data-table-bulk-actions'
-import { materialRequestColumns as columns } from './material-request-columns'
+import { DataTableToolbar } from '@/components/data-table'
 import {
   MATERIAL_REQUEST_STATUSES,
   MATERIAL_REQUEST_PRIORITIES,
   MATERIAL_REQUEST_TYPES,
-} from '../data/constants'
+} from '../../constant'
+import { materialRequestColumns as columns } from './material-request-columns'
 
 type MaterialRequest = any // Replace with actual type
 
@@ -41,7 +40,11 @@ type DataTableProps = {
   navigate: NavigateFn
 }
 
-export function MaterialRequestTable({ data, search, navigate }: DataTableProps) {
+export function MaterialRequestTable({
+  data,
+  search,
+  navigate,
+}: DataTableProps) {
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [sorting, setSorting] = useState<SortingState>([])
@@ -134,9 +137,7 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
             })),
           },
         ]}
-      >
-        {/* <DataTableBulkActions table={table} /> */}
-      </DataTableToolbar>
+      />
 
       <div className='overflow-hidden rounded-md border'>
         <Table>
@@ -191,11 +192,14 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
                   </TableRow>
                   {row.getIsExpanded() && (
                     <TableRow className='hover:bg-transparent'>
-                      <TableCell colSpan={columns.length} className='bg-muted/50 p-4'>
+                      <TableCell
+                        colSpan={columns.length}
+                        className='bg-muted/50 p-4'
+                      >
                         <div className='space-y-4'>
                           <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
                             <div>
-                              <dt className='text-sm font-medium text-muted-foreground'>
+                              <dt className='text-muted-foreground text-sm font-medium'>
                                 Department
                               </dt>
                               <dd className='mt-1 text-sm'>
@@ -203,41 +207,50 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
                               </dd>
                             </div>
                             <div>
-                              <dt className='text-sm font-medium text-muted-foreground'>
+                              <dt className='text-muted-foreground text-sm font-medium'>
                                 Requested By
                               </dt>
                               <dd className='mt-1 text-sm'>
-                                {row.original.requested_by_user?.full_name || '-'}
+                                {row.original.requested_by_user?.full_name ||
+                                  '-'}
                               </dd>
                             </div>
                             <div>
-                              <dt className='text-sm font-medium text-muted-foreground'>
+                              <dt className='text-muted-foreground text-sm font-medium'>
                                 Items Count
                               </dt>
                               <dd className='mt-1 text-sm'>
-                                {row.original.items?.length || 0} {row.original.items?.length === 1 ? 'item' : 'items'}
+                                {row.original.items?.length || 0}{' '}
+                                {row.original.items?.length === 1
+                                  ? 'item'
+                                  : 'items'}
                               </dd>
                             </div>
                             <div>
-                              <dt className='text-sm font-medium text-muted-foreground'>
+                              <dt className='text-muted-foreground text-sm font-medium'>
                                 Requested Date
                               </dt>
                               <dd className='mt-1 text-sm'>
                                 {row.original.requested_date
-                                  ? format(new Date(row.original.requested_date), 'PPP')
+                                  ? format(
+                                      new Date(row.original.requested_date),
+                                      'PPP'
+                                    )
                                   : '-'}
                               </dd>
                             </div>
                             <div>
-                              <dt className='text-sm font-medium text-muted-foreground'>
+                              <dt className='text-muted-foreground text-sm font-medium'>
                                 Fulfillment Progress
                               </dt>
                               <dd className='mt-1'>
                                 <div className='flex items-center gap-2'>
-                                  <div className='h-2 w-24 overflow-hidden rounded-full bg-muted'>
+                                  <div className='bg-muted h-2 w-24 overflow-hidden rounded-full'>
                                     <div
-                                      className='h-full bg-primary transition-all'
-                                      style={{ width: `${row.original.fulfillment_percent || 0}%` }}
+                                      className='bg-primary h-full transition-all'
+                                      style={{
+                                        width: `${row.original.fulfillment_percent || 0}%`,
+                                      }}
                                     />
                                   </div>
                                   <span className='text-sm tabular-nums'>
@@ -249,24 +262,24 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
                           </div>
                           {row.original.description && (
                             <div>
-                              <dt className='text-sm font-medium text-muted-foreground'>
+                              <dt className='text-muted-foreground text-sm font-medium'>
                                 Description
                               </dt>
-                              <dd className='mt-1 text-sm text-muted-foreground'>
+                              <dd className='text-muted-foreground mt-1 text-sm'>
                                 {row.original.description}
                               </dd>
                             </div>
                           )}
                           <div className='flex items-center gap-2 pt-2'>
-                            <span className='text-sm font-medium text-muted-foreground'>
+                            <span className='text-muted-foreground text-sm font-medium'>
                               Quick Actions:
                             </span>
                             <div className='flex gap-2'>
-                              <button className='text-sm text-primary hover:underline'>
+                              <button className='text-primary text-sm hover:underline'>
                                 View Full Details
                               </button>
                               <span className='text-muted-foreground'>•</span>
-                              <button className='text-sm text-primary hover:underline'>
+                              <button className='text-primary text-sm hover:underline'>
                                 Export PDF
                               </button>
                             </div>
@@ -290,8 +303,6 @@ export function MaterialRequestTable({ data, search, navigate }: DataTableProps)
           </TableBody>
         </Table>
       </div>
-
-      <DataTablePagination table={table} />
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { createItemsHooks } from './modules/items'
 import { createLocationsHooks } from './modules/locations'
 import { createStockHooks } from './modules/stock'
 import { createReorderHooks } from './modules/reorder'
+import { createProcurementHooks } from './modules/procurement'
 
 export function useApi() {
   const queryClient = useQueryClient()
@@ -20,6 +21,7 @@ export function useApi() {
     ...createLocationsHooks(queryClient),
     ...createStockHooks(queryClient),
     ...createReorderHooks(queryClient),
+    ...createProcurementHooks(queryClient),
   }
 }
 

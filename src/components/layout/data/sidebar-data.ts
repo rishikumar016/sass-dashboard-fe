@@ -146,6 +146,21 @@ export const sidebarData: SidebarData = {
           icon: ClipboardList,
           items: [
             {
+              title: 'Material Requests',
+              url: '/procurement/material-request',
+              icon: FileText,
+            },
+            {
+              title: 'RFQs',
+              url: '/procurement/rfqs',
+              icon: FileText,
+            },
+            {
+              title: 'Quotations',
+              url: '/procurement/quotations',
+              icon: ClipboardList,
+            },
+            {
               title: 'Purchase Orders',
               url: '/procurement/purchase-orders',
               icon: ClipboardList,
