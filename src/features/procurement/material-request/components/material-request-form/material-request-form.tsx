@@ -102,70 +102,75 @@ function getMaterialRequestFormDefaults(
 
 const MATERIAL_REQUEST_FORM_STEPS = (
   isEdit: boolean
-): StepConfig<MaterialRequestFormValues>[] => [
-  {
-    id: 'basic-info',
-    title: 'Basic Information',
-    description: 'Request details & classification',
-    fields: [
-      'title',
-      'description',
-      'type',
-      'priority',
-      'is_urgent',
-      'requested_by_user_id',
-    ],
-    content: (form) => (
-      <MaterialRequestFormAccordion defaultValue={['basic-information']}>
-        <BasicInformationSection form={form} isEdit={isEdit} />
-      </MaterialRequestFormAccordion>
-    ),
-  },
-  {
-    id: 'items',
-    title: 'Items',
-    description: 'Materials needed',
-    fields: ['items'],
-    content: (form) => (
-      <MaterialRequestFormAccordion defaultValue={['items']}>
-        <MaterialRequestItemsSection form={form} />
-      </MaterialRequestFormAccordion>
-    ),
-  },
-  {
-    id: 'scheduling',
-    title: 'Scheduling',
-    description: 'Dates & department info',
-    fields: [
-      'requested_date',
-      'required_by_date',
-      'department_id',
-      'work_order_id',
-    ],
-    content: (form) => (
-      <MaterialRequestFormAccordion defaultValue={['scheduling']}>
-        <SchedulingSection form={form} />
-      </MaterialRequestFormAccordion>
-    ),
-  },
-  {
-    id: 'additional',
-    title: 'Additional Details',
-    description: 'Budget & notes',
-    fields: [
-      'cost_center',
-      'budget_reference',
-      'project_code',
-      'internal_notes',
-      'remarks',
-    ],
-    content: (form) => (
-      <MaterialRequestFormAccordion defaultValue={['additional-details']}>
-        <AdditionalDetailsSection form={form} />
-      </MaterialRequestFormAccordion>
-    ),
-  },
-]
+): StepConfig<MaterialRequestFormValues>[] => {
+  const steps: StepConfig<MaterialRequestFormValues>[] = [
+    {
+      id: 'basic-info',
+      title: 'Basic Information',
+      description: 'Request details & classification',
+      fields: [
+        'title',
+        'description',
+        'type',
+        'priority',
+        'is_urgent',
+        'requested_by_user_id',
+      ],
+      content: (form) => (
+        <MaterialRequestFormAccordion defaultValue={['basic-information']}>
+          <BasicInformationSection form={form} isEdit={isEdit} />
+        </MaterialRequestFormAccordion>
+      ),
+    },
+    {
+      id: 'items',
+      title: 'Items',
+      description: 'Materials needed',
+      fields: ['items'],
+      content: (form) => (
+        <MaterialRequestFormAccordion defaultValue={['items']}>
+          <MaterialRequestItemsSection form={form} />
+        </MaterialRequestFormAccordion>
+      ),
+    },
+    {
+      id: 'scheduling',
+      title: 'Scheduling',
+      description: 'Dates & department info',
+      fields: [
+        'requested_date',
+        'required_by_date',
+        'department_id',
+        'work_order_id',
+      ],
+      content: (form) => (
+        <MaterialRequestFormAccordion defaultValue={['scheduling']}>
+          <SchedulingSection form={form} />
+        </MaterialRequestFormAccordion>
+      ),
+    },
+    {
+      id: 'additional',
+      title: 'Additional Details',
+      description: 'Budget & notes',
+      fields: [
+        'cost_center',
+        'budget_reference',
+        'project_code',
+        'internal_notes',
+        'remarks',
+      ],
+      content: (form) => (
+        <MaterialRequestFormAccordion defaultValue={['additional-details']}>
+          <AdditionalDetailsSection form={form} />
+        </MaterialRequestFormAccordion>
+      ),
+    },
+  ]
+
+  // On Edit mode, filter out items step
+  return isEdit ? steps.filter((step) => step.id !== 'items') : steps
+}
 
 export function MaterialRequestForm({
   materialRequest,
