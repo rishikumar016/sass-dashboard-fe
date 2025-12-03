@@ -14,6 +14,7 @@ import { ListMaterialRequest } from './components/table/list-material-request'
 import { MyListMaterialRequest } from './components/table/my-list-material-request'
 import { PendingMaterialRequest } from './components/table/pending-material-request'
 import { UrgentMaterialRequest } from './components/table/urgent-material-request'
+import { MaterialRequestPrimaryButtons } from './components/table/material-request-primary-buttons'
 
 const route = getRouteApi('/_authenticated/procurement/material-request/')
 
@@ -58,6 +59,7 @@ export function MaterialRequests() {
                   procurement workflows.
                 </p>
               </div>
+              <MaterialRequestPrimaryButtons />
             </div>
           </div>
 

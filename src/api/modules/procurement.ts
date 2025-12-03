@@ -1,24 +1,21 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import {
-  deleteInventoryItemsByIdMutation,
-  getInventoryItemsQueryKey,
-  getInventoryReorderAlertsPendingQueryKey,
-  getInventoryReportsLowStockOptions,
-  getInventoryReportsLowStockQueryKey,
   getProcurementMaterialRequestsOptions,
   getProcurementMaterialRequestsPendingOptions,
   getProcurementMaterialRequestsPendingQueryKey,
   getProcurementMaterialRequestsQueryKey,
   getProcurementMaterialRequestsDashboardOptions,
   getProcurementMaterialRequestsDashboardQueryKey,
-  postInventoryItemsMutation,
-  postInventoryReorderAlertsByIdResolveMutation,
   getProcurementMaterialRequestsOverdueOptions,
   getProcurementMaterialRequestsOverdueQueryKey,
   getProcurementMaterialRequestsMyRequestsOptions,
   getProcurementMaterialRequestsMyRequestsQueryKey,
   getProcurementMaterialRequestsUrgentOptions,
   getProcurementMaterialRequestsUrgentQueryKey,
+  postProcurementMaterialRequestsMutation,
+  putProcurementMaterialRequestsByIdMutation,
+  getProcurementMaterialRequestsByIdOptions,
+  getProcurementMaterialRequestsByIdQueryKey,
 } from 'client/@tanstack/react-query.gen'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -86,85 +83,63 @@ export function createProcurementHooks(
       })
     },
 
-    // RESOLVE REORDER ALERT BY ID
-    useResolveReorderAlert: () => {
+    // GET MATERIAL REQUEST STATISTICS DASHBOARD
+    useMaterialRequestById: (id: string) => {
+      return useQuery({
+        ...getProcurementMaterialRequestsByIdOptions({
+          path: {
+            id,
+          },
+        }),
+        queryKey: getProcurementMaterialRequestsByIdQueryKey({
+          path: {
+            id,
+          },
+        }),
+      })
+    },
+
+    // CREATE MATERIAL REQUEST
+    useCreateMaterialRequest: () => {
+      const user = useAuthStore((state) => state.auth.user)
+      if (!user) {
+        throw new Error('User not found')
+      }
       return useMutation({
-        ...postInventoryReorderAlertsByIdResolveMutation(),
+        ...postProcurementMaterialRequestsMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
-            queryKey: getInventoryReorderAlertsPendingQueryKey(),
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsMyRequestsQueryKey({
+              query: {
+                user_id: user.id ?? '',
+              },
+            }),
           })
         },
       })
     },
 
-    // GET LOW STOCK REPORT
-    useLowStockReport: () => {
-      return useQuery({
-        ...getInventoryReportsLowStockOptions(),
-        queryKey: getInventoryReportsLowStockQueryKey(),
-      })
-    },
-
-    // CREATE NEW ITEM
-    useCreateItem: () => {
+    // UPDATE MATERIAL REQUEST
+    useUpdateMaterialRequest: () => {
+      const user = useAuthStore((state) => state.auth.user)
+      if (!user) {
+        throw new Error('User not found')
+      }
       return useMutation({
-        ...postInventoryItemsMutation(),
-        // onMutate: async (newCategory, context) => {
-        //   await context.client.cancelQueries({
-        //     queryKey: getInventoryCategoriesQueryKey(),
-        //   })
-
-        //   const previousCategories = context.client.getQueryData(
-        //     getInventoryCategoriesQueryKey()
-        //   )
-
-        //   // Optimistically update with proper structure
-        //   context.client.setQueryData(
-        //     getInventoryCategoriesQueryKey(),
-        //     (old: GetInventoryCategoriesResponse) => {
-        //       if (!old?.data || !Array.isArray(old.data)) return old
-
-        //       // Create optimistic category with temporary ID
-        //       const optimisticCategory = {
-        //         ...newCategory.body,
-        //         id: `temp-${Date.now()}`, // Temporary ID
-        //         created_at: new Date().toISOString(),
-        //         updated_at: new Date().toISOString(),
-        //       }
-
-        //       return {
-        //         ...old,
-        //         data: [...old.data, optimisticCategory],
-        //       }
-        //     }
-        //   )
-
-        //   return { previousCategories }
-        // },
-        // onError: (_, __, onMutateResult, context) => {
-        //   // Restore the full structure, not just the array
-        //   if (onMutateResult?.previousCategories) {
-        //     context.client.setQueryData(
-        //       getInventoryCategoriesQueryKey(),
-        //       onMutateResult.previousCategories
-        //     )
-        //   }
-        // },
-        // onSettled: (_, __, ___, ____, context) =>
-        //   context.client.invalidateQueries({
-        //     queryKey: getInventoryCategoriesQueryKey(),
-        //   }),
-      })
-    },
-
-    // DELETE ITEM BY ID
-    useDeleteItem: () => {
-      return useMutation({
-        ...deleteInventoryItemsByIdMutation(),
+        ...putProcurementMaterialRequestsByIdMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
-            queryKey: getInventoryItemsQueryKey(),
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsMyRequestsQueryKey({
+              query: {
+                user_id: user.id ?? '',
+              },
+            }),
           })
         },
       })
