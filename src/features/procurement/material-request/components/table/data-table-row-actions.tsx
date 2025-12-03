@@ -1,5 +1,6 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { Row } from '@tanstack/react-table'
+import { ModelsMaterialRequest } from 'client'
 import { MoreHorizontal, Edit, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,20 +12,23 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
 
-interface DataTableRowActionsProps<TData> {
-  row: Row<TData>
+interface DataTableRowActionsProps {
+  row: Row<ModelsMaterialRequest>
 }
 
 const route = getRouteApi('/_authenticated/procurement/material-request/')
 
-export function DataTableRowActions<TData>({
-  row,
-}: DataTableRowActionsProps<TData>) {
-  const request = row.original as any
+export function DataTableRowActions({ row }: DataTableRowActionsProps) {
+  const request = row.original
 
   const search = route.useSearch()
 
   const editMaterialRequestUrl = `/procurement/material-request/${request.id}?tab=${search.tab}`
+
+  // there will no actions for pending requests because the request is pending for approval
+  if (search.tab === 'pending-requests') {
+    return null
+  }
 
   return (
     <Can permissions={['material_request:update', 'material_request:delete']}>

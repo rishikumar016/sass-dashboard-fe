@@ -1,7 +1,7 @@
 import { format } from 'date-fns'
 import { type ColumnDef } from '@tanstack/react-table'
 import { ModelsMaterialRequest } from 'client'
-import { Flame, ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -73,7 +73,7 @@ export const materialRequestColumns: ColumnDef<ModelsMaterialRequest>[] = [
     cell: ({ row }) => (
       <div className='flex items-center gap-2'>
         {row.original.is_urgent && (
-          <Flame size={16} className='shrink-0 text-rose-600' />
+          <div className='h-2 w-2 animate-pulse rounded-full bg-rose-600' />
         )}
         <span className='font-mono text-sm font-medium'>
           {row.getValue('request_number')}
