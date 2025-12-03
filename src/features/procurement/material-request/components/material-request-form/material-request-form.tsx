@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
-import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
@@ -179,9 +178,11 @@ export function MaterialRequestForm({
   allowStepNavigation = true,
 }: MaterialRequestFormProps) {
   const isEdit = mode === 'edit' && !!materialRequest
+
   const { useCreateMaterialRequest, useUpdateMaterialRequest } = useApi()
   const { mutateAsync: createMaterialRequest, isPending: isCreating } =
     useCreateMaterialRequest()
+
   const { mutateAsync: updateMaterialRequest, isPending: isUpdating } =
     useUpdateMaterialRequest()
 
@@ -221,6 +222,14 @@ export function MaterialRequestForm({
       ...payload,
       work_order_id: undefined,
       items: undefined,
+      requested_date: undefined,
+      department_id: undefined,
+
+      // Convert date string (YYYY-MM-DD) to RFC3339 format (YYYY-MM-DDTHH:MM:SSZ)
+      // e.g., "2025-12-04" -> "2025-12-04T00:00:00Z"
+      required_by_date: payload.required_by_date
+        ? `${payload.required_by_date}T00:00:00Z`
+        : undefined,
     }
 
     if (isEdit && materialRequest?.id) {
