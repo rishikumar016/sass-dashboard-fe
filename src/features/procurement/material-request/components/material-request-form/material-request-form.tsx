@@ -14,6 +14,7 @@ import {
   zServicesCreateMaterialRequestDto,
   zServicesUpdateMaterialRequestDto,
 } from 'client/zod.gen'
+import { useAuthStore } from '@/stores/auth-store'
 import { Form } from '@/components/ui/form'
 import { StepConfig, StepperForm } from '@/components/stepper-form'
 import {
@@ -41,14 +42,18 @@ const defaultMaterialRequestValues: ServicesCreateMaterialRequestDto = {
   type: 'PRODUCTION',
   priority: 'MEDIUM',
   requested_by_user_id: '',
+  // default to today's date
   requested_date: new Date().toISOString().split('T')[0],
-  required_by_date: '',
+  // default to tomorrow's date
+  required_by_date: new Date(new Date().setDate(new Date().getDate() + 1))
+    .toISOString()
+    .split('T')[0],
   is_urgent: false,
-  department_id: '',
+  department_id: undefined,
   cost_center: '',
   budget_reference: '',
   project_code: '',
-  work_order_id: '',
+  work_order_id: undefined,
   internal_notes: '',
   remarks: '',
   items: [],
@@ -196,20 +201,39 @@ export function MaterialRequestForm({
   const steps = useMemo(() => MATERIAL_REQUEST_FORM_STEPS(isEdit), [isEdit])
 
   const handleSubmit = async (values: MaterialRequestFormValues) => {
+    const user = useAuthStore.getState().auth.user
+    if (!user) {
+      throw new Error('User not found')
+    }
+
+    const payload = {
+      ...values,
+      requested_by_user_id: user.id,
+    }
+
+    // remove work_order_id and items also from the payload
+    const updatePayload = {
+      ...payload,
+      work_order_id: undefined,
+      items: undefined,
+    }
+
     if (isEdit && materialRequest?.id) {
       await updateMaterialRequest({
         path: {
           id: materialRequest.id,
         },
-        body: values as ServicesUpdateMaterialRequestDto,
+        body: updatePayload as ServicesUpdateMaterialRequestDto,
       })
     } else {
       await createMaterialRequest({
-        body: values as ServicesCreateMaterialRequestDto,
+        body: payload as ServicesCreateMaterialRequestDto,
       })
     }
 
-    form.reset(getMaterialRequestFormDefaults(isEdit ? materialRequest : undefined))
+    form.reset(
+      getMaterialRequestFormDefaults(isEdit ? materialRequest : undefined)
+    )
     onSuccess?.()
   }
 

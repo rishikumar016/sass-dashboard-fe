@@ -204,7 +204,7 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
   const addItem = () => {
     append({
       item_id: '',
-      quantity_requested: 0,
+      quantity_requested: 1,
       unit_of_measure: 'kg',
       estimated_cost: null,
       purpose: '',
