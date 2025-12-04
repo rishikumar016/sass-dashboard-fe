@@ -21,6 +21,7 @@ import {
   postProcurementMaterialRequestsByIdApproveMutation,
   postProcurementMaterialRequestsByIdRejectMutation,
   postProcurementMaterialRequestsByIdCancelMutation,
+  postProcurementMaterialRequestsByIdItemsByItemIdIssueMutation,
 } from 'client/@tanstack/react-query.gen'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -64,6 +65,22 @@ export function createProcurementHooks(
       })
     },
 
+    // GET MATERIAL REQUEST BY ID
+    useMaterialRequestById: (id: string) => {
+      return useQuery({
+        ...getProcurementMaterialRequestsByIdOptions({
+          path: {
+            id,
+          },
+        }),
+        queryKey: getProcurementMaterialRequestsByIdQueryKey({
+          path: {
+            id,
+          },
+        }),
+      })
+    },
+
     // GET URGENT MATERIAL REQUESTS
     useUrgentMaterialRequests: () => {
       return useQuery({
@@ -89,7 +106,7 @@ export function createProcurementHooks(
     },
 
     // GET MATERIAL REQUEST STATISTICS DASHBOARD
-    useMaterialRequestById: (id: string) => {
+    useMaterialRequestItemsById: (id: string) => {
       return useQuery({
         ...getProcurementMaterialRequestsByIdOptions({
           path: {
@@ -155,6 +172,18 @@ export function createProcurementHooks(
     useCancelMaterialRequest: () => {
       return useMutation({
         ...postProcurementMaterialRequestsByIdCancelMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // ISSUE QUANTITY TO MATERIAL REQUEST ITEM
+    useIssueQuantity: () => {
+      return useMutation({
+        ...postProcurementMaterialRequestsByIdItemsByItemIdIssueMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getProcurementMaterialRequestsQueryKey(),

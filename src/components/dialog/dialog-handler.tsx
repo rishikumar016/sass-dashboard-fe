@@ -14,6 +14,7 @@ import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-im
 import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
 import { ResolveAlertDialog } from '@/features/inventory/reorder/components/resolve-alert-dialog'
 import { ResolveMaterialStatusDialog } from '@/features/procurement/material-request/components/resolve-material-status-dialog'
+import { IssueQuantityDialog } from '@/features/procurement/material-request/items/components/issue-quantity-dialog'
 
 export type DialogType =
   | 'deleteDialog'
@@ -32,6 +33,7 @@ export type DialogType =
   | 'historyFilter'
   | 'resolveAlert'
   | 'resolveMaterialStatus'
+  | 'issueQuantity'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{
     dialogId?: string
@@ -56,6 +58,7 @@ const dialogContentComponents: DialogContentComponents = {
   historyFilter: HistoryFilterDialog,
   resolveAlert: ResolveAlertDialog,
   resolveMaterialStatus: ResolveMaterialStatusDialog,
+  issueQuantity: IssueQuantityDialog,
 }
 
 export const DialogHandler = () => {

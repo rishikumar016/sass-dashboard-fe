@@ -10,6 +10,7 @@ import {
   Check,
   XCircle,
   X,
+  Eye,
 } from 'lucide-react'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
@@ -66,13 +67,13 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   // there will no actions for rejected, cancelled, and approved requests
-  if (
-    request.status === 'REJECTED' ||
-    request.status === 'CANCELLED' ||
-    request.status === 'APPROVED'
-  ) {
-    return null
-  }
+  // if (
+  //   request.status === 'REJECTED' ||
+  //   request.status === 'CANCELLED' ||
+  //   request.status === 'APPROVED'
+  // ) {
+  //   return null
+  // }
 
   return (
     <Can permissions={['material_request:update', 'material_request:delete']}>
@@ -107,6 +108,19 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
                 </DropdownMenuItem>
               </Can>
             )}
+
+            <Can permission='material_request:read'>
+              <DropdownMenuItem asChild>
+                <Link
+                  to='/procurement/material-request/$id/items'
+                  params={{ id: request.id ?? '' }}
+                  search={(prev) => ({ ...prev })}
+                >
+                  <Eye className='mr-2 h-4 w-4' />
+                  View Items
+                </Link>
+              </DropdownMenuItem>
+            </Can>
             <DropdownMenuSeparator
               className={request.status === 'PENDING' ? 'hidden' : ''}
             />
