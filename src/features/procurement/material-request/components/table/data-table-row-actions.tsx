@@ -1,7 +1,17 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { Row } from '@tanstack/react-table'
+import { useApi } from '@/api'
 import { ModelsMaterialRequest } from 'client'
-import { MoreHorizontal, Edit, Trash2 } from 'lucide-react'
+import {
+  MoreHorizontal,
+  Edit,
+  Trash2,
+  Send,
+  Check,
+  XCircle,
+  X,
+} from 'lucide-react'
+import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -20,13 +30,47 @@ const route = getRouteApi('/_authenticated/procurement/material-request/')
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const request = row.original
-
+  const { openDialog } = useDialog()
   const search = route.useSearch()
+
+  const { useDeleteMaterialRequest, useSubmitMaterialRequestForApproval } =
+    useApi()
 
   const editMaterialRequestUrl = `/procurement/material-request/${request.id}?tab=${search.tab}`
 
-  // there will no actions for pending requests because the request is pending for approval
-  if (search.tab === 'pending-requests') {
+  const { mutateAsync: deleteMaterialRequest } = useDeleteMaterialRequest()
+
+  const { mutateAsync: submitMaterialRequestForApproval } =
+    useSubmitMaterialRequestForApproval()
+
+  const handleDeleteMaterialRequest = async () => {
+    await deleteMaterialRequest({
+      path: {
+        id: request.id ?? '',
+      },
+    })
+  }
+
+  const handleSubmitMaterialRequestForApproval = async () => {
+    await submitMaterialRequestForApproval({
+      path: {
+        id: request.id ?? '',
+      },
+    })
+  }
+
+  const handleResolveMaterialStatus = (
+    status: 'APPROVED' | 'REJECTED' | 'CANCELLED'
+  ) => {
+    openDialog('resolveMaterialStatus', { data: request, status })
+  }
+
+  // there will no actions for rejected, cancelled, and approved requests
+  if (
+    request.status === 'REJECTED' ||
+    request.status === 'CANCELLED' ||
+    request.status === 'APPROVED'
+  ) {
     return null
   }
 
@@ -63,20 +107,63 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
                 </DropdownMenuItem>
               </Can>
             )}
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator
+              className={request.status === 'PENDING' ? 'hidden' : ''}
+            />
 
-            {/* {!['FULFILLED', 'CANCELLED'].includes(request.status) && (
-              <Can permission='material_request:cancel'>
-                <DropdownMenuItem className='text-orange-600'>
-                  <XCircle className='mr-2 h-4 w-4' />
-                  Cancel
+            {request.status === 'DRAFT' && (
+              <Can permission='material_request:submit'>
+                <DropdownMenuItem
+                  onClick={handleSubmitMaterialRequestForApproval}
+                >
+                  <Send className='mr-2 h-4 w-4' />
+                  Submit
                 </DropdownMenuItem>
               </Can>
-            )} */}
+            )}
+
+            {request.status === 'PENDING' && (
+              <>
+                <Can permission='material_request:approve'>
+                  <DropdownMenuItem
+                    onClick={() => handleResolveMaterialStatus('APPROVED')}
+                    className='text-green-600'
+                  >
+                    <Check className='mr-2 h-4 w-4' />
+                    Approve
+                  </DropdownMenuItem>
+                </Can>
+                <Can permission='material_request:reject'>
+                  <DropdownMenuItem
+                    className='text-red-500'
+                    onClick={() => handleResolveMaterialStatus('REJECTED')}
+                  >
+                    <X className='mr-2 h-4 w-4' />
+                    Reject
+                  </DropdownMenuItem>
+                </Can>
+                <Can permission='material_request:cancel'>
+                  <DropdownMenuItem
+                    className='text-orange-600'
+                    onClick={() => handleResolveMaterialStatus('CANCELLED')}
+                  >
+                    <XCircle className='mr-2 h-4 w-4' />
+                    Cancel
+                  </DropdownMenuItem>
+                </Can>
+              </>
+            )}
+
+            <DropdownMenuSeparator
+              className={request.status === 'PENDING' ? 'hidden' : ''}
+            />
 
             {request.status === 'DRAFT' && (
               <Can permission='material_request:delete'>
-                <DropdownMenuItem className='text-destructive'>
+                <DropdownMenuItem
+                  className='text-red-500'
+                  onClick={handleDeleteMaterialRequest}
+                >
                   <Trash2 className='mr-2 h-4 w-4' />
                   Delete
                 </DropdownMenuItem>

@@ -16,6 +16,11 @@ import {
   putProcurementMaterialRequestsByIdMutation,
   getProcurementMaterialRequestsByIdOptions,
   getProcurementMaterialRequestsByIdQueryKey,
+  deleteProcurementMaterialRequestsByIdMutation,
+  postProcurementMaterialRequestsByIdSubmitMutation,
+  postProcurementMaterialRequestsByIdApproveMutation,
+  postProcurementMaterialRequestsByIdRejectMutation,
+  postProcurementMaterialRequestsByIdCancelMutation,
 } from 'client/@tanstack/react-query.gen'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -117,6 +122,66 @@ export function createProcurementHooks(
                 user_id: user.id ?? '',
               },
             }),
+          })
+        },
+      })
+    },
+
+    // APPROVE MATERIAL REQUEST
+    useApproveMaterialRequest: () => {
+      return useMutation({
+        ...postProcurementMaterialRequestsByIdApproveMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // REJECT MATERIAL REQUEST
+    useRejectMaterialRequest: () => {
+      return useMutation({
+        ...postProcurementMaterialRequestsByIdRejectMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // CANCEL MATERIAL REQUEST
+    useCancelMaterialRequest: () => {
+      return useMutation({
+        ...postProcurementMaterialRequestsByIdCancelMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // DELETE MATERIAL REQUEST
+    useDeleteMaterialRequest: () => {
+      return useMutation({
+        ...deleteProcurementMaterialRequestsByIdMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // SUBMIT MATERIAL REQUEST FOR APPROVAL
+    useSubmitMaterialRequestForApproval: () => {
+      return useMutation({
+        ...postProcurementMaterialRequestsByIdSubmitMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
           })
         },
       })

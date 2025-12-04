@@ -13,6 +13,7 @@ import { UsersActionDialog } from '@/features/users/components/users-action-dial
 import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-import-dialog'
 import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
 import { ResolveAlertDialog } from '@/features/inventory/reorder/components/resolve-alert-dialog'
+import { ResolveMaterialStatusDialog } from '@/features/procurement/material-request/components/resolve-material-status-dialog'
 
 export type DialogType =
   | 'deleteDialog'
@@ -30,6 +31,7 @@ export type DialogType =
   | 'locationsEdit'
   | 'historyFilter'
   | 'resolveAlert'
+  | 'resolveMaterialStatus'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{
     dialogId?: string
@@ -53,6 +55,7 @@ const dialogContentComponents: DialogContentComponents = {
   locationsEdit: LocationsActionDialog,
   historyFilter: HistoryFilterDialog,
   resolveAlert: ResolveAlertDialog,
+  resolveMaterialStatus: ResolveMaterialStatusDialog,
 }
 
 export const DialogHandler = () => {
