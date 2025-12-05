@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
+import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
@@ -11,7 +12,10 @@ import {
 } from 'client'
 import {
   zServicesCreateMaterialRequestDto,
+  zServicesCreateMaterialRequestItemDto,
   zServicesUpdateMaterialRequestDto,
+  zModelsMaterialRequestType,
+  zModelsMaterialRequestPriority,
 } from 'client/zod.gen'
 import { useAuthStore } from '@/stores/auth-store'
 import { Form } from '@/components/ui/form'
@@ -20,7 +24,6 @@ import {
   BasicInformationSection,
   MaterialRequestItemsSection,
   SchedulingSection,
-  AdditionalDetailsSection,
   MaterialRequestFormAccordion,
 } from './sections'
 
@@ -31,8 +34,16 @@ type MaterialRequestFormProps = {
   allowStepNavigation?: boolean
 }
 
+const zModifiedSchema = zServicesCreateMaterialRequestDto.extend({
+  title: z.string().min(1, { message: 'Title is required' }),
+  // items should be an array and minimum one item is required
+  items: z
+    .array(zServicesCreateMaterialRequestItemDto)
+    .min(1, { message: 'At least one item is required' }),
+})
+
 export type MaterialRequestFormValues =
-  | ServicesCreateMaterialRequestDto
+  | z.infer<typeof zModifiedSchema>
   | ServicesUpdateMaterialRequestDto
 
 const defaultMaterialRequestValues: ServicesCreateMaterialRequestDto = {
@@ -68,8 +79,9 @@ function getMaterialRequestFormDefaults(
   return {
     title: materialRequest.title || '',
     description: materialRequest.description || '',
-    type: materialRequest.type || 'PRODUCTION',
-    priority: materialRequest.priority || 'MEDIUM',
+    type: zModelsMaterialRequestType.enum.PRODUCTION || 'PRODUCTION',
+    priority: zModelsMaterialRequestPriority.enum.MEDIUM || 'MEDIUM',
+
     requested_by_user_id: materialRequest.requested_by_user_id || '',
     requested_date: materialRequest.requested_date
       ? new Date(materialRequest.requested_date).toISOString().split('T')[0]
@@ -90,7 +102,7 @@ function getMaterialRequestFormDefaults(
         item_id: item.item_id || '',
         quantity_requested: item.quantity_requested || 0,
         unit_of_measure: item.unit_of_measure || '',
-        estimated_cost: item.estimated_cost || null,
+        estimated_cost: undefined,
         purpose: item.purpose || '',
         justification: item.justification || '',
         notes: item.notes || '',
@@ -144,27 +156,27 @@ const MATERIAL_REQUEST_FORM_STEPS = (
       ],
       content: (form) => (
         <MaterialRequestFormAccordion defaultValue={['scheduling']}>
-          <SchedulingSection form={form} />
+          <SchedulingSection form={form} isEdit={isEdit} />
         </MaterialRequestFormAccordion>
       ),
     },
-    {
-      id: 'additional',
-      title: 'Additional Details',
-      description: 'Budget & notes',
-      fields: [
-        'cost_center',
-        'budget_reference',
-        'project_code',
-        'internal_notes',
-        'remarks',
-      ],
-      content: (form) => (
-        <MaterialRequestFormAccordion defaultValue={['additional-details']}>
-          <AdditionalDetailsSection form={form} />
-        </MaterialRequestFormAccordion>
-      ),
-    },
+    // {
+    //   id: 'additional',
+    //   title: 'Additional Details',
+    //   description: 'Budget & notes',
+    //   fields: [
+    //     'cost_center',
+    //     'budget_reference',
+    //     'project_code',
+    //     'internal_notes',
+    //     'remarks',
+    //   ],
+    //   content: (form) => (
+    //     <MaterialRequestFormAccordion defaultValue={['additional-details']}>
+    //       <AdditionalDetailsSection form={form} />
+    //     </MaterialRequestFormAccordion>
+    //   ),
+    // },
   ]
 
   // On Edit mode, filter out items step
@@ -193,9 +205,7 @@ export function MaterialRequestForm({
 
   const form = useForm<MaterialRequestFormValues>({
     resolver: zodResolver(
-      isEdit
-        ? zServicesUpdateMaterialRequestDto
-        : zServicesCreateMaterialRequestDto
+      isEdit ? zServicesUpdateMaterialRequestDto : zModifiedSchema
     ),
     defaultValues,
   })

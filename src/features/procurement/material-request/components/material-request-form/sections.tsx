@@ -226,6 +226,15 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
                 <Plus className='mr-2 h-4 w-4' />
                 Add First Item
               </Button>
+
+              {'items' in form.formState.errors &&
+              form.formState.errors.items &&
+              typeof form.formState.errors.items === 'object' &&
+              'message' in form.formState.errors.items ? (
+                <div className='py-2 text-red-500'>
+                  {String(form.formState.errors.items.message)}
+                </div>
+              ) : null}
             </div>
           ) : (
             <>
@@ -302,7 +311,7 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
                         )}
                       />
 
-                      <FormField
+                      {/* <FormField
                         control={form.control}
                         name={`items.${index}.unit_of_measure`}
                         render={({ field }) => (
@@ -331,9 +340,9 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
                             <FormMessage />
                           </FormItem>
                         )}
-                      />
+                      /> */}
 
-                      <FormField
+                      {/* <FormField
                         control={form.control}
                         name={`items.${index}.estimated_cost`}
                         render={({ field }) => (
@@ -366,11 +375,11 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
                             <FormMessage />
                           </FormItem>
                         )}
-                      />
+                      /> */}
                     </div>
 
                     <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
-                      <FormField
+                      {/* <FormField
                         control={form.control}
                         name={`items.${index}.purpose`}
                         render={({ field }) => (
@@ -390,9 +399,9 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
                             <FormMessage />
                           </FormItem>
                         )}
-                      />
+                      /> */}
 
-                      <FormField
+                      {/* <FormField
                         control={form.control}
                         name={`items.${index}.preferred_vendor_id`}
                         render={({ field }) => (
@@ -419,7 +428,7 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
                             <FormMessage />
                           </FormItem>
                         )}
-                      />
+                      /> */}
                     </div>
 
                     <FormField
@@ -487,7 +496,10 @@ export function MaterialRequestItemsSection({ form }: SectionProps) {
   )
 }
 
-export function SchedulingSection({ form }: SectionProps) {
+export function SchedulingSection({
+  form,
+  isEdit,
+}: SectionProps & { isEdit?: boolean }) {
   const { useDepartments } = useApi()
   const { data: departmentsData, isLoading: departmentsLoading } =
     useDepartments()
@@ -503,16 +515,13 @@ export function SchedulingSection({ form }: SectionProps) {
       <AccordionContent>
         <div className='space-y-4 py-4'>
           <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
-            <FormField
+            {/* <FormField
               control={form.control}
               name='requested_date'
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
                     Requested Date
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
                   </FormLabel>
                   <FormControl>
                     <Input type='date' {...field} />
@@ -520,7 +529,7 @@ export function SchedulingSection({ form }: SectionProps) {
                   <FormMessage />
                 </FormItem>
               )}
-            />
+            /> */}
 
             <FormField
               control={form.control}
@@ -540,7 +549,7 @@ export function SchedulingSection({ form }: SectionProps) {
               control={form.control}
               name='department_id'
               render={({ field }) => (
-                <FormItem>
+                <FormItem className={isEdit ? 'hidden' : ''}>
                   <FormLabel>
                     Department
                     <span className='text-muted-foreground ml-1 text-xs'>
@@ -574,7 +583,7 @@ export function SchedulingSection({ form }: SectionProps) {
               control={form.control}
               name='work_order_id'
               render={({ field }) => (
-                <FormItem>
+                <FormItem className={isEdit ? 'hidden' : ''}>
                   <FormLabel>
                     Work Order ID
                     <span className='text-muted-foreground ml-1 text-xs'>
