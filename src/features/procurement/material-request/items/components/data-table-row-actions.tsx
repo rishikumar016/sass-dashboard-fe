@@ -1,9 +1,10 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
-import { getRouteApi, Link } from '@tanstack/react-router'
+import { getRouteApi } from '@tanstack/react-router'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
 import { ModelsMaterialRequestItem } from 'client'
 import { Trash2, Package, Edit } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
@@ -50,22 +51,31 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
 
     deleteItem({
       path: {
-        id: item.id,
+        id: item.item_id,
       },
     })
   }
 
-  const editItemUrl = `/inventory/items/${item.id}?type=edit`
+  const handleEditItem = () => {
+    openDialog('materialRequestItemsEdit', {
+      item,
+      mode: 'edit',
+      materialRequestId: id ?? '',
+    })
+  }
 
   return (
     <Can permissions={['material_request:update', 'material_request:delete']}>
       <div className='flex items-center gap-2'>
-        <Link to={editItemUrl}>
-          <Button variant='ghost' size='icon' className='h-8 w-8'>
-            <Edit className='h-4 w-4' />
-            <span className='sr-only'>Edit item</span>
-          </Button>
-        </Link>
+        <Button
+          variant='ghost'
+          size='icon'
+          className='h-8 w-8'
+          onClick={handleEditItem}
+        >
+          <Edit className='h-4 w-4' />
+          <span className='sr-only'>Edit item</span>
+        </Button>
 
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
@@ -89,23 +99,44 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               Issue quantity
             </DropdownMenuItem>
 
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator
+              className={cn(
+                // @ts-expect-error - TODO: fix this
+                materialRequestItemsData?.data?.status !== 'DRAFT' && 'hidden'
+              )}
+            />
 
-            <Link to={editItemUrl}>
-              <DropdownMenuItem>
+            <div
+              className={cn(
+                // @ts-expect-error - TODO: fix this
+                materialRequestItemsData?.data?.status !== 'DRAFT' && 'hidden'
+              )}
+            >
+              <DropdownMenuItem
+                onClick={handleEditItem}
+                // @ts-expect-error - TODO: fix this
+                disabled={materialRequestItemsData?.data?.status !== 'DRAFT'}
+              >
                 <Edit className='mr-2 h-4 w-4' />
                 Edit item
               </DropdownMenuItem>
-            </Link>
 
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={handleDeleteItem}
-              className='text-red-600 focus:text-red-600'
-            >
-              <Trash2 className='mr-2 h-4 w-4' />
-              Delete
-            </DropdownMenuItem>
+              <DropdownMenuSeparator
+                className={cn(
+                  // @ts-expect-error - TODO: fix this
+                  materialRequestItemsData?.data?.status !== 'DRAFT' && 'hidden'
+                )}
+              />
+              <DropdownMenuItem
+                onClick={handleDeleteItem}
+                className='text-red-600 focus:text-red-600'
+                // @ts-expect-error - TODO: fix this
+                disabled={materialRequestItemsData?.data?.status !== 'DRAFT'}
+              >
+                <Trash2 className='mr-2 h-4 w-4' />
+                Delete
+              </DropdownMenuItem>
+            </div>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

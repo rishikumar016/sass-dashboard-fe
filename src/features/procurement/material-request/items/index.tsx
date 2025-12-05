@@ -14,7 +14,7 @@ import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { ItemsPrimaryButtons } from './components/items-primary-buttons'
+import { MaterialRequestItemsPrimaryButtons } from './components/items-primary-buttons'
 import { ItemsTable } from './components/items-table'
 
 const route = getRouteApi(
@@ -71,7 +71,7 @@ export function MaterialRequestItems() {
                   Manage the items for the material request here.
                 </p>
               </div>
-              <ItemsPrimaryButtons />
+              <MaterialRequestItemsPrimaryButtons />
             </div>
             <ItemsTable data={items} search={search} navigate={navigate} />
           </>

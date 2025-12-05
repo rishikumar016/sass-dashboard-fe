@@ -15,6 +15,7 @@ import { UsersDeleteDialog } from '@/features/users/components/users-delete-dial
 import { ResolveAlertDialog } from '@/features/inventory/reorder/components/resolve-alert-dialog'
 import { ResolveMaterialStatusDialog } from '@/features/procurement/material-request/components/resolve-material-status-dialog'
 import { IssueQuantityDialog } from '@/features/procurement/material-request/items/components/issue-quantity-dialog'
+import { MaterialRequestItemsFormDialog } from '@/features/procurement/material-request/items/components/material-request-item-dialog'
 
 export type DialogType =
   | 'deleteDialog'
@@ -34,6 +35,8 @@ export type DialogType =
   | 'resolveAlert'
   | 'resolveMaterialStatus'
   | 'issueQuantity'
+  | 'materialRequestItemsAdd'
+  | 'materialRequestItemsEdit'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{
     dialogId?: string
@@ -59,6 +62,8 @@ const dialogContentComponents: DialogContentComponents = {
   resolveAlert: ResolveAlertDialog,
   resolveMaterialStatus: ResolveMaterialStatusDialog,
   issueQuantity: IssueQuantityDialog,
+  materialRequestItemsAdd: MaterialRequestItemsFormDialog,
+  materialRequestItemsEdit: MaterialRequestItemsFormDialog,
 }
 
 export const DialogHandler = () => {

@@ -122,7 +122,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
               </DropdownMenuItem>
             </Can>
             <DropdownMenuSeparator
-              className={request.status === 'PENDING' ? 'hidden' : ''}
+              className={request.status !== 'DRAFT' ? 'hidden' : ''}
             />
 
             {request.status === 'DRAFT' && (
@@ -169,7 +169,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             )}
 
             <DropdownMenuSeparator
-              className={request.status === 'PENDING' ? 'hidden' : ''}
+              className={request.status !== 'DRAFT' ? 'hidden' : ''}
             />
 
             {request.status === 'DRAFT' && (

@@ -22,6 +22,9 @@ import {
   postProcurementMaterialRequestsByIdRejectMutation,
   postProcurementMaterialRequestsByIdCancelMutation,
   postProcurementMaterialRequestsByIdItemsByItemIdIssueMutation,
+  postProcurementMaterialRequestsByIdItemsMutation,
+  putProcurementMaterialRequestsByIdItemsByItemIdMutation,
+  deleteProcurementMaterialRequestsByIdItemsByItemIdMutation,
 } from 'client/@tanstack/react-query.gen'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -184,6 +187,42 @@ export function createProcurementHooks(
     useIssueQuantity: () => {
       return useMutation({
         ...postProcurementMaterialRequestsByIdItemsByItemIdIssueMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // CREATE MATERIAL REQUEST ITEM
+    useCreateMaterialRequestItem: () => {
+      return useMutation({
+        ...postProcurementMaterialRequestsByIdItemsMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // UPDATE MATERIAL REQUEST ITEM
+    useUpdateMaterialRequestItem: () => {
+      return useMutation({
+        ...putProcurementMaterialRequestsByIdItemsByItemIdMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementMaterialRequestsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // DELETE MATERIAL REQUEST ITEM
+    useDeleteMaterialRequestItem: () => {
+      return useMutation({
+        ...deleteProcurementMaterialRequestsByIdItemsByItemIdMutation(),
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getProcurementMaterialRequestsQueryKey(),
