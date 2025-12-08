@@ -14,7 +14,9 @@ import { RfqStatusBadge } from './rfq-status-badge'
 import { RfqTypeBadge } from './rfq-type-badge'
 
 // create the type from the zod schema
-type Rfq = z.infer<typeof zPostProcurementRfqsData>['body']
+type Rfq = z.infer<typeof zPostProcurementRfqsData>['body'] & {
+  id: string
+}
 
 export const rfqListColumns: ColumnDef<Rfq>[] = [
   {
@@ -49,12 +51,6 @@ export const rfqListColumns: ColumnDef<Rfq>[] = [
     ),
     cell: ({ row }) => (
       <div className='flex items-center gap-2'>
-        {row.original.priority === 'HIGH' && (
-          <div className='h-2 w-2 animate-pulse rounded-full bg-orange-600' />
-        )}
-        {row.original.type === 'URGENT' && (
-          <div className='h-2 w-2 animate-pulse rounded-full bg-rose-600' />
-        )}
         <span className='font-mono text-sm font-medium'>
           {row.getValue('rfq_number')}
         </span>
@@ -158,8 +154,8 @@ export const rfqListColumns: ColumnDef<Rfq>[] = [
     meta: { className: 'w-48' },
   },
 
-  // {
-  //   id: 'actions',
-  //   cell: DataTableRowActions,
-  // },
+  {
+    id: 'actions',
+    cell: DataTableRowActions,
+  },
 ]

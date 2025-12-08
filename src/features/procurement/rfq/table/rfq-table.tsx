@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { z } from 'zod'
 import { format } from 'date-fns'
 import {
@@ -35,7 +35,9 @@ import {
 import { rfqListColumns as columns } from './rfq-list-column'
 
 // create the type from the zod schema and extend the user model
-type Rfq = z.infer<typeof zPostProcurementRfqsData>['body']
+type Rfq = z.infer<typeof zPostProcurementRfqsData>['body'] & {
+  id: string
+}
 
 type DataTableProps = {
   data: Rfq[]
@@ -167,9 +169,8 @@ export function RfqTable({ data, search, navigate }: DataTableProps) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <>
+                <Fragment key={row.id}>
                   <TableRow
-                    key={row.id}
                     data-state={row.getIsSelected() && 'selected'}
                     className='group/row'
                   >
@@ -303,7 +304,7 @@ export function RfqTable({ data, search, navigate }: DataTableProps) {
                       </TableCell>
                     </TableRow>
                   )}
-                </>
+                </Fragment>
               ))
             ) : (
               <TableRow>

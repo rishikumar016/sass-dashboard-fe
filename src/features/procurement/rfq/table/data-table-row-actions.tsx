@@ -1,7 +1,9 @@
+import { z } from 'zod'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
 import { ModelsMaterialRequest } from 'client'
+import { zPostProcurementRfqsData } from 'client/zod.gen'
 import {
   MoreHorizontal,
   Edit,
@@ -23,11 +25,15 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
 
-interface DataTableRowActionsProps {
-  row: Row<ModelsMaterialRequest>
+type ModelsRfq = z.infer<typeof zPostProcurementRfqsData>['body'] & {
+  id: string
 }
 
-const route = getRouteApi('/_authenticated/procurement/material-request/')
+interface DataTableRowActionsProps {
+  row: Row<ModelsRfq>
+}
+
+const route = getRouteApi('/_authenticated/procurement/rfqs/')
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const request = row.original
@@ -36,8 +42,6 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
 
   const { useDeleteMaterialRequest, useSubmitMaterialRequestForApproval } =
     useApi()
-
-  const editMaterialRequestUrl = `/procurement/material-request/${request.id}?tab=${search.tab}`
 
   const { mutateAsync: deleteMaterialRequest } = useDeleteMaterialRequest()
 
@@ -66,26 +70,19 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     openDialog('resolveMaterialStatus', { data: request, status })
   }
 
-  // there will no actions for rejected, cancelled, and approved requests
-  // if (
-  //   request.status === 'REJECTED' ||
-  //   request.status === 'CANCELLED' ||
-  //   request.status === 'APPROVED'
-  // ) {
-  //   return null
-  // }
-
   return (
     <Can permissions={['material_request:update', 'material_request:delete']}>
       <div className='flex justify-end gap-2'>
-        {request.status === 'DRAFT' && (
-          <Link to={editMaterialRequestUrl}>
-            <Button variant='ghost' size='icon' className='h-8 w-8'>
-              <Edit className='h-4 w-4' />
-              <span className='sr-only'>Edit material request</span>
-            </Button>
-          </Link>
-        )}
+        <Link
+          to='/procurement/rfqs/$id'
+          params={{ id: request.id ?? '' }}
+          search={(prev) => ({ ...prev })}
+        >
+          <Button variant='ghost' size='icon' className='h-8 w-8'>
+            <Edit className='h-4 w-4' />
+            <span className='sr-only'>Edit RFQ</span>
+          </Button>
+        </Link>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -98,21 +95,23 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align='end' className='w-40'>
-            {request.status === 'DRAFT' && (
-              <Can permission='material_request:update'>
-                <DropdownMenuItem asChild>
-                  <Link to={editMaterialRequestUrl}>
-                    <Edit className='mr-2 h-4 w-4' />
-                    Edit
-                  </Link>
-                </DropdownMenuItem>
-              </Can>
-            )}
-
-            <Can permission='material_request:read'>
+            <Can permission='rfq:update'>
               <DropdownMenuItem asChild>
                 <Link
-                  to='/procurement/material-request/$id/items'
+                  to='/procurement/rfqs/$id'
+                  params={{ id: request.id ?? '' }}
+                  search={(prev) => ({ ...prev })}
+                >
+                  <Edit className='mr-2 h-4 w-4' />
+                  Edit
+                </Link>
+              </DropdownMenuItem>
+            </Can>
+
+            <Can permission='rfq:read'>
+              <DropdownMenuItem asChild>
+                <Link
+                  to='/procurement/rfqs/$id/items'
                   params={{ id: request.id ?? '' }}
                   search={(prev) => ({ ...prev })}
                 >
@@ -121,68 +120,13 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
                 </Link>
               </DropdownMenuItem>
             </Can>
-            <DropdownMenuSeparator
-              className={request.status !== 'DRAFT' ? 'hidden' : ''}
-            />
 
-            {request.status === 'DRAFT' && (
-              <Can permission='material_request:submit'>
-                <DropdownMenuItem
-                  onClick={handleSubmitMaterialRequestForApproval}
-                >
-                  <Send className='mr-2 h-4 w-4' />
-                  Submit
-                </DropdownMenuItem>
-              </Can>
-            )}
-
-            {request.status === 'PENDING' && (
-              <>
-                <Can permission='material_request:approve'>
-                  <DropdownMenuItem
-                    onClick={() => handleResolveMaterialStatus('APPROVED')}
-                    className='text-green-600'
-                  >
-                    <Check className='mr-2 h-4 w-4' />
-                    Approve
-                  </DropdownMenuItem>
-                </Can>
-                <Can permission='material_request:reject'>
-                  <DropdownMenuItem
-                    className='text-red-500'
-                    onClick={() => handleResolveMaterialStatus('REJECTED')}
-                  >
-                    <X className='mr-2 h-4 w-4' />
-                    Reject
-                  </DropdownMenuItem>
-                </Can>
-                <Can permission='material_request:cancel'>
-                  <DropdownMenuItem
-                    className='text-orange-600'
-                    onClick={() => handleResolveMaterialStatus('CANCELLED')}
-                  >
-                    <XCircle className='mr-2 h-4 w-4' />
-                    Cancel
-                  </DropdownMenuItem>
-                </Can>
-              </>
-            )}
-
-            <DropdownMenuSeparator
-              className={request.status !== 'DRAFT' ? 'hidden' : ''}
-            />
-
-            {request.status === 'DRAFT' && (
-              <Can permission='material_request:delete'>
-                <DropdownMenuItem
-                  className='text-red-500'
-                  onClick={handleDeleteMaterialRequest}
-                >
-                  <Trash2 className='mr-2 h-4 w-4' />
-                  Delete
-                </DropdownMenuItem>
-              </Can>
-            )}
+            <Can permission='rfq:approve'>
+              <DropdownMenuItem className='text-green-600'>
+                <Check className='mr-2 h-4 w-4' />
+                Approve
+              </DropdownMenuItem>
+            </Can>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

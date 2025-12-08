@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getProcurementRfqsByIdOptions,
   getProcurementRfqsByIdQueryKey,
@@ -6,6 +6,9 @@ import {
   getProcurementRfqsDashboardStatsQueryKey,
   getProcurementRfqsOptions,
   getProcurementRfqsQueryKey,
+  postProcurementRfqsMutation,
+  putProcurementRfqsByIdMutation,
+  deleteProcurementRfqsByIdMutation,
 } from 'client/@tanstack/react-query.gen'
 
 export function createRfqsHooks(
@@ -33,6 +36,42 @@ export function createRfqsHooks(
       return useQuery({
         ...getProcurementRfqsByIdOptions({ path: { id } }),
         queryKey: getProcurementRfqsByIdQueryKey({ path: { id } }),
+      })
+    },
+
+    // CREATE RFQ
+    useCreateRfq: () => {
+      return useMutation({
+        ...postProcurementRfqsMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // UPDATE RFQ
+    useUpdateRfq: () => {
+      return useMutation({
+        ...putProcurementRfqsByIdMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // DELETE RFQ
+    useDeleteRfq: () => {
+      return useMutation({
+        ...deleteProcurementRfqsByIdMutation(),
+        onSuccess: () => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+        },
       })
     },
   }

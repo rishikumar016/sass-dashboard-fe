@@ -9,11 +9,13 @@ import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { BelowReorderPointReport } from './components/below-reorder-point-report'
 import { LowStockReport } from './components/low-stock-report'
+import { RFQOverview } from './components/overview'
 import { PendingAlertsReport } from './components/pending-alerts-report'
 import { ReorderActions } from './components/reorder-actions'
 import { ReorderKPICards } from './components/reorder-kpi-cards'
-import { RFQOverview } from './components/overview'
+import { RfqPrimaryButtons } from './components/rfq-primary-buttons'
 import { PendingRfq } from './table/rfq-list'
+
 const route = getRouteApi('/_authenticated/procurement/rfqs/')
 
 export function RFQPage() {
@@ -54,6 +56,7 @@ export function RFQPage() {
                   Create, manage, and evaluate RFQs for procurement.
                 </p>
               </div>
+              <RfqPrimaryButtons />
             </div>
           </div>
 

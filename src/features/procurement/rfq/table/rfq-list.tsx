@@ -16,13 +16,13 @@ export function PendingRfq() {
   const navigate = route.useNavigate()
 
   // create the type from the zod schema
-  type Rfq = z.infer<typeof zPostProcurementRfqsData>['body']
+  type Rfq = z.infer<typeof zPostProcurementRfqsData>['body'] & {
+    id: string
+  }
 
   const rfqs: Rfq[] = Array.isArray(rfqsData?.data)
     ? (rfqsData.data as Rfq[])
     : []
-
-  console.log(rfqs)
 
   return (
     <>
@@ -40,18 +40,14 @@ export function PendingRfq() {
             <div className='flex flex-wrap items-end justify-between gap-2'>
               <div>
                 <h2 className='text-2xl font-bold tracking-tight'>
-                  Pending Material Requests
+                  Pending RFQs
                 </h2>
                 <p className='text-muted-foreground'>
-                  Pending material requests awaiting approval.
+                  Pending RFQs awaiting approval.
                 </p>
               </div>
             </div>
-            <RfqTable
-              data={rfqs}
-              search={search}
-              navigate={navigate}
-            />
+            <RfqTable data={rfqs} search={search} navigate={navigate} />
           </>
         )}
       </Main>
