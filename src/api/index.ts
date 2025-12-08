@@ -8,6 +8,7 @@ import { createLocationsHooks } from './modules/locations'
 import { createStockHooks } from './modules/stock'
 import { createReorderHooks } from './modules/reorder'
 import { createProcurementHooks } from './modules/procurement'
+import { createRfqsHooks } from './modules/rfqs'
 
 export function useApi() {
   const queryClient = useQueryClient()
@@ -22,6 +23,7 @@ export function useApi() {
     ...createStockHooks(queryClient),
     ...createReorderHooks(queryClient),
     ...createProcurementHooks(queryClient),
+    ...createRfqsHooks(queryClient),
   }
 }
 
