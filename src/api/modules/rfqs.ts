@@ -9,7 +9,15 @@ import {
   postProcurementRfqsMutation,
   putProcurementRfqsByIdMutation,
   deleteProcurementRfqsByIdMutation,
+  postProcurementRfqsByIdPublishMutation,
+  postProcurementRfqsByIdCancelMutation,
+  postProcurementRfqsByIdAwardMutation,
+  postProcurementRfqsByIdEvaluateMutation,
+  postProcurementRfqsByIdCompleteEvaluationMutation,
+  postProcurementRfqsByIdCloseMutation,
+  postProcurementRfqsByIdQuotationsReceivedMutation,
 } from 'client/@tanstack/react-query.gen'
+import { useAuthStore } from '@/stores/auth-store'
 
 export function createRfqsHooks(
   queryClient: ReturnType<typeof useQueryClient>
@@ -70,6 +78,111 @@ export function createRfqsHooks(
         onSuccess: () => {
           queryClient.invalidateQueries({
             queryKey: getProcurementRfqsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // PUBLISH RFQ
+    usePublishRfq: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdPublishMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+          })
+        },
+      })
+    },
+
+    // CANCEL RFQ
+    useCancelRfq: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdCancelMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+          })
+        },
+      })
+    },
+
+    // AWARD RFQ
+    useAwardRfq: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdAwardMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+          })
+        },
+      })
+    },
+
+    // START EVALUATION
+    useEvaluateRfq: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdEvaluateMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+          })
+        },
+      })
+    },
+
+    // COMPLETE EVALUATION
+    useCompleteEvaluation: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdCompleteEvaluationMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+          })
+        },
+      })
+    },
+
+    // CLOSE RFQ
+    useCloseRfq: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdCloseMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+          })
+        },
+      })
+    },
+
+    // MARK QUOTATIONS RECEIVED
+    useMarkQuotationsReceived: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdQuotationsReceivedMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsQueryKey(),
+          })
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
           })
         },
       })
