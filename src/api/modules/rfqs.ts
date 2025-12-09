@@ -16,8 +16,10 @@ import {
   postProcurementRfqsByIdCompleteEvaluationMutation,
   postProcurementRfqsByIdCloseMutation,
   postProcurementRfqsByIdQuotationsReceivedMutation,
+  postProcurementRfqsByIdItemsMutation,
+  deleteProcurementRfqItemsByItemIdMutation,
+  putProcurementRfqItemsByItemIdMutation,
 } from 'client/@tanstack/react-query.gen'
-import { useAuthStore } from '@/stores/auth-store'
 
 export function createRfqsHooks(
   queryClient: ReturnType<typeof useQueryClient>
@@ -92,7 +94,9 @@ export function createRfqsHooks(
             queryKey: getProcurementRfqsQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
           })
         },
       })
@@ -107,7 +111,9 @@ export function createRfqsHooks(
             queryKey: getProcurementRfqsQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
           })
         },
       })
@@ -122,7 +128,9 @@ export function createRfqsHooks(
             queryKey: getProcurementRfqsQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
           })
         },
       })
@@ -137,7 +145,9 @@ export function createRfqsHooks(
             queryKey: getProcurementRfqsQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
           })
         },
       })
@@ -152,7 +162,9 @@ export function createRfqsHooks(
             queryKey: getProcurementRfqsQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
           })
         },
       })
@@ -167,7 +179,9 @@ export function createRfqsHooks(
             queryKey: getProcurementRfqsQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
           })
         },
       })
@@ -182,7 +196,51 @@ export function createRfqsHooks(
             queryKey: getProcurementRfqsQueryKey(),
           })
           queryClient.invalidateQueries({
-            queryKey: getProcurementRfqsByIdQueryKey({ path: { id: variables.path.id } }),
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
+          })
+        },
+      })
+    },
+
+    // CREATE RFQ ITEM
+    useCreateRfqItem: () => {
+      return useMutation({
+        ...postProcurementRfqsByIdItemsMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.id },
+            }),
+          })
+        },
+      })
+    },
+
+    // UPDATE RFQ ITEM
+    useUpdateRfqItem: () => {
+      return useMutation({
+        ...putProcurementRfqItemsByItemIdMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.item_id },
+            }),
+          })
+        },
+      })
+    },
+
+    // DELETE RFQ ITEM
+    useDeleteRfqItem: () => {
+      return useMutation({
+        ...deleteProcurementRfqItemsByItemIdMutation(),
+        onSuccess: (_, variables) => {
+          queryClient.invalidateQueries({
+            queryKey: getProcurementRfqsByIdQueryKey({
+              path: { id: variables.path.item_id },
+            }),
           })
         },
       })

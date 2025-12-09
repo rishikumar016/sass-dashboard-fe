@@ -2,11 +2,11 @@ import { Box } from 'lucide-react'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 
-export function MaterialRequestItemsPrimaryButtons() {
+export function RfqItemsPrimaryButtons() {
   const { openDialog } = useDialog()
 
   const handleAddItem = () => {
-    openDialog('materialRequestItemsAdd', { mode: 'add' })
+    openDialog('rfqItemsAdd', { mode: 'add' })
   }
 
   return (

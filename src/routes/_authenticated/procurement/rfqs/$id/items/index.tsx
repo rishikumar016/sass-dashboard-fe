@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { MaterialRequestItems } from '@/features/procurement/material-request/items'
+import { RfqItems } from '@/features/procurement/rfq/components/items'
 
 export const Route = createFileRoute(
   '/_authenticated/procurement/rfqs/$id/items/'
 )({
-  component: MaterialRequestItems,
+  component: RfqItems,
 })

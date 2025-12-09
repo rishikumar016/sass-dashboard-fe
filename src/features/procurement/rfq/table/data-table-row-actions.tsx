@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import { Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
 import { zPostProcurementRfqsData } from 'client/zod.gen'
@@ -15,17 +15,20 @@ import {
   FileCheck,
   XCircle,
   Package,
+  Box,
 } from 'lucide-react'
+import { useAuthStore } from '@/stores/auth-store'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
-import { useAuthStore } from '@/stores/auth-store'
 
 type ModelsRfq = z.infer<typeof zPostProcurementRfqsData>['body'] & {
   id: string
@@ -42,6 +45,7 @@ interface DataTableRowActionsProps {
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const rfq = row.original
+  const router = useRouter()
   const { openDialog } = useDialog()
   const user = useAuthStore((state) => state.auth.user)
 
@@ -73,9 +77,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
 
   // Check if can cancel (not awarded, closed, or already cancelled)
   const canCancel =
-    status !== 'AWARDED' &&
-    status !== 'CLOSED' &&
-    status !== 'CANCELLED'
+    status !== 'AWARDED' && status !== 'CLOSED' && status !== 'CANCELLED'
 
   // Check if can edit (only draft)
   const canEdit = status === 'DRAFT'
@@ -158,6 +160,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       disabled?: boolean
       variant?: 'default' | 'destructive' | 'outline'
       className?: string
+      separator?: boolean
     }> = []
 
     // View action - always available
@@ -167,6 +170,19 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
       onClick: () => {},
       permission: 'rfq:read',
     })
+    // Manage items action - always available
+    actions.push({
+      label: 'Manage Items',
+      icon: <Box className='mr-2 h-4 w-4' />,
+      onClick: () => {
+        router.navigate({
+          to: '/procurement/rfqs/$id/items',
+          params: { id: rfq.id ?? '' },
+        })
+      },
+      permission: 'rfq:read',
+      separator: true,
+    })
 
     // Status-specific actions
     switch (status) {
@@ -175,7 +191,12 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           actions.push({
             label: 'Edit',
             icon: <Edit className='mr-2 h-4 w-4' />,
-            onClick: () => {},
+            onClick: () => {
+              router.navigate({
+                to: '/procurement/rfqs/$id',
+                params: { id: rfq.id ?? '' },
+              })
+            },
             permission: 'rfq:update',
           })
         }
@@ -187,6 +208,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
             permission: 'rfq:publish',
             disabled: isPublishing,
             className: 'text-blue-600',
+            separator: true,
           })
         }
         break
@@ -198,6 +220,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           onClick: handleMarkQuotationsReceived,
           permission: 'rfq:update',
           className: 'text-amber-600',
+          separator: true,
         })
         break
 
@@ -210,6 +233,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           onClick: handleEvaluate,
           permission: 'rfq:evaluate',
           className: 'text-purple-600',
+          separator: true,
         })
         break
 
@@ -220,6 +244,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           onClick: handleCompleteEvaluation,
           permission: 'rfq:evaluate',
           className: 'text-indigo-600',
+          separator: true,
         })
         break
 
@@ -230,6 +255,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           onClick: handleAward,
           permission: 'rfq:award',
           className: 'text-emerald-600',
+          separator: true,
         })
         break
 
@@ -240,6 +266,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           onClick: handleClose,
           permission: 'rfq:update',
           className: 'text-teal-600',
+          separator: true,
         })
         break
     }
@@ -282,8 +309,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           search={(prev) => ({ ...prev })}
         >
           <Button variant='ghost' size='icon' className='h-8 w-8'>
-            <Eye className='h-4 w-4' />
-            <span className='sr-only'>View RFQ</span>
+            <Edit className='h-4 w-4' />
+            <span className='sr-only'>Edit RFQ</span>
           </Button>
         </Link>
 
@@ -298,20 +325,24 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
                 <span className='sr-only'>Open menu</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='w-56'>
+            <DropdownMenuContent align='end' className='w-[200px]'>
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
               {actions.map((action, index) => {
                 // Skip the first action (View) as it's already shown as a button
                 if (index === 0) return null
 
                 const content = (
-                  <DropdownMenuItem
-                    onClick={action.onClick}
-                    disabled={action.disabled}
-                    className={action.className}
-                  >
-                    {action.icon}
-                    {action.label}
-                  </DropdownMenuItem>
+                  <>
+                    <DropdownMenuItem
+                      onClick={action.onClick}
+                      disabled={action.disabled}
+                      className={action.className}
+                    >
+                      {action.icon}
+                      {action.label}
+                    </DropdownMenuItem>
+                    {action.separator && <DropdownMenuSeparator />}
+                  </>
                 )
 
                 if (action.permission) {

@@ -18,6 +18,7 @@ import { IssueQuantityDialog } from '@/features/procurement/material-request/ite
 import { MaterialRequestItemsFormDialog } from '@/features/procurement/material-request/items/components/material-request-item-dialog'
 import { RfqCancelDialog } from '@/features/procurement/rfq/components/rfq-cancel-dialog'
 import { RfqAwardDialog } from '@/features/procurement/rfq/components/rfq-award-dialog'
+import { RfqItemFormDialog } from '@/features/procurement/rfq/components/items/components/rfq-item-dialog'
 
 export type DialogType =
   | 'deleteDialog'
@@ -41,6 +42,8 @@ export type DialogType =
   | 'materialRequestItemsEdit'
   | 'rfqCancel'
   | 'rfqAward'
+  | 'rfqItemsAdd'
+  | 'rfqItemsEdit'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{
     dialogId?: string
@@ -70,6 +73,8 @@ const dialogContentComponents: DialogContentComponents = {
   materialRequestItemsEdit: MaterialRequestItemsFormDialog,
   rfqCancel: RfqCancelDialog,
   rfqAward: RfqAwardDialog,
+  rfqItemsAdd: RfqItemFormDialog,
+  rfqItemsEdit: RfqItemFormDialog,
 }
 
 export const DialogHandler = () => {

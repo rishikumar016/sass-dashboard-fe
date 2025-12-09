@@ -1,9 +1,10 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { ModelsMaterialRequestItem } from 'client'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { getItemTypeBadgeClass } from '@/constants/item-type-styles'
 import { getStatusBadgeClass } from '@/constants/status-styles'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
 import { DataTableRowActions } from './data-table-row-actions'
@@ -14,7 +15,40 @@ declare module '@tanstack/react-table' {
   }
 }
 
-export const itemsColumns: ColumnDef<ModelsMaterialRequestItem>[] = [
+export const itemsColumns: ColumnDef<any>[] = [
+  {
+    id: 'expander',
+    header: () => null,
+    cell: ({ row }) => (
+      <Button
+        variant='ghost'
+        size='sm'
+        onClick={() => row.toggleExpanded()}
+        className='h-8 w-8 p-0'
+      >
+        {row.getIsExpanded() ? (
+          <ChevronDown className='h-4 w-4' />
+        ) : (
+          <ChevronRight className='h-4 w-4' />
+        )}
+        <span className='sr-only'>Toggle row expanded</span>
+      </Button>
+    ),
+    enableSorting: false,
+    enableHiding: false,
+    meta: {
+      className: 'w-12',
+    },
+  },
+  {
+    accessorKey: 'line_number',
+    id: 'line_number',
+    header: ({ column }) => <DataTableColumnHeader column={column} title='#' />,
+    cell: ({ row }) => (
+      <span className='font-medium'>{row.original.line_number || '-'}</span>
+    ),
+    meta: { className: 'max-w-16' },
+  },
   {
     accessorKey: 'item.name',
     id: 'item.name',
@@ -24,7 +58,8 @@ export const itemsColumns: ColumnDef<ModelsMaterialRequestItem>[] = [
     cell: ({ row }) => (
       <LongText className='max-w-36'>{row.original.item?.name ?? '-'}</LongText>
     ),
-    meta: { className: 'w-36' },
+    meta: { className: 'max-w-36' },
+    enableSorting: false,
   },
 
   {
@@ -54,6 +89,7 @@ export const itemsColumns: ColumnDef<ModelsMaterialRequestItem>[] = [
     enableSorting: false,
     meta: {
       title: 'Status',
+      className: 'max-w-32',
     },
   },
 
@@ -93,74 +129,54 @@ export const itemsColumns: ColumnDef<ModelsMaterialRequestItem>[] = [
   },
 
   {
-    accessorKey: 'quantity_requested',
-    id: 'quantity_requested',
+    accessorKey: 'quantity',
+    id: 'quantity',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Qty. Requested' />
+      <DataTableColumnHeader column={column} title='Quantity' />
     ),
     cell: ({ row }) => (
-      <span className='text-muted-foreground ml-6 max-w-24 text-center'>
-        {row.getValue('quantity_requested') || '-'}
+      <span className='text-muted-foreground'>
+        {row.original.quantity} {row.original.unit_of_measure}
       </span>
     ),
+    meta: { className: 'w-32' },
+    enableSorting: false,
   },
 
   {
-    accessorKey: 'quantity_approved',
-    id: 'quantity_approved',
+    accessorKey: 'target_unit_price',
+    id: 'target_unit_price',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Qty. Approved' />
+      <DataTableColumnHeader column={column} title='Target Price' />
     ),
     cell: ({ row }) => (
-      <span className='text-muted-foreground ml-6 max-w-24 text-center'>
-        {row.getValue('quantity_approved') || '-'}
+      <span className='text-muted-foreground'>
+        {row.original.target_unit_price &&
+        parseFloat(row.original.target_unit_price) > 0
+          ? `₹${parseFloat(row.original.target_unit_price).toFixed(2)}`
+          : '-'}
       </span>
     ),
+    meta: { className: 'max-w-32' },
+    enableSorting: false,
   },
 
   {
-    accessorKey: 'quantity_issued',
-    id: 'quantity_issued',
+    accessorKey: 'max_budget_price',
+    id: 'max_budget_price',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Qty. Issued' />
+      <DataTableColumnHeader column={column} title='Max Budget' />
     ),
     cell: ({ row }) => (
-      <span className='text-muted-foreground ml-6 max-w-24 text-center'>
-        {row.getValue('quantity_issued') || '-'}
+      <span className='text-muted-foreground'>
+        {row.original.max_budget_price &&
+        parseFloat(row.original.max_budget_price) > 0
+          ? `₹${parseFloat(row.original.max_budget_price).toFixed(2)}`
+          : '-'}
       </span>
     ),
-  },
-
-  {
-    // accessorKey: 'fulfillment_percent',
-    id: 'fulfillment_percent',
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Fulfillment Status' />
-    ),
-
-    cell: ({ row }) => {
-      const quantityIssued = row.getValue('quantity_issued') as number
-      const quantityApproved = row.getValue('quantity_approved') as number
-      const fulfillmentStatus =
-        quantityApproved > 0 ? (quantityIssued / quantityApproved) * 100 : 0
-      return (
-        <dd className='mt-1'>
-          <div className='flex items-center gap-2'>
-            <div className='bg-muted h-2 w-24 overflow-hidden rounded-full'>
-              <div
-                className='bg-primary h-full transition-all'
-                style={{
-                  width: `${fulfillmentStatus}%`,
-                }}
-              />
-            </div>
-            <span className='text-sm tabular-nums'>
-              {fulfillmentStatus.toFixed(0)}%
-            </span>
-          </div>
-        </dd>
-      )
-    },
+    meta: { className: 'max-w-32' },
+    enableSorting: false,
   },
   {
     id: 'actions',

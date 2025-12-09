@@ -1,11 +1,7 @@
-import { useMemo } from 'react'
+import { z } from 'zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import {
-  ModelsItem,
-  ModelsMaterialRequest,
-  ModelsMaterialRequestItem,
-} from 'client'
+import { zServicesCreateRfqItemDto } from 'client/zod.gen'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'
@@ -14,29 +10,28 @@ import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { MaterialRequestItemsPrimaryButtons } from './components/items-primary-buttons'
+import { RfqItemsPrimaryButtons } from './components/items-primary-buttons'
 import { ItemsTable } from './components/items-table'
 
-const route = getRouteApi(
-  '/_authenticated/procurement/material-request/$id/items/'
-)
+const route = getRouteApi('/_authenticated/procurement/rfqs/$id/items/')
 
-export function MaterialRequestItems() {
+export function RfqItems() {
   const { id } = route.useParams()
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  const { useMaterialRequestItemsById } = useApi()
+  const { useGetRfqById } = useApi()
   const {
-    data: materialRequestItemsData,
+    data: rfqData,
     isLoading,
     isError,
     error,
     refetch,
-  } = useMaterialRequestItemsById(id ?? '')
+  } = useGetRfqById(id ?? '')
 
-  const items: ModelsMaterialRequestItem[] =
-    (materialRequestItemsData?.data as ModelsMaterialRequest)?.items ?? []
+  const items: z.infer<typeof zServicesCreateRfqItemDto>[] =
+    // @ts-ignore
+    Array.isArray(rfqData?.data.items) ? rfqData?.data.items : []
 
   return (
     <>
@@ -63,15 +58,16 @@ export function MaterialRequestItems() {
             <div className='flex flex-wrap items-end justify-between gap-2'>
               <div>
                 <h2 className='text-2xl font-bold tracking-tight'>
-                  Material Request Items list for{' '}
-                  {(materialRequestItemsData?.data as ModelsMaterialRequest)
-                    ?.title ?? ''}
+                  {/* @ts-ignore */}
+                  RFQ Items list for {rfqData?.data?.title ?? ''}
                 </h2>
                 <p className='text-muted-foreground'>
-                  Manage the items for the material request here.
+                  Manage the items for the RFQ here.
                 </p>
               </div>
-              <MaterialRequestItemsPrimaryButtons />
+
+              {/* @ts-ignore */}
+              {rfqData?.data?.status === 'DRAFT' && <RfqItemsPrimaryButtons />}
             </div>
             <ItemsTable data={items} search={search} navigate={navigate} />
           </>

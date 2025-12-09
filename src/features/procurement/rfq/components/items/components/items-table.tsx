@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   type SortingState,
   type VisibilityState,
+  type ExpandedState,
   flexRender,
   getCoreRowModel,
   getFacetedRowModel,
@@ -10,8 +11,8 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  getExpandedRowModel,
 } from '@tanstack/react-table'
-import { ModelsMaterialRequestItem } from 'client'
 import { cn } from '@/lib/utils'
 import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
 import {
@@ -26,7 +27,7 @@ import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 import { itemsColumns as columns } from './items-columns'
 
 type DataTableProps = {
-  data: ModelsMaterialRequestItem[]
+  data: any[]
   search: Record<string, unknown>
   navigate: NavigateFn
 }
@@ -36,6 +37,7 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [sorting, setSorting] = useState<SortingState>([])
+  const [expanded, setExpanded] = useState<ExpandedState>({})
 
   // Local state management for table (uncomment to use local-only state, not synced with URL)
   // const [columnFilters, onColumnFiltersChange] = useState<ColumnFiltersState>([])
@@ -70,6 +72,7 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
       rowSelection,
       columnFilters,
       columnVisibility,
+      expanded,
     },
     enableRowSelection: true,
     onPaginationChange,
@@ -77,6 +80,8 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnVisibilityChange: setColumnVisibility,
+    onExpandedChange: setExpanded,
+    getExpandedRowModel: getExpandedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -151,27 +156,125 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
           <TableBody>
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className='group/row'
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      className={cn(
-                        'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
-                        cell.column.columnDef.meta?.className,
-                        cell.column.columnDef.meta?.tdClassName
-                      )}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
+                <>
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && 'selected'}
+                    className='group/row'
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          'bg-background group-hover/row:bg-muted group-data-[state=selected]/row:bg-muted',
+                          cell.column.columnDef.meta?.className,
+                          cell.column.columnDef.meta?.tdClassName
+                        )}
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                  {/* Expandable row */}
+                  {row.getIsExpanded() && (
+                    <TableRow className='hover:bg-transparent'>
+                      <TableCell
+                        colSpan={columns.length}
+                        className='bg-muted/50 p-4'
+                      >
+                        <div className='space-y-4'>
+                          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                SKU
+                              </dt>
+                              <dd className='mt-1 font-mono text-sm'>
+                                {row.original.item?.sku || '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Category
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.item?.category_id || '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Unit Price
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.item?.unit_price
+                                  ? `₹${parseFloat(row.original.item.unit_price).toFixed(2)}/${row.original.item.unit_of_measure}`
+                                  : '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Lead Time
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.item?.lead_time_days
+                                  ? `${row.original.item.lead_time_days} days`
+                                  : '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Quality Grade
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.item?.quality_grade || '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                HSN Code
+                              </dt>
+                              <dd className='mt-1 font-mono text-sm'>
+                                {row.original.item?.hsn_code || '-'}
+                              </dd>
+                            </div>
+                          </div>
+                          {row.original.item_description && (
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Item Description
+                              </dt>
+                              <dd className='text-muted-foreground mt-1 text-sm'>
+                                {row.original.item_description}
+                              </dd>
+                            </div>
+                          )}
+                          {row.original.item?.description && (
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Technical Details
+                              </dt>
+                              <dd className='text-muted-foreground mt-1 text-sm'>
+                                {row.original.item.description}
+                              </dd>
+                            </div>
+                          )}
+                          {row.original.item?.notes && (
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Notes
+                              </dt>
+                              <dd className='text-muted-foreground mt-1 text-sm'>
+                                {row.original.item.notes}
+                              </dd>
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </>
               ))
             ) : (
               <TableRow>
