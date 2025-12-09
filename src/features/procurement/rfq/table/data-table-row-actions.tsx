@@ -178,6 +178,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
         router.navigate({
           to: '/procurement/rfqs/$id/items',
           params: { id: rfq.id ?? '' },
+          search: (prev) => ({ ...prev }),
         })
       },
       permission: 'rfq:read',
