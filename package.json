@@ -11,11 +11,11 @@
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "knip": "knip",
-    "lint-staged": {
-      "*.{js,ts,jsx,tsx,json,css,md}": "prettier --write"
-    },
     "generate:sdk": "npx @hey-api/openapi-ts -i ../varaha-erp/docs/swagger.json -o ./client --plugins @hey-api/client-axios @tanstack/react-query zod",
     "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,ts,jsx,tsx,json,css,md}": "prettier --write"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
