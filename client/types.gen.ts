@@ -6,6 +6,18 @@ export type ClientOptions = {
 
 export type ErrorsErrorCode = 'VALIDATION_ERROR' | 'BAD_REQUEST' | 'NOT_FOUND' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'CONFLICT' | 'TOO_MANY_REQUESTS' | 'INTERNAL_ERROR' | 'SERVICE_UNAVAILABLE' | 'TIMEOUT' | 'DATABASE_ERROR' | 'INSUFFICIENT_STOCK' | 'INVALID_CREDENTIALS' | 'ACCOUNT_LOCKED' | 'TOKEN_EXPIRED' | 'TOKEN_INVALID' | 'DUPLICATE_ENTRY' | 'INVALID_OPERATION' | 'QUOTA_EXCEEDED' | 'PAYMENT_REQUIRED';
 
+export type HandlersAddVendorProductRequest = {
+    currency?: string;
+    is_preferred?: boolean;
+    item_id: string;
+    lead_time_days?: number;
+    minimum_order_qty?: number;
+    unit_of_measure?: string;
+    unit_price: number;
+    vendor_product_name?: string;
+    vendor_sku?: string;
+};
+
 export type HandlersAllocateMoldsDto = {
     artifact_id: string;
     cost_priority: number;
@@ -21,6 +33,10 @@ export type HandlersApproveCheckpointRequest = {
     notes?: string;
     units_failed?: number;
     units_passed: number;
+};
+
+export type HandlersBulkAddVendorProductRequest = {
+    items: Array<HandlersAddVendorProductRequest>;
 };
 
 export type HandlersCalculateOptimalAllocationDto = {
@@ -123,7 +139,7 @@ export type HandlersCompletionRequest = {
 };
 
 export type HandlersCreateArtifactMasterDto = {
-    artifact_code: string;
+    artifact_code?: string;
     artifact_name: string;
     category: ModelsArtifactCategory;
     condition_notes?: string;
@@ -159,7 +175,7 @@ export type HandlersCreateMoldDto = {
     cost_allocation_method: ModelsMoldCostAllocationMethod;
     max_lifecycle_uses: number;
     mold_material: string;
-    mold_number: string;
+    mold_number?: string;
     production_cost: number;
     storage_location?: string;
     units_per_casting_cycle: number;
@@ -312,6 +328,22 @@ export type HandlersUpdateMoldDto = {
     status?: ModelsMoldStatus;
     storage_location?: string;
     storage_rack_bin?: string;
+};
+
+export type HandlersUpdateVendorProductRequest = {
+    currency?: string;
+    is_available?: boolean;
+    is_preferred?: boolean;
+    lead_time_days?: number;
+    maximum_order_qty?: number;
+    minimum_order_qty?: number;
+    notes?: string;
+    quality_grade?: string;
+    unit_of_measure?: string;
+    unit_price?: number;
+    vendor_description?: string;
+    vendor_product_name?: string;
+    vendor_sku?: string;
 };
 
 export type ModelsAbcClassification = 'A' | 'B' | 'C';
@@ -600,7 +632,7 @@ export type ModelsEquipment = {
     /**
      * Identification
      */
-    equipment_code: string;
+    equipment_code?: string;
     equipment_name: string;
     equipment_type: ModelsEquipmentType;
     expected_life_years?: number;
@@ -812,6 +844,8 @@ export type ModelsEquipmentMaintenanceLog = {
 };
 
 export type ModelsEquipmentReservation = {
+    actual_end?: string;
+    actual_start?: string;
     cancellation_reason?: string;
     created_at?: string;
     created_by?: string;
@@ -822,11 +856,15 @@ export type ModelsEquipmentReservation = {
      */
     equipment_id: string;
     id?: string;
+    notes?: string;
     /**
      * 1-10 scale (1=highest priority)
      */
     priority?: number;
-    reservation_notes?: string;
+    /**
+     * Execution
+     */
+    reservation_number?: string;
     /**
      * Reservation Details
      */
@@ -1135,7 +1173,7 @@ export type ModelsLocation = {
     updated_at?: string;
 };
 
-export type ModelsMaintenanceStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+export type ModelsMaintenanceStatus = 'SCHEDULED' | 'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
 export type ModelsMaintenanceType = 'PREVENTIVE' | 'CORRECTIVE' | 'CALIBRATION' | 'INSPECTION';
 
@@ -3077,7 +3115,7 @@ export type ServicesAddDependencyDto = {
 export type ServicesAddOperationDto = {
     in_process_inspection_frequency?: number;
     notes?: string;
-    operation_code: string;
+    operation_code?: string;
     operation_name: string;
     operation_sequence: number;
     overlap_percentage?: number;
@@ -3280,7 +3318,7 @@ export type ServicesCreateItemRequest = {
     reorder_point?: number;
     reorder_quantity?: number;
     safety_stock?: number;
-    sku: string;
+    sku?: string;
     tax_rate?: number;
     unit_of_measure: string;
     unit_price?: number;
@@ -3290,7 +3328,7 @@ export type ServicesCreateItemRequest = {
 export type ServicesCreateLocationRequest = {
     address?: string;
     capacity?: number;
-    code: string;
+    code?: string;
     description?: string;
     name: string;
     type: string;
@@ -3307,7 +3345,6 @@ export type ServicesCreateMaterialRequestDto = {
     priority?: ModelsMaterialRequestPriority;
     project_code?: string;
     remarks?: string;
-    requested_by_user_id: string;
     /**
      * Accept flexible date format
      */
@@ -3332,7 +3369,7 @@ export type ServicesCreateMaterialRequestItemDto = {
 export type ServicesCreateOperationDto = {
     in_process_inspection_frequency?: number;
     notes?: string;
-    operation_code: string;
+    operation_code?: string;
     operation_name: string;
     operation_sequence: number;
     overlap_percentage?: number;
@@ -3359,7 +3396,7 @@ export type ServicesCreateProcessDto = {
     is_active?: boolean;
     minimum_skill_level?: number;
     notes?: string;
-    process_code: string;
+    process_code?: string;
     process_name: string;
     process_type: ModelsProcessType;
     quality_checkpoints_template?: {
@@ -3458,7 +3495,6 @@ export type ServicesCreateQuotationItemDto = {
 
 export type ServicesCreateRfqdto = {
     cost_center?: string;
-    created_by_user_id: string;
     currency?: string;
     delivery_terms?: string;
     department_id?: string | null;
@@ -3505,7 +3541,7 @@ export type ServicesCreateRoutingDto = {
     notes?: string;
     operations?: Array<ServicesCreateOperationDto>;
     product_id: string;
-    routing_number: string;
+    routing_number?: string;
     version: string;
 };
 
@@ -3528,14 +3564,13 @@ export type ServicesCreateWorkCenterDto = {
     location_id?: string | null;
     notes?: string;
     overhead_rate_per_hour?: number;
-    work_center_code: string;
+    work_center_code?: string;
     work_center_name: string;
     work_center_type: ModelsWorkCenterType;
 };
 
 export type ServicesCreateWorkOrderDto = {
     bom_id: string;
-    created_by?: string;
     description?: string;
     notes?: string;
     planned_quantity: number;
@@ -3603,12 +3638,11 @@ export type ServicesDowntimeStatistics = {
 export type ServicesEquipmentSchedule = {
     available_slots?: Array<ServicesTimeSlot>;
     end_date?: string;
-    equipment_code?: string;
     equipment_id?: string;
     equipment_name?: string;
+    maintenance?: Array<ModelsEquipmentMaintenanceLog>;
     reservations?: Array<ModelsEquipmentReservation>;
     start_date?: string;
-    utilization_percentage?: number;
 };
 
 export type ServicesGenerateReorderAlertsRequest = {
@@ -3974,7 +4008,6 @@ export type ServicesRecordInspectionDto = {
 };
 
 export type ServicesRecordProductionDto = {
-    created_by?: string;
     end_time: string;
     labor_cost?: number;
     labor_hours?: number;
@@ -4088,21 +4121,21 @@ export type ServicesStockValuationResult = {
     item_name?: string;
     location_id?: string;
     location_name?: string;
-    method?: ModelsValuationMethod;
     sku?: string;
     total_quantity?: number;
     total_value?: number;
     unit_value?: number;
+    valuation_method?: ModelsValuationMethod;
 };
 
 export type ServicesStockValuationSummary = {
     generated_at?: string;
     item_breakdown?: Array<ServicesStockValuationResult>;
     location_breakdown?: Array<ServicesStockValuationResult>;
-    method?: ModelsValuationMethod;
     total_items?: number;
     total_quantity?: number;
     total_value?: number;
+    valuation_method?: ModelsValuationMethod;
 };
 
 export type ServicesTimeSlot = {
@@ -9586,127 +9619,6 @@ export type PostProcurementRfqsByIdQuotationsReceivedResponses = {
 
 export type PostProcurementRfqsByIdQuotationsReceivedResponse = PostProcurementRfqsByIdQuotationsReceivedResponses[keyof PostProcurementRfqsByIdQuotationsReceivedResponses];
 
-export type PostProcurementVendorProductsData = {
-    /**
-     * Vendor product data
-     */
-    body: ModelsVendorProduct;
-    path?: never;
-    query?: never;
-    url: '/procurement/vendor-products';
-};
-
-export type PostProcurementVendorProductsErrors = {
-    /**
-     * Invalid request
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal server error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostProcurementVendorProductsError = PostProcurementVendorProductsErrors[keyof PostProcurementVendorProductsErrors];
-
-export type PostProcurementVendorProductsResponses = {
-    /**
-     * Product added successfully
-     */
-    201: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostProcurementVendorProductsResponse = PostProcurementVendorProductsResponses[keyof PostProcurementVendorProductsResponses];
-
-export type GetProcurementVendorProductsByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Vendor Product ID (UUID)
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/procurement/vendor-products/{id}';
-};
-
-export type GetProcurementVendorProductsByIdErrors = {
-    /**
-     * Invalid ID
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Product not found
-     */
-    404: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetProcurementVendorProductsByIdError = GetProcurementVendorProductsByIdErrors[keyof GetProcurementVendorProductsByIdErrors];
-
-export type GetProcurementVendorProductsByIdResponses = {
-    /**
-     * Product details
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetProcurementVendorProductsByIdResponse = GetProcurementVendorProductsByIdResponses[keyof GetProcurementVendorProductsByIdResponses];
-
-export type PutProcurementVendorProductsByIdData = {
-    /**
-     * Updated product data
-     */
-    body: ModelsVendorProduct;
-    path: {
-        /**
-         * Vendor Product ID (UUID)
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/procurement/vendor-products/{id}';
-};
-
-export type PutProcurementVendorProductsByIdErrors = {
-    /**
-     * Invalid request
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Product not found
-     */
-    404: {
-        [key: string]: unknown;
-    };
-};
-
-export type PutProcurementVendorProductsByIdError = PutProcurementVendorProductsByIdErrors[keyof PutProcurementVendorProductsByIdErrors];
-
-export type PutProcurementVendorProductsByIdResponses = {
-    /**
-     * Product updated successfully
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PutProcurementVendorProductsByIdResponse = PutProcurementVendorProductsByIdResponses[keyof PutProcurementVendorProductsByIdResponses];
-
 export type GetProcurementVendorsData = {
     body?: never;
     path?: never;
@@ -10269,6 +10181,136 @@ export type PostProcurementVendorsByIdDeactivateResponses = {
 
 export type PostProcurementVendorsByIdDeactivateResponse = PostProcurementVendorsByIdDeactivateResponses[keyof PostProcurementVendorsByIdDeactivateResponses];
 
+export type GetProcurementVendorsByIdPerformanceData = {
+    body?: never;
+    path: {
+        /**
+         * Vendor ID (UUID)
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/procurement/vendors/{id}/performance';
+};
+
+export type GetProcurementVendorsByIdPerformanceErrors = {
+    /**
+     * Invalid ID
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Performance record not found
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type GetProcurementVendorsByIdPerformanceError = GetProcurementVendorsByIdPerformanceErrors[keyof GetProcurementVendorsByIdPerformanceErrors];
+
+export type GetProcurementVendorsByIdPerformanceResponses = {
+    /**
+     * Performance metrics
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type GetProcurementVendorsByIdPerformanceResponse = GetProcurementVendorsByIdPerformanceResponses[keyof GetProcurementVendorsByIdPerformanceResponses];
+
+export type PostProcurementVendorsByIdPerformanceDeliveryData = {
+    /**
+     * Delivery performance
+     */
+    body: {
+        [key: string]: boolean;
+    };
+    path: {
+        /**
+         * Vendor ID (UUID)
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/procurement/vendors/{id}/performance/delivery';
+};
+
+export type PostProcurementVendorsByIdPerformanceDeliveryErrors = {
+    /**
+     * Invalid request
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Internal server error
+     */
+    500: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdPerformanceDeliveryError = PostProcurementVendorsByIdPerformanceDeliveryErrors[keyof PostProcurementVendorsByIdPerformanceDeliveryErrors];
+
+export type PostProcurementVendorsByIdPerformanceDeliveryResponses = {
+    /**
+     * Performance updated successfully
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdPerformanceDeliveryResponse = PostProcurementVendorsByIdPerformanceDeliveryResponses[keyof PostProcurementVendorsByIdPerformanceDeliveryResponses];
+
+export type PostProcurementVendorsByIdPerformanceQualityData = {
+    /**
+     * Quality performance
+     */
+    body: {
+        [key: string]: unknown;
+    };
+    path: {
+        /**
+         * Vendor ID (UUID)
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/procurement/vendors/{id}/performance/quality';
+};
+
+export type PostProcurementVendorsByIdPerformanceQualityErrors = {
+    /**
+     * Invalid request
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Internal server error
+     */
+    500: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdPerformanceQualityError = PostProcurementVendorsByIdPerformanceQualityErrors[keyof PostProcurementVendorsByIdPerformanceQualityErrors];
+
+export type PostProcurementVendorsByIdPerformanceQualityResponses = {
+    /**
+     * Performance updated successfully
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdPerformanceQualityResponse = PostProcurementVendorsByIdPerformanceQualityResponses[keyof PostProcurementVendorsByIdPerformanceQualityResponses];
+
 export type GetProcurementVendorsByIdProductsData = {
     body?: never;
     path: {
@@ -10314,6 +10356,183 @@ export type GetProcurementVendorsByIdProductsResponses = {
 
 export type GetProcurementVendorsByIdProductsResponse = GetProcurementVendorsByIdProductsResponses[keyof GetProcurementVendorsByIdProductsResponses];
 
+export type PostProcurementVendorsByIdProductsData = {
+    /**
+     * Vendor product data
+     */
+    body: HandlersAddVendorProductRequest;
+    path: {
+        /**
+         * Vendor ID (UUID)
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/procurement/vendors/{id}/products';
+};
+
+export type PostProcurementVendorsByIdProductsErrors = {
+    /**
+     * Invalid request
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Internal server error
+     */
+    500: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdProductsError = PostProcurementVendorsByIdProductsErrors[keyof PostProcurementVendorsByIdProductsErrors];
+
+export type PostProcurementVendorsByIdProductsResponses = {
+    /**
+     * Product added successfully
+     */
+    201: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdProductsResponse = PostProcurementVendorsByIdProductsResponses[keyof PostProcurementVendorsByIdProductsResponses];
+
+export type PostProcurementVendorsByIdProductsBulkData = {
+    /**
+     * Bulk vendor products data
+     */
+    body: HandlersBulkAddVendorProductRequest;
+    path: {
+        /**
+         * Vendor ID (UUID)
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/procurement/vendors/{id}/products/bulk';
+};
+
+export type PostProcurementVendorsByIdProductsBulkErrors = {
+    /**
+     * Invalid request
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Internal server error
+     */
+    500: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdProductsBulkError = PostProcurementVendorsByIdProductsBulkErrors[keyof PostProcurementVendorsByIdProductsBulkErrors];
+
+export type PostProcurementVendorsByIdProductsBulkResponses = {
+    /**
+     * Products added successfully
+     */
+    201: {
+        [key: string]: unknown;
+    };
+};
+
+export type PostProcurementVendorsByIdProductsBulkResponse = PostProcurementVendorsByIdProductsBulkResponses[keyof PostProcurementVendorsByIdProductsBulkResponses];
+
+export type GetProcurementVendorsByIdProductsByProductIdData = {
+    body?: never;
+    path: {
+        /**
+         * Vendor ID (UUID)
+         */
+        id: string;
+        /**
+         * Vendor Product ID (UUID)
+         */
+        product_id: string;
+    };
+    query?: never;
+    url: '/procurement/vendors/{id}/products/{product_id}';
+};
+
+export type GetProcurementVendorsByIdProductsByProductIdErrors = {
+    /**
+     * Invalid ID
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Product not found
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type GetProcurementVendorsByIdProductsByProductIdError = GetProcurementVendorsByIdProductsByProductIdErrors[keyof GetProcurementVendorsByIdProductsByProductIdErrors];
+
+export type GetProcurementVendorsByIdProductsByProductIdResponses = {
+    /**
+     * Product details
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type GetProcurementVendorsByIdProductsByProductIdResponse = GetProcurementVendorsByIdProductsByProductIdResponses[keyof GetProcurementVendorsByIdProductsByProductIdResponses];
+
+export type PutProcurementVendorsByIdProductsByProductIdData = {
+    /**
+     * Updated product data
+     */
+    body: HandlersUpdateVendorProductRequest;
+    path: {
+        /**
+         * Vendor ID (UUID)
+         */
+        id: string;
+        /**
+         * Vendor Product ID (UUID)
+         */
+        product_id: string;
+    };
+    query?: never;
+    url: '/procurement/vendors/{id}/products/{product_id}';
+};
+
+export type PutProcurementVendorsByIdProductsByProductIdErrors = {
+    /**
+     * Invalid request
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Product not found
+     */
+    404: {
+        [key: string]: unknown;
+    };
+};
+
+export type PutProcurementVendorsByIdProductsByProductIdError = PutProcurementVendorsByIdProductsByProductIdErrors[keyof PutProcurementVendorsByIdProductsByProductIdErrors];
+
+export type PutProcurementVendorsByIdProductsByProductIdResponses = {
+    /**
+     * Product updated successfully
+     */
+    200: {
+        [key: string]: unknown;
+    };
+};
+
+export type PutProcurementVendorsByIdProductsByProductIdResponse = PutProcurementVendorsByIdProductsByProductIdResponses[keyof PutProcurementVendorsByIdProductsByProductIdResponses];
+
 export type PostProcurementVendorsByIdRemoveBlacklistData = {
     /**
      * Removal reason
@@ -10358,136 +10577,6 @@ export type PostProcurementVendorsByIdRemoveBlacklistResponses = {
 };
 
 export type PostProcurementVendorsByIdRemoveBlacklistResponse = PostProcurementVendorsByIdRemoveBlacklistResponses[keyof PostProcurementVendorsByIdRemoveBlacklistResponses];
-
-export type GetProcurementVendorsByVendorIdPerformanceData = {
-    body?: never;
-    path: {
-        /**
-         * Vendor ID (UUID)
-         */
-        vendor_id: string;
-    };
-    query?: never;
-    url: '/procurement/vendors/{vendor_id}/performance';
-};
-
-export type GetProcurementVendorsByVendorIdPerformanceErrors = {
-    /**
-     * Invalid ID
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Performance record not found
-     */
-    404: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetProcurementVendorsByVendorIdPerformanceError = GetProcurementVendorsByVendorIdPerformanceErrors[keyof GetProcurementVendorsByVendorIdPerformanceErrors];
-
-export type GetProcurementVendorsByVendorIdPerformanceResponses = {
-    /**
-     * Performance metrics
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type GetProcurementVendorsByVendorIdPerformanceResponse = GetProcurementVendorsByVendorIdPerformanceResponses[keyof GetProcurementVendorsByVendorIdPerformanceResponses];
-
-export type PostProcurementVendorsByVendorIdPerformanceDeliveryData = {
-    /**
-     * Delivery performance
-     */
-    body: {
-        [key: string]: boolean;
-    };
-    path: {
-        /**
-         * Vendor ID (UUID)
-         */
-        vendor_id: string;
-    };
-    query?: never;
-    url: '/procurement/vendors/{vendor_id}/performance/delivery';
-};
-
-export type PostProcurementVendorsByVendorIdPerformanceDeliveryErrors = {
-    /**
-     * Invalid request
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal server error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostProcurementVendorsByVendorIdPerformanceDeliveryError = PostProcurementVendorsByVendorIdPerformanceDeliveryErrors[keyof PostProcurementVendorsByVendorIdPerformanceDeliveryErrors];
-
-export type PostProcurementVendorsByVendorIdPerformanceDeliveryResponses = {
-    /**
-     * Performance updated successfully
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostProcurementVendorsByVendorIdPerformanceDeliveryResponse = PostProcurementVendorsByVendorIdPerformanceDeliveryResponses[keyof PostProcurementVendorsByVendorIdPerformanceDeliveryResponses];
-
-export type PostProcurementVendorsByVendorIdPerformanceQualityData = {
-    /**
-     * Quality performance
-     */
-    body: {
-        [key: string]: unknown;
-    };
-    path: {
-        /**
-         * Vendor ID (UUID)
-         */
-        vendor_id: string;
-    };
-    query?: never;
-    url: '/procurement/vendors/{vendor_id}/performance/quality';
-};
-
-export type PostProcurementVendorsByVendorIdPerformanceQualityErrors = {
-    /**
-     * Invalid request
-     */
-    400: {
-        [key: string]: unknown;
-    };
-    /**
-     * Internal server error
-     */
-    500: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostProcurementVendorsByVendorIdPerformanceQualityError = PostProcurementVendorsByVendorIdPerformanceQualityErrors[keyof PostProcurementVendorsByVendorIdPerformanceQualityErrors];
-
-export type PostProcurementVendorsByVendorIdPerformanceQualityResponses = {
-    /**
-     * Performance updated successfully
-     */
-    200: {
-        [key: string]: unknown;
-    };
-};
-
-export type PostProcurementVendorsByVendorIdPerformanceQualityResponse = PostProcurementVendorsByVendorIdPerformanceQualityResponses[keyof PostProcurementVendorsByVendorIdPerformanceQualityResponses];
 
 export type GetProductionAnalyticsDashboardData = {
     body?: never;
@@ -14245,38 +14334,6 @@ export type GetProductionProcessesByIdValidateResponses = {
 
 export type GetProductionProcessesByIdValidateResponse = GetProductionProcessesByIdValidateResponses[keyof GetProductionProcessesByIdValidateResponses];
 
-export type GetProductionProductsByIdRoutingData = {
-    body?: never;
-    path: {
-        /**
-         * Product UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/production/products/{id}/routing';
-};
-
-export type GetProductionProductsByIdRoutingErrors = {
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type GetProductionProductsByIdRoutingError = GetProductionProductsByIdRoutingErrors[keyof GetProductionProductsByIdRoutingErrors];
-
-export type GetProductionProductsByIdRoutingResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsRouting;
-    };
-};
-
-export type GetProductionProductsByIdRoutingResponse = GetProductionProductsByIdRoutingResponses[keyof GetProductionProductsByIdRoutingResponses];
-
 export type GetProductionProductsByProductIdBomActiveData = {
     body?: never;
     path: {
@@ -14308,6 +14365,38 @@ export type GetProductionProductsByProductIdBomActiveResponses = {
 };
 
 export type GetProductionProductsByProductIdBomActiveResponse = GetProductionProductsByProductIdBomActiveResponses[keyof GetProductionProductsByProductIdBomActiveResponses];
+
+export type GetProductionProductsByProductIdRoutingData = {
+    body?: never;
+    path: {
+        /**
+         * Product UUID
+         */
+        product_id: string;
+    };
+    query?: never;
+    url: '/production/products/{product_id}/routing';
+};
+
+export type GetProductionProductsByProductIdRoutingErrors = {
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type GetProductionProductsByProductIdRoutingError = GetProductionProductsByProductIdRoutingErrors[keyof GetProductionProductsByProductIdRoutingErrors];
+
+export type GetProductionProductsByProductIdRoutingResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsRouting;
+    };
+};
+
+export type GetProductionProductsByProductIdRoutingResponse = GetProductionProductsByProductIdRoutingResponses[keyof GetProductionProductsByProductIdRoutingResponses];
 
 export type PostProductionQuoteCalculatorData = {
     /**
@@ -16767,6 +16856,1261 @@ export type PostProductionWorkOrdersByIdSubmitResponses = {
 
 export type PostProductionWorkOrdersByIdSubmitResponse = PostProductionWorkOrdersByIdSubmitResponses[keyof PostProductionWorkOrdersByIdSubmitResponses];
 
+export type GetProductionWorkshopCheckpointsPendingData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Filter by checkpoint type
+         */
+        checkpoint_type?: 'FIRST_ARTICLE' | 'IN_PROCESS' | 'FINAL' | 'REWORK';
+        /**
+         * Filter by blocking status
+         */
+        blocks_production?: boolean;
+        /**
+         * Filter by work order operation ID
+         */
+        work_order_operation_id?: string;
+        /**
+         * Filter by job assignment ID
+         */
+        job_assignment_id?: string;
+        /**
+         * Number of results per page
+         */
+        limit?: number;
+        /**
+         * Page offset
+         */
+        offset?: number;
+    };
+    url: '/production/workshop/checkpoints/pending';
+};
+
+export type GetProductionWorkshopCheckpointsPendingErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopCheckpointsPendingError = GetProductionWorkshopCheckpointsPendingErrors[keyof GetProductionWorkshopCheckpointsPendingErrors];
+
+export type GetProductionWorkshopCheckpointsPendingResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: Array<HandlersCheckpointResponse>;
+    };
+};
+
+export type GetProductionWorkshopCheckpointsPendingResponse = GetProductionWorkshopCheckpointsPendingResponses[keyof GetProductionWorkshopCheckpointsPendingResponses];
+
+export type GetProductionWorkshopCheckpointsStatisticsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Start date
+         */
+        start_date?: string;
+        /**
+         * End date
+         */
+        end_date?: string;
+    };
+    url: '/production/workshop/checkpoints/statistics';
+};
+
+export type GetProductionWorkshopCheckpointsStatisticsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopCheckpointsStatisticsError = GetProductionWorkshopCheckpointsStatisticsErrors[keyof GetProductionWorkshopCheckpointsStatisticsErrors];
+
+export type GetProductionWorkshopCheckpointsStatisticsResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type GetProductionWorkshopCheckpointsStatisticsResponse = GetProductionWorkshopCheckpointsStatisticsResponses[keyof GetProductionWorkshopCheckpointsStatisticsResponses];
+
+export type GetProductionWorkshopCheckpointsByIdData = {
+    body?: never;
+    path: {
+        /**
+         * Checkpoint ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/checkpoints/{id}';
+};
+
+export type GetProductionWorkshopCheckpointsByIdErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopCheckpointsByIdError = GetProductionWorkshopCheckpointsByIdErrors[keyof GetProductionWorkshopCheckpointsByIdErrors];
+
+export type GetProductionWorkshopCheckpointsByIdResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: HandlersCheckpointResponse;
+    };
+};
+
+export type GetProductionWorkshopCheckpointsByIdResponse = GetProductionWorkshopCheckpointsByIdResponses[keyof GetProductionWorkshopCheckpointsByIdResponses];
+
+export type PostProductionWorkshopCheckpointsByIdApproveData = {
+    /**
+     * Approval details
+     */
+    body: HandlersApproveCheckpointRequest;
+    path: {
+        /**
+         * Checkpoint ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/checkpoints/{id}/approve';
+};
+
+export type PostProductionWorkshopCheckpointsByIdApproveErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type PostProductionWorkshopCheckpointsByIdApproveError = PostProductionWorkshopCheckpointsByIdApproveErrors[keyof PostProductionWorkshopCheckpointsByIdApproveErrors];
+
+export type PostProductionWorkshopCheckpointsByIdApproveResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsQualityCheckpoint;
+    };
+};
+
+export type PostProductionWorkshopCheckpointsByIdApproveResponse = PostProductionWorkshopCheckpointsByIdApproveResponses[keyof PostProductionWorkshopCheckpointsByIdApproveResponses];
+
+export type PostProductionWorkshopCheckpointsByIdFailData = {
+    /**
+     * Failure details
+     */
+    body: HandlersFailCheckpointRequest;
+    path: {
+        /**
+         * Checkpoint ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/checkpoints/{id}/fail';
+};
+
+export type PostProductionWorkshopCheckpointsByIdFailErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type PostProductionWorkshopCheckpointsByIdFailError = PostProductionWorkshopCheckpointsByIdFailErrors[keyof PostProductionWorkshopCheckpointsByIdFailErrors];
+
+export type PostProductionWorkshopCheckpointsByIdFailResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsQualityCheckpoint;
+    };
+};
+
+export type PostProductionWorkshopCheckpointsByIdFailResponse = PostProductionWorkshopCheckpointsByIdFailResponses[keyof PostProductionWorkshopCheckpointsByIdFailResponses];
+
+export type GetProductionWorkshopJobAssignmentsByIdData = {
+    body?: never;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}';
+};
+
+export type GetProductionWorkshopJobAssignmentsByIdErrors = {
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type GetProductionWorkshopJobAssignmentsByIdError = GetProductionWorkshopJobAssignmentsByIdErrors[keyof GetProductionWorkshopJobAssignmentsByIdErrors];
+
+export type GetProductionWorkshopJobAssignmentsByIdResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ServicesJobAssignmentResponse;
+    };
+};
+
+export type GetProductionWorkshopJobAssignmentsByIdResponse = GetProductionWorkshopJobAssignmentsByIdResponses[keyof GetProductionWorkshopJobAssignmentsByIdResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdCheckpointCreateData = {
+    /**
+     * Checkpoint details
+     */
+    body: HandlersCreateCheckpointRequest;
+    path: {
+        /**
+         * Job Assignment ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/checkpoint/create';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCheckpointCreateErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCheckpointCreateError = PostProductionWorkshopJobAssignmentsByIdCheckpointCreateErrors[keyof PostProductionWorkshopJobAssignmentsByIdCheckpointCreateErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdCheckpointCreateResponses = {
+    /**
+     * Created
+     */
+    201: ResponseResponse & {
+        data?: ModelsQualityCheckpoint;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCheckpointCreateResponse = PostProductionWorkshopJobAssignmentsByIdCheckpointCreateResponses[keyof PostProductionWorkshopJobAssignmentsByIdCheckpointCreateResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteData = {
+    body?: never;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/complete';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteError = PostProductionWorkshopJobAssignmentsByIdCompleteErrors[keyof PostProductionWorkshopJobAssignmentsByIdCompleteErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ServicesJobAssignmentResponse;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteResponse = PostProductionWorkshopJobAssignmentsByIdCompleteResponses[keyof PostProductionWorkshopJobAssignmentsByIdCompleteResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteUnitData = {
+    /**
+     * Completed units data
+     */
+    body: ServicesCompleteUnitInput;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/complete-unit';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteUnitErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteUnitError = PostProductionWorkshopJobAssignmentsByIdCompleteUnitErrors[keyof PostProductionWorkshopJobAssignmentsByIdCompleteUnitErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteUnitResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ServicesJobAssignmentResponse;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdCompleteUnitResponse = PostProductionWorkshopJobAssignmentsByIdCompleteUnitResponses[keyof PostProductionWorkshopJobAssignmentsByIdCompleteUnitResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdHandoverData = {
+    /**
+     * Handover details
+     */
+    body: ServicesHandoverInput;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/handover';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdHandoverErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdHandoverError = PostProductionWorkshopJobAssignmentsByIdHandoverErrors[keyof PostProductionWorkshopJobAssignmentsByIdHandoverErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdHandoverResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsJobAssignment;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdHandoverResponse = PostProductionWorkshopJobAssignmentsByIdHandoverResponses[keyof PostProductionWorkshopJobAssignmentsByIdHandoverResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdPauseData = {
+    /**
+     * Pause reason
+     */
+    body: ServicesPauseJobAssignmentInput;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/pause';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdPauseErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdPauseError = PostProductionWorkshopJobAssignmentsByIdPauseErrors[keyof PostProductionWorkshopJobAssignmentsByIdPauseErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdPauseResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ServicesJobAssignmentResponse;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdPauseResponse = PostProductionWorkshopJobAssignmentsByIdPauseResponses[keyof PostProductionWorkshopJobAssignmentsByIdPauseResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdReportIssueData = {
+    /**
+     * Issue details
+     */
+    body: HandlersReportIssueInput;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/report-issue';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdReportIssueErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdReportIssueError = PostProductionWorkshopJobAssignmentsByIdReportIssueErrors[keyof PostProductionWorkshopJobAssignmentsByIdReportIssueErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdReportIssueResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdReportIssueResponse = PostProductionWorkshopJobAssignmentsByIdReportIssueResponses[keyof PostProductionWorkshopJobAssignmentsByIdReportIssueResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdResumeData = {
+    body?: never;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/resume';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdResumeErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdResumeError = PostProductionWorkshopJobAssignmentsByIdResumeErrors[keyof PostProductionWorkshopJobAssignmentsByIdResumeErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdResumeResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ServicesJobAssignmentResponse;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdResumeResponse = PostProductionWorkshopJobAssignmentsByIdResumeResponses[keyof PostProductionWorkshopJobAssignmentsByIdResumeResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdStartData = {
+    /**
+     * Start job input (optional)
+     */
+    body?: ServicesStartJobAssignmentInput;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/start';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdStartErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdStartError = PostProductionWorkshopJobAssignmentsByIdStartErrors[keyof PostProductionWorkshopJobAssignmentsByIdStartErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdStartResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ServicesJobAssignmentResponse;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdStartResponse = PostProductionWorkshopJobAssignmentsByIdStartResponses[keyof PostProductionWorkshopJobAssignmentsByIdStartResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogEndData = {
+    /**
+     * End time log notes (optional)
+     */
+    body?: HandlersEndTimeLogInput;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/time-log/end';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogEndErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogEndError = PostProductionWorkshopJobAssignmentsByIdTimeLogEndErrors[keyof PostProductionWorkshopJobAssignmentsByIdTimeLogEndErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogEndResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsTimeLog;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogEndResponse = PostProductionWorkshopJobAssignmentsByIdTimeLogEndResponses[keyof PostProductionWorkshopJobAssignmentsByIdTimeLogEndResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogStartData = {
+    /**
+     * Time log details
+     */
+    body: HandlersStartTimeLogInput;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/time-log/start';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogStartErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogStartError = PostProductionWorkshopJobAssignmentsByIdTimeLogStartErrors[keyof PostProductionWorkshopJobAssignmentsByIdTimeLogStartErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogStartResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsTimeLog;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdTimeLogStartResponse = PostProductionWorkshopJobAssignmentsByIdTimeLogStartResponses[keyof PostProductionWorkshopJobAssignmentsByIdTimeLogStartResponses];
+
+export type GetProductionWorkshopJobAssignmentsByIdTimeLogsData = {
+    body?: never;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/time-logs';
+};
+
+export type GetProductionWorkshopJobAssignmentsByIdTimeLogsErrors = {
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type GetProductionWorkshopJobAssignmentsByIdTimeLogsError = GetProductionWorkshopJobAssignmentsByIdTimeLogsErrors[keyof GetProductionWorkshopJobAssignmentsByIdTimeLogsErrors];
+
+export type GetProductionWorkshopJobAssignmentsByIdTimeLogsResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: Array<ModelsTimeLog>;
+    };
+};
+
+export type GetProductionWorkshopJobAssignmentsByIdTimeLogsResponse = GetProductionWorkshopJobAssignmentsByIdTimeLogsResponses[keyof GetProductionWorkshopJobAssignmentsByIdTimeLogsResponses];
+
+export type PostProductionWorkshopJobAssignmentsByIdUpdateProgressData = {
+    body?: never;
+    path: {
+        /**
+         * Job Assignment UUID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/job-assignments/{id}/update-progress';
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdUpdateProgressErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdUpdateProgressError = PostProductionWorkshopJobAssignmentsByIdUpdateProgressErrors[keyof PostProductionWorkshopJobAssignmentsByIdUpdateProgressErrors];
+
+export type PostProductionWorkshopJobAssignmentsByIdUpdateProgressResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ServicesJobAssignmentResponse;
+    };
+};
+
+export type PostProductionWorkshopJobAssignmentsByIdUpdateProgressResponse = PostProductionWorkshopJobAssignmentsByIdUpdateProgressResponses[keyof PostProductionWorkshopJobAssignmentsByIdUpdateProgressResponses];
+
+export type GetProductionWorkshopMyDashboardData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/production/workshop/my-dashboard';
+};
+
+export type GetProductionWorkshopMyDashboardErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopMyDashboardError = GetProductionWorkshopMyDashboardErrors[keyof GetProductionWorkshopMyDashboardErrors];
+
+export type GetProductionWorkshopMyDashboardResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: HandlersDashboardResponse;
+    };
+};
+
+export type GetProductionWorkshopMyDashboardResponse = GetProductionWorkshopMyDashboardResponses[keyof GetProductionWorkshopMyDashboardResponses];
+
+export type GetProductionWorkshopMyTasksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Filter by status (ASSIGNED, STARTED, IN_PROGRESS, PAUSED, COMPLETED, QC_HOLD, BLOCKED_EQUIPMENT_UNAVAILABLE)
+         */
+        status?: string;
+    };
+    url: '/production/workshop/my-tasks';
+};
+
+export type GetProductionWorkshopMyTasksErrors = {
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopMyTasksError = GetProductionWorkshopMyTasksErrors[keyof GetProductionWorkshopMyTasksErrors];
+
+export type GetProductionWorkshopMyTasksResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: Array<ServicesJobAssignmentResponse>;
+    };
+};
+
+export type GetProductionWorkshopMyTasksResponse = GetProductionWorkshopMyTasksResponses[keyof GetProductionWorkshopMyTasksResponses];
+
+export type GetProductionWorkshopSupervisorBottlenecksData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Threshold hours for bottleneck identification
+         */
+        threshold_hours?: number;
+    };
+    url: '/production/workshop/supervisor/bottlenecks';
+};
+
+export type GetProductionWorkshopSupervisorBottlenecksErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires operation:read permission
+     */
+    403: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopSupervisorBottlenecksError = GetProductionWorkshopSupervisorBottlenecksErrors[keyof GetProductionWorkshopSupervisorBottlenecksErrors];
+
+export type GetProductionWorkshopSupervisorBottlenecksResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type GetProductionWorkshopSupervisorBottlenecksResponse = GetProductionWorkshopSupervisorBottlenecksResponses[keyof GetProductionWorkshopSupervisorBottlenecksResponses];
+
+export type GetProductionWorkshopSupervisorEmployeesByIdPerformanceData = {
+    body?: never;
+    path: {
+        /**
+         * User ID
+         */
+        id: string;
+    };
+    query?: {
+        /**
+         * Start date
+         */
+        start_date?: string;
+        /**
+         * End date
+         */
+        end_date?: string;
+    };
+    url: '/production/workshop/supervisor/employees/{id}/performance';
+};
+
+export type GetProductionWorkshopSupervisorEmployeesByIdPerformanceErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires operation:read permission
+     */
+    403: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopSupervisorEmployeesByIdPerformanceError = GetProductionWorkshopSupervisorEmployeesByIdPerformanceErrors[keyof GetProductionWorkshopSupervisorEmployeesByIdPerformanceErrors];
+
+export type GetProductionWorkshopSupervisorEmployeesByIdPerformanceResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type GetProductionWorkshopSupervisorEmployeesByIdPerformanceResponse = GetProductionWorkshopSupervisorEmployeesByIdPerformanceResponses[keyof GetProductionWorkshopSupervisorEmployeesByIdPerformanceResponses];
+
+export type PostProductionWorkshopSupervisorJobAssignmentsData = {
+    /**
+     * Job assignment details
+     */
+    body: HandlersCreateJobAssignmentDto;
+    path?: never;
+    query?: never;
+    url: '/production/workshop/supervisor/job-assignments';
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires job_assignment:assign permission
+     */
+    403: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsError = PostProductionWorkshopSupervisorJobAssignmentsErrors[keyof PostProductionWorkshopSupervisorJobAssignmentsErrors];
+
+export type PostProductionWorkshopSupervisorJobAssignmentsResponses = {
+    /**
+     * Created
+     */
+    201: ResponseResponse & {
+        data?: ModelsJobAssignment;
+    };
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsResponse = PostProductionWorkshopSupervisorJobAssignmentsResponses[keyof PostProductionWorkshopSupervisorJobAssignmentsResponses];
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdReassignData = {
+    /**
+     * Reassignment details
+     */
+    body: HandlersReassignJobAssignmentDto;
+    path: {
+        /**
+         * Job Assignment ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/supervisor/job-assignments/{id}/reassign';
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdReassignErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires job_assignment:reassign permission
+     */
+    403: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdReassignError = PostProductionWorkshopSupervisorJobAssignmentsByIdReassignErrors[keyof PostProductionWorkshopSupervisorJobAssignmentsByIdReassignErrors];
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdReassignResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsJobAssignment;
+    };
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdReassignResponse = PostProductionWorkshopSupervisorJobAssignmentsByIdReassignResponses[keyof PostProductionWorkshopSupervisorJobAssignmentsByIdReassignResponses];
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdSplitData = {
+    /**
+     * Split assignments details
+     */
+    body: HandlersSplitJobAssignmentDto;
+    path: {
+        /**
+         * Job Assignment ID to split
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/supervisor/job-assignments/{id}/split';
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdSplitErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires job_assignment:split permission
+     */
+    403: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdSplitError = PostProductionWorkshopSupervisorJobAssignmentsByIdSplitErrors[keyof PostProductionWorkshopSupervisorJobAssignmentsByIdSplitErrors];
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdSplitResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type PostProductionWorkshopSupervisorJobAssignmentsByIdSplitResponse = PostProductionWorkshopSupervisorJobAssignmentsByIdSplitResponses[keyof PostProductionWorkshopSupervisorJobAssignmentsByIdSplitResponses];
+
+export type GetProductionWorkshopSupervisorWorkCentersByIdDashboardData = {
+    body?: never;
+    path: {
+        /**
+         * Work Center ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/supervisor/work-centers/{id}/dashboard';
+};
+
+export type GetProductionWorkshopSupervisorWorkCentersByIdDashboardErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires operation:read permission
+     */
+    403: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopSupervisorWorkCentersByIdDashboardError = GetProductionWorkshopSupervisorWorkCentersByIdDashboardErrors[keyof GetProductionWorkshopSupervisorWorkCentersByIdDashboardErrors];
+
+export type GetProductionWorkshopSupervisorWorkCentersByIdDashboardResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type GetProductionWorkshopSupervisorWorkCentersByIdDashboardResponse = GetProductionWorkshopSupervisorWorkCentersByIdDashboardResponses[keyof GetProductionWorkshopSupervisorWorkCentersByIdDashboardResponses];
+
+export type GetProductionWorkshopSupervisorWorkOrderOperationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Work Order ID
+         */
+        work_order_id?: string;
+        /**
+         * Operation status
+         */
+        status?: 'PENDING' | 'READY' | 'IN_PROGRESS' | 'COMPLETED' | 'BLOCKED_EQUIPMENT_UNAVAILABLE';
+        /**
+         * Work Center ID
+         */
+        work_center_id?: string;
+        /**
+         * Page number
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        page_size?: number;
+    };
+    url: '/production/workshop/supervisor/work-order-operations';
+};
+
+export type GetProductionWorkshopSupervisorWorkOrderOperationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires operation:read permission
+     */
+    403: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProductionWorkshopSupervisorWorkOrderOperationsError = GetProductionWorkshopSupervisorWorkOrderOperationsErrors[keyof GetProductionWorkshopSupervisorWorkOrderOperationsErrors];
+
+export type GetProductionWorkshopSupervisorWorkOrderOperationsResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type GetProductionWorkshopSupervisorWorkOrderOperationsResponse = GetProductionWorkshopSupervisorWorkOrderOperationsResponses[keyof GetProductionWorkshopSupervisorWorkOrderOperationsResponses];
+
+export type PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyData = {
+    /**
+     * Override reason
+     */
+    body: HandlersOverrideDependencyDto;
+    path: {
+        /**
+         * Work Order Operation ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/production/workshop/supervisor/work-order-operations/{id}/override-dependency';
+};
+
+export type PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
+    /**
+     * Forbidden - requires operation:override_dependency permission
+     */
+    403: ResponseResponse;
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+    /**
+     * Internal Server Error
+     */
+    500: ResponseResponse;
+};
+
+export type PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyError = PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyErrors[keyof PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyErrors];
+
+export type PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsWorkOrderOperation;
+    };
+};
+
+export type PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponse = PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponses[keyof PostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponses];
+
 export type GetProductionWorkshopWorkOrderOperationsData = {
     body?: never;
     path?: never;
@@ -18281,6 +19625,91 @@ export type PostQualityNcrByIdDispositionResponses = {
 
 export type PostQualityNcrByIdDispositionResponse = PostQualityNcrByIdDispositionResponses[keyof PostQualityNcrByIdDispositionResponses];
 
+export type GetRolesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page number
+         */
+        page?: number;
+        /**
+         * Page size
+         */
+        page_size?: number;
+        /**
+         * Search term
+         */
+        search?: string;
+        /**
+         * Filter by system roles
+         */
+        is_system?: boolean;
+        /**
+         * Include role permissions
+         */
+        include_permissions?: boolean;
+    };
+    url: '/roles';
+};
+
+export type GetRolesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ResponseResponse;
+};
+
+export type GetRolesError = GetRolesErrors[keyof GetRolesErrors];
+
+export type GetRolesResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: Array<ModelsRole>;
+    };
+};
+
+export type GetRolesResponse = GetRolesResponses[keyof GetRolesResponses];
+
+export type GetRolesByIdData = {
+    body?: never;
+    path: {
+        /**
+         * Role UUID
+         */
+        id: string;
+    };
+    query?: {
+        /**
+         * Include role permissions
+         */
+        include_permissions?: boolean;
+    };
+    url: '/roles/{id}';
+};
+
+export type GetRolesByIdErrors = {
+    /**
+     * Not Found
+     */
+    404: ResponseResponse;
+};
+
+export type GetRolesByIdError = GetRolesByIdErrors[keyof GetRolesByIdErrors];
+
+export type GetRolesByIdResponses = {
+    /**
+     * OK
+     */
+    200: ResponseResponse & {
+        data?: ModelsRole;
+    };
+};
+
+export type GetRolesByIdResponse = GetRolesByIdResponses[keyof GetRolesByIdResponses];
+
 export type GetUsersData = {
     body?: never;
     path?: never;
@@ -18617,1258 +20046,3 @@ export type PostUsersByIdResetPasswordResponses = {
 };
 
 export type PostUsersByIdResetPasswordResponse = PostUsersByIdResetPasswordResponses[keyof PostUsersByIdResetPasswordResponses];
-
-export type GetWorkshopCheckpointsPendingData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Filter by checkpoint type
-         */
-        checkpoint_type?: 'FIRST_ARTICLE' | 'IN_PROCESS' | 'FINAL' | 'REWORK';
-        /**
-         * Filter by blocking status
-         */
-        blocks_production?: boolean;
-        /**
-         * Filter by work order operation ID
-         */
-        work_order_operation_id?: string;
-        /**
-         * Filter by job assignment ID
-         */
-        job_assignment_id?: string;
-        /**
-         * Number of results per page
-         */
-        limit?: number;
-        /**
-         * Page offset
-         */
-        offset?: number;
-    };
-    url: '/workshop/checkpoints/pending';
-};
-
-export type GetWorkshopCheckpointsPendingErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopCheckpointsPendingError = GetWorkshopCheckpointsPendingErrors[keyof GetWorkshopCheckpointsPendingErrors];
-
-export type GetWorkshopCheckpointsPendingResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: Array<HandlersCheckpointResponse>;
-    };
-};
-
-export type GetWorkshopCheckpointsPendingResponse = GetWorkshopCheckpointsPendingResponses[keyof GetWorkshopCheckpointsPendingResponses];
-
-export type GetWorkshopCheckpointsStatisticsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Start date
-         */
-        start_date?: string;
-        /**
-         * End date
-         */
-        end_date?: string;
-    };
-    url: '/workshop/checkpoints/statistics';
-};
-
-export type GetWorkshopCheckpointsStatisticsErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopCheckpointsStatisticsError = GetWorkshopCheckpointsStatisticsErrors[keyof GetWorkshopCheckpointsStatisticsErrors];
-
-export type GetWorkshopCheckpointsStatisticsResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: {
-            [key: string]: unknown;
-        };
-    };
-};
-
-export type GetWorkshopCheckpointsStatisticsResponse = GetWorkshopCheckpointsStatisticsResponses[keyof GetWorkshopCheckpointsStatisticsResponses];
-
-export type GetWorkshopCheckpointsByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Checkpoint ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/checkpoints/{id}';
-};
-
-export type GetWorkshopCheckpointsByIdErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopCheckpointsByIdError = GetWorkshopCheckpointsByIdErrors[keyof GetWorkshopCheckpointsByIdErrors];
-
-export type GetWorkshopCheckpointsByIdResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: HandlersCheckpointResponse;
-    };
-};
-
-export type GetWorkshopCheckpointsByIdResponse = GetWorkshopCheckpointsByIdResponses[keyof GetWorkshopCheckpointsByIdResponses];
-
-export type PostWorkshopCheckpointsByIdApproveData = {
-    /**
-     * Approval details
-     */
-    body: HandlersApproveCheckpointRequest;
-    path: {
-        /**
-         * Checkpoint ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/checkpoints/{id}/approve';
-};
-
-export type PostWorkshopCheckpointsByIdApproveErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type PostWorkshopCheckpointsByIdApproveError = PostWorkshopCheckpointsByIdApproveErrors[keyof PostWorkshopCheckpointsByIdApproveErrors];
-
-export type PostWorkshopCheckpointsByIdApproveResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsQualityCheckpoint;
-    };
-};
-
-export type PostWorkshopCheckpointsByIdApproveResponse = PostWorkshopCheckpointsByIdApproveResponses[keyof PostWorkshopCheckpointsByIdApproveResponses];
-
-export type PostWorkshopCheckpointsByIdFailData = {
-    /**
-     * Failure details
-     */
-    body: HandlersFailCheckpointRequest;
-    path: {
-        /**
-         * Checkpoint ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/checkpoints/{id}/fail';
-};
-
-export type PostWorkshopCheckpointsByIdFailErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type PostWorkshopCheckpointsByIdFailError = PostWorkshopCheckpointsByIdFailErrors[keyof PostWorkshopCheckpointsByIdFailErrors];
-
-export type PostWorkshopCheckpointsByIdFailResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsQualityCheckpoint;
-    };
-};
-
-export type PostWorkshopCheckpointsByIdFailResponse = PostWorkshopCheckpointsByIdFailResponses[keyof PostWorkshopCheckpointsByIdFailResponses];
-
-export type GetWorkshopJobAssignmentsByIdData = {
-    body?: never;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}';
-};
-
-export type GetWorkshopJobAssignmentsByIdErrors = {
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type GetWorkshopJobAssignmentsByIdError = GetWorkshopJobAssignmentsByIdErrors[keyof GetWorkshopJobAssignmentsByIdErrors];
-
-export type GetWorkshopJobAssignmentsByIdResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ServicesJobAssignmentResponse;
-    };
-};
-
-export type GetWorkshopJobAssignmentsByIdResponse = GetWorkshopJobAssignmentsByIdResponses[keyof GetWorkshopJobAssignmentsByIdResponses];
-
-export type PostWorkshopJobAssignmentsByIdCheckpointCreateData = {
-    /**
-     * Checkpoint details
-     */
-    body: HandlersCreateCheckpointRequest;
-    path: {
-        /**
-         * Job Assignment ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/checkpoint/create';
-};
-
-export type PostWorkshopJobAssignmentsByIdCheckpointCreateErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdCheckpointCreateError = PostWorkshopJobAssignmentsByIdCheckpointCreateErrors[keyof PostWorkshopJobAssignmentsByIdCheckpointCreateErrors];
-
-export type PostWorkshopJobAssignmentsByIdCheckpointCreateResponses = {
-    /**
-     * Created
-     */
-    201: ResponseResponse & {
-        data?: ModelsQualityCheckpoint;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdCheckpointCreateResponse = PostWorkshopJobAssignmentsByIdCheckpointCreateResponses[keyof PostWorkshopJobAssignmentsByIdCheckpointCreateResponses];
-
-export type PostWorkshopJobAssignmentsByIdCompleteData = {
-    body?: never;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/complete';
-};
-
-export type PostWorkshopJobAssignmentsByIdCompleteErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdCompleteError = PostWorkshopJobAssignmentsByIdCompleteErrors[keyof PostWorkshopJobAssignmentsByIdCompleteErrors];
-
-export type PostWorkshopJobAssignmentsByIdCompleteResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ServicesJobAssignmentResponse;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdCompleteResponse = PostWorkshopJobAssignmentsByIdCompleteResponses[keyof PostWorkshopJobAssignmentsByIdCompleteResponses];
-
-export type PostWorkshopJobAssignmentsByIdCompleteUnitData = {
-    /**
-     * Completed units data
-     */
-    body: ServicesCompleteUnitInput;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/complete-unit';
-};
-
-export type PostWorkshopJobAssignmentsByIdCompleteUnitErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdCompleteUnitError = PostWorkshopJobAssignmentsByIdCompleteUnitErrors[keyof PostWorkshopJobAssignmentsByIdCompleteUnitErrors];
-
-export type PostWorkshopJobAssignmentsByIdCompleteUnitResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ServicesJobAssignmentResponse;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdCompleteUnitResponse = PostWorkshopJobAssignmentsByIdCompleteUnitResponses[keyof PostWorkshopJobAssignmentsByIdCompleteUnitResponses];
-
-export type PostWorkshopJobAssignmentsByIdHandoverData = {
-    /**
-     * Handover details
-     */
-    body: ServicesHandoverInput;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/handover';
-};
-
-export type PostWorkshopJobAssignmentsByIdHandoverErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdHandoverError = PostWorkshopJobAssignmentsByIdHandoverErrors[keyof PostWorkshopJobAssignmentsByIdHandoverErrors];
-
-export type PostWorkshopJobAssignmentsByIdHandoverResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsJobAssignment;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdHandoverResponse = PostWorkshopJobAssignmentsByIdHandoverResponses[keyof PostWorkshopJobAssignmentsByIdHandoverResponses];
-
-export type PostWorkshopJobAssignmentsByIdPauseData = {
-    /**
-     * Pause reason
-     */
-    body: ServicesPauseJobAssignmentInput;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/pause';
-};
-
-export type PostWorkshopJobAssignmentsByIdPauseErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdPauseError = PostWorkshopJobAssignmentsByIdPauseErrors[keyof PostWorkshopJobAssignmentsByIdPauseErrors];
-
-export type PostWorkshopJobAssignmentsByIdPauseResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ServicesJobAssignmentResponse;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdPauseResponse = PostWorkshopJobAssignmentsByIdPauseResponses[keyof PostWorkshopJobAssignmentsByIdPauseResponses];
-
-export type PostWorkshopJobAssignmentsByIdReportIssueData = {
-    /**
-     * Issue details
-     */
-    body: HandlersReportIssueInput;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/report-issue';
-};
-
-export type PostWorkshopJobAssignmentsByIdReportIssueErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdReportIssueError = PostWorkshopJobAssignmentsByIdReportIssueErrors[keyof PostWorkshopJobAssignmentsByIdReportIssueErrors];
-
-export type PostWorkshopJobAssignmentsByIdReportIssueResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdReportIssueResponse = PostWorkshopJobAssignmentsByIdReportIssueResponses[keyof PostWorkshopJobAssignmentsByIdReportIssueResponses];
-
-export type PostWorkshopJobAssignmentsByIdResumeData = {
-    body?: never;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/resume';
-};
-
-export type PostWorkshopJobAssignmentsByIdResumeErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdResumeError = PostWorkshopJobAssignmentsByIdResumeErrors[keyof PostWorkshopJobAssignmentsByIdResumeErrors];
-
-export type PostWorkshopJobAssignmentsByIdResumeResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ServicesJobAssignmentResponse;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdResumeResponse = PostWorkshopJobAssignmentsByIdResumeResponses[keyof PostWorkshopJobAssignmentsByIdResumeResponses];
-
-export type PostWorkshopJobAssignmentsByIdStartData = {
-    /**
-     * Start job input (optional)
-     */
-    body?: ServicesStartJobAssignmentInput;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/start';
-};
-
-export type PostWorkshopJobAssignmentsByIdStartErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdStartError = PostWorkshopJobAssignmentsByIdStartErrors[keyof PostWorkshopJobAssignmentsByIdStartErrors];
-
-export type PostWorkshopJobAssignmentsByIdStartResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ServicesJobAssignmentResponse;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdStartResponse = PostWorkshopJobAssignmentsByIdStartResponses[keyof PostWorkshopJobAssignmentsByIdStartResponses];
-
-export type PostWorkshopJobAssignmentsByIdTimeLogEndData = {
-    /**
-     * End time log notes (optional)
-     */
-    body?: HandlersEndTimeLogInput;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/time-log/end';
-};
-
-export type PostWorkshopJobAssignmentsByIdTimeLogEndErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdTimeLogEndError = PostWorkshopJobAssignmentsByIdTimeLogEndErrors[keyof PostWorkshopJobAssignmentsByIdTimeLogEndErrors];
-
-export type PostWorkshopJobAssignmentsByIdTimeLogEndResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsTimeLog;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdTimeLogEndResponse = PostWorkshopJobAssignmentsByIdTimeLogEndResponses[keyof PostWorkshopJobAssignmentsByIdTimeLogEndResponses];
-
-export type PostWorkshopJobAssignmentsByIdTimeLogStartData = {
-    /**
-     * Time log details
-     */
-    body: HandlersStartTimeLogInput;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/time-log/start';
-};
-
-export type PostWorkshopJobAssignmentsByIdTimeLogStartErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdTimeLogStartError = PostWorkshopJobAssignmentsByIdTimeLogStartErrors[keyof PostWorkshopJobAssignmentsByIdTimeLogStartErrors];
-
-export type PostWorkshopJobAssignmentsByIdTimeLogStartResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsTimeLog;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdTimeLogStartResponse = PostWorkshopJobAssignmentsByIdTimeLogStartResponses[keyof PostWorkshopJobAssignmentsByIdTimeLogStartResponses];
-
-export type GetWorkshopJobAssignmentsByIdTimeLogsData = {
-    body?: never;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/time-logs';
-};
-
-export type GetWorkshopJobAssignmentsByIdTimeLogsErrors = {
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type GetWorkshopJobAssignmentsByIdTimeLogsError = GetWorkshopJobAssignmentsByIdTimeLogsErrors[keyof GetWorkshopJobAssignmentsByIdTimeLogsErrors];
-
-export type GetWorkshopJobAssignmentsByIdTimeLogsResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: Array<ModelsTimeLog>;
-    };
-};
-
-export type GetWorkshopJobAssignmentsByIdTimeLogsResponse = GetWorkshopJobAssignmentsByIdTimeLogsResponses[keyof GetWorkshopJobAssignmentsByIdTimeLogsResponses];
-
-export type PostWorkshopJobAssignmentsByIdUpdateProgressData = {
-    body?: never;
-    path: {
-        /**
-         * Job Assignment UUID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/job-assignments/{id}/update-progress';
-};
-
-export type PostWorkshopJobAssignmentsByIdUpdateProgressErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-};
-
-export type PostWorkshopJobAssignmentsByIdUpdateProgressError = PostWorkshopJobAssignmentsByIdUpdateProgressErrors[keyof PostWorkshopJobAssignmentsByIdUpdateProgressErrors];
-
-export type PostWorkshopJobAssignmentsByIdUpdateProgressResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ServicesJobAssignmentResponse;
-    };
-};
-
-export type PostWorkshopJobAssignmentsByIdUpdateProgressResponse = PostWorkshopJobAssignmentsByIdUpdateProgressResponses[keyof PostWorkshopJobAssignmentsByIdUpdateProgressResponses];
-
-export type GetWorkshopMyDashboardData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/workshop/my-dashboard';
-};
-
-export type GetWorkshopMyDashboardErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopMyDashboardError = GetWorkshopMyDashboardErrors[keyof GetWorkshopMyDashboardErrors];
-
-export type GetWorkshopMyDashboardResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: HandlersDashboardResponse;
-    };
-};
-
-export type GetWorkshopMyDashboardResponse = GetWorkshopMyDashboardResponses[keyof GetWorkshopMyDashboardResponses];
-
-export type GetWorkshopMyTasksData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Filter by status (ASSIGNED, STARTED, IN_PROGRESS, PAUSED, COMPLETED, QC_HOLD, BLOCKED_EQUIPMENT_UNAVAILABLE)
-         */
-        status?: string;
-    };
-    url: '/workshop/my-tasks';
-};
-
-export type GetWorkshopMyTasksErrors = {
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopMyTasksError = GetWorkshopMyTasksErrors[keyof GetWorkshopMyTasksErrors];
-
-export type GetWorkshopMyTasksResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: Array<ServicesJobAssignmentResponse>;
-    };
-};
-
-export type GetWorkshopMyTasksResponse = GetWorkshopMyTasksResponses[keyof GetWorkshopMyTasksResponses];
-
-export type GetWorkshopSupervisorBottlenecksData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Threshold hours for bottleneck identification
-         */
-        threshold_hours?: number;
-    };
-    url: '/workshop/supervisor/bottlenecks';
-};
-
-export type GetWorkshopSupervisorBottlenecksErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires operation:read permission
-     */
-    403: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopSupervisorBottlenecksError = GetWorkshopSupervisorBottlenecksErrors[keyof GetWorkshopSupervisorBottlenecksErrors];
-
-export type GetWorkshopSupervisorBottlenecksResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: {
-            [key: string]: unknown;
-        };
-    };
-};
-
-export type GetWorkshopSupervisorBottlenecksResponse = GetWorkshopSupervisorBottlenecksResponses[keyof GetWorkshopSupervisorBottlenecksResponses];
-
-export type GetWorkshopSupervisorEmployeesByIdPerformanceData = {
-    body?: never;
-    path: {
-        /**
-         * User ID
-         */
-        id: string;
-    };
-    query?: {
-        /**
-         * Start date
-         */
-        start_date?: string;
-        /**
-         * End date
-         */
-        end_date?: string;
-    };
-    url: '/workshop/supervisor/employees/{id}/performance';
-};
-
-export type GetWorkshopSupervisorEmployeesByIdPerformanceErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires operation:read permission
-     */
-    403: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopSupervisorEmployeesByIdPerformanceError = GetWorkshopSupervisorEmployeesByIdPerformanceErrors[keyof GetWorkshopSupervisorEmployeesByIdPerformanceErrors];
-
-export type GetWorkshopSupervisorEmployeesByIdPerformanceResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: {
-            [key: string]: unknown;
-        };
-    };
-};
-
-export type GetWorkshopSupervisorEmployeesByIdPerformanceResponse = GetWorkshopSupervisorEmployeesByIdPerformanceResponses[keyof GetWorkshopSupervisorEmployeesByIdPerformanceResponses];
-
-export type PostWorkshopSupervisorJobAssignmentsData = {
-    /**
-     * Job assignment details
-     */
-    body: HandlersCreateJobAssignmentDto;
-    path?: never;
-    query?: never;
-    url: '/workshop/supervisor/job-assignments';
-};
-
-export type PostWorkshopSupervisorJobAssignmentsErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires job_assignment:assign permission
-     */
-    403: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type PostWorkshopSupervisorJobAssignmentsError = PostWorkshopSupervisorJobAssignmentsErrors[keyof PostWorkshopSupervisorJobAssignmentsErrors];
-
-export type PostWorkshopSupervisorJobAssignmentsResponses = {
-    /**
-     * Created
-     */
-    201: ResponseResponse & {
-        data?: ModelsJobAssignment;
-    };
-};
-
-export type PostWorkshopSupervisorJobAssignmentsResponse = PostWorkshopSupervisorJobAssignmentsResponses[keyof PostWorkshopSupervisorJobAssignmentsResponses];
-
-export type PostWorkshopSupervisorJobAssignmentsByIdReassignData = {
-    /**
-     * Reassignment details
-     */
-    body: HandlersReassignJobAssignmentDto;
-    path: {
-        /**
-         * Job Assignment ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/supervisor/job-assignments/{id}/reassign';
-};
-
-export type PostWorkshopSupervisorJobAssignmentsByIdReassignErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires job_assignment:reassign permission
-     */
-    403: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type PostWorkshopSupervisorJobAssignmentsByIdReassignError = PostWorkshopSupervisorJobAssignmentsByIdReassignErrors[keyof PostWorkshopSupervisorJobAssignmentsByIdReassignErrors];
-
-export type PostWorkshopSupervisorJobAssignmentsByIdReassignResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsJobAssignment;
-    };
-};
-
-export type PostWorkshopSupervisorJobAssignmentsByIdReassignResponse = PostWorkshopSupervisorJobAssignmentsByIdReassignResponses[keyof PostWorkshopSupervisorJobAssignmentsByIdReassignResponses];
-
-export type PostWorkshopSupervisorJobAssignmentsByIdSplitData = {
-    /**
-     * Split assignments details
-     */
-    body: HandlersSplitJobAssignmentDto;
-    path: {
-        /**
-         * Job Assignment ID to split
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/supervisor/job-assignments/{id}/split';
-};
-
-export type PostWorkshopSupervisorJobAssignmentsByIdSplitErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires job_assignment:split permission
-     */
-    403: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type PostWorkshopSupervisorJobAssignmentsByIdSplitError = PostWorkshopSupervisorJobAssignmentsByIdSplitErrors[keyof PostWorkshopSupervisorJobAssignmentsByIdSplitErrors];
-
-export type PostWorkshopSupervisorJobAssignmentsByIdSplitResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: {
-            [key: string]: unknown;
-        };
-    };
-};
-
-export type PostWorkshopSupervisorJobAssignmentsByIdSplitResponse = PostWorkshopSupervisorJobAssignmentsByIdSplitResponses[keyof PostWorkshopSupervisorJobAssignmentsByIdSplitResponses];
-
-export type GetWorkshopSupervisorWorkCentersByIdDashboardData = {
-    body?: never;
-    path: {
-        /**
-         * Work Center ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/supervisor/work-centers/{id}/dashboard';
-};
-
-export type GetWorkshopSupervisorWorkCentersByIdDashboardErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires operation:read permission
-     */
-    403: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopSupervisorWorkCentersByIdDashboardError = GetWorkshopSupervisorWorkCentersByIdDashboardErrors[keyof GetWorkshopSupervisorWorkCentersByIdDashboardErrors];
-
-export type GetWorkshopSupervisorWorkCentersByIdDashboardResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: {
-            [key: string]: unknown;
-        };
-    };
-};
-
-export type GetWorkshopSupervisorWorkCentersByIdDashboardResponse = GetWorkshopSupervisorWorkCentersByIdDashboardResponses[keyof GetWorkshopSupervisorWorkCentersByIdDashboardResponses];
-
-export type GetWorkshopSupervisorWorkOrderOperationsData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Work Order ID
-         */
-        work_order_id?: string;
-        /**
-         * Operation status
-         */
-        status?: 'PENDING' | 'READY' | 'IN_PROGRESS' | 'COMPLETED' | 'BLOCKED_EQUIPMENT_UNAVAILABLE';
-        /**
-         * Work Center ID
-         */
-        work_center_id?: string;
-        /**
-         * Page number
-         */
-        page?: number;
-        /**
-         * Page size
-         */
-        page_size?: number;
-    };
-    url: '/workshop/supervisor/work-order-operations';
-};
-
-export type GetWorkshopSupervisorWorkOrderOperationsErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires operation:read permission
-     */
-    403: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type GetWorkshopSupervisorWorkOrderOperationsError = GetWorkshopSupervisorWorkOrderOperationsErrors[keyof GetWorkshopSupervisorWorkOrderOperationsErrors];
-
-export type GetWorkshopSupervisorWorkOrderOperationsResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: {
-            [key: string]: unknown;
-        };
-    };
-};
-
-export type GetWorkshopSupervisorWorkOrderOperationsResponse = GetWorkshopSupervisorWorkOrderOperationsResponses[keyof GetWorkshopSupervisorWorkOrderOperationsResponses];
-
-export type PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyData = {
-    /**
-     * Override reason
-     */
-    body: HandlersOverrideDependencyDto;
-    path: {
-        /**
-         * Work Order Operation ID
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/workshop/supervisor/work-order-operations/{id}/override-dependency';
-};
-
-export type PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyErrors = {
-    /**
-     * Bad Request
-     */
-    400: ResponseResponse;
-    /**
-     * Unauthorized
-     */
-    401: ResponseResponse;
-    /**
-     * Forbidden - requires operation:override_dependency permission
-     */
-    403: ResponseResponse;
-    /**
-     * Not Found
-     */
-    404: ResponseResponse;
-    /**
-     * Internal Server Error
-     */
-    500: ResponseResponse;
-};
-
-export type PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyError = PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyErrors[keyof PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyErrors];
-
-export type PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponses = {
-    /**
-     * OK
-     */
-    200: ResponseResponse & {
-        data?: ModelsWorkOrderOperation;
-    };
-};
-
-export type PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponse = PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponses[keyof PostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponses];

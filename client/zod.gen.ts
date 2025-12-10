@@ -25,6 +25,18 @@ export const zErrorsErrorCode = z.enum([
     'PAYMENT_REQUIRED'
 ]);
 
+export const zHandlersAddVendorProductRequest = z.object({
+    currency: z.optional(z.string()),
+    is_preferred: z.optional(z.boolean()),
+    item_id: z.string(),
+    lead_time_days: z.optional(z.int()),
+    minimum_order_qty: z.optional(z.number()),
+    unit_of_measure: z.optional(z.string()),
+    unit_price: z.number(),
+    vendor_product_name: z.optional(z.string()),
+    vendor_sku: z.optional(z.string())
+});
+
 export const zHandlersAllocateMoldsDto = z.object({
     artifact_id: z.string(),
     cost_priority: z.int().gte(1).lte(10),
@@ -40,6 +52,10 @@ export const zHandlersApproveCheckpointRequest = z.object({
     notes: z.optional(z.string()),
     units_failed: z.optional(z.int().gte(0)),
     units_passed: z.int().gte(0)
+});
+
+export const zHandlersBulkAddVendorProductRequest = z.object({
+    items: z.array(zHandlersAddVendorProductRequest).min(1)
 });
 
 export const zHandlersCalculateOptimalAllocationDto = z.object({
@@ -190,6 +206,22 @@ export const zHandlersTodaySummary = z.object({
 
 export const zHandlersUpdateHealthDto = z.object({
     health_degradation: z.number().gte(0)
+});
+
+export const zHandlersUpdateVendorProductRequest = z.object({
+    currency: z.optional(z.string()),
+    is_available: z.optional(z.boolean()),
+    is_preferred: z.optional(z.boolean()),
+    lead_time_days: z.optional(z.int()),
+    maximum_order_qty: z.optional(z.number()),
+    minimum_order_qty: z.optional(z.number()),
+    notes: z.optional(z.string()),
+    quality_grade: z.optional(z.string()),
+    unit_of_measure: z.optional(z.string()),
+    unit_price: z.optional(z.number()),
+    vendor_description: z.optional(z.string()),
+    vendor_product_name: z.optional(z.string()),
+    vendor_sku: z.optional(z.string())
 });
 
 export const zModelsAbcClassification = z.enum([
@@ -416,6 +448,7 @@ export const zModelsLocation = z.object({
 
 export const zModelsMaintenanceStatus = z.enum([
     'SCHEDULED',
+    'PENDING',
     'IN_PROGRESS',
     'COMPLETED',
     'CANCELLED'
@@ -460,7 +493,7 @@ export const zHandlersCreateMoldDto = z.object({
     cost_allocation_method: zModelsMoldCostAllocationMethod,
     max_lifecycle_uses: z.int().gte(1),
     mold_material: z.string(),
-    mold_number: z.string(),
+    mold_number: z.optional(z.string()),
     production_cost: z.number().gte(0),
     storage_location: z.optional(z.string()),
     units_per_casting_cycle: z.int().gte(1),
@@ -480,7 +513,7 @@ export const zModelsMoldSpecifications = z.object({
 });
 
 export const zHandlersCreateArtifactMasterDto = z.object({
-    artifact_code: z.string(),
+    artifact_code: z.optional(z.string()),
     artifact_name: z.string(),
     category: zModelsArtifactCategory,
     condition_notes: z.optional(z.string()),
@@ -716,7 +749,7 @@ export const zModelsEquipment = z.object({
     current_condition_score: z.optional(z.int().gte(0).lte(100)),
     current_location_id: z.optional(z.string()),
     deleted_at: z.optional(z.string()),
-    equipment_code: z.string().min(2).max(50),
+    equipment_code: z.optional(z.string().min(2).max(50)),
     equipment_name: z.string().min(2).max(255),
     equipment_type: zModelsEquipmentType,
     expected_life_years: z.optional(z.int()),
@@ -873,7 +906,7 @@ export const zServicesAddDependencyDto = z.object({
 export const zServicesAddOperationDto = z.object({
     in_process_inspection_frequency: z.optional(z.int().gte(0)),
     notes: z.optional(z.string()),
-    operation_code: z.string().min(2).max(50),
+    operation_code: z.optional(z.string().min(2).max(50)),
     operation_name: z.string().min(2).max(255),
     operation_sequence: z.int().gte(1),
     overlap_percentage: z.optional(z.number().gte(0).lte(100)),
@@ -1039,7 +1072,7 @@ export const zServicesCreateItemRequest = z.object({
     reorder_point: z.optional(z.int().gte(0)),
     reorder_quantity: z.optional(z.int().gte(0)),
     safety_stock: z.optional(z.int().gte(0)),
-    sku: z.string().min(2).max(50),
+    sku: z.optional(z.string().min(2).max(50)),
     tax_rate: z.optional(z.number().gte(0).lte(100)),
     unit_of_measure: z.string(),
     unit_price: z.optional(z.number().gte(0)),
@@ -1049,7 +1082,7 @@ export const zServicesCreateItemRequest = z.object({
 export const zServicesCreateLocationRequest = z.object({
     address: z.optional(z.string()),
     capacity: z.optional(z.int()),
-    code: z.string().min(2).max(20),
+    code: z.optional(z.string().min(2).max(20)),
     description: z.optional(z.string()),
     name: z.string().min(2).max(100),
     type: z.string()
@@ -1083,7 +1116,6 @@ export const zServicesCreateMaterialRequestDto = z.object({
     priority: z.optional(zModelsMaterialRequestPriority),
     project_code: z.optional(z.string()),
     remarks: z.optional(z.string()),
-    requested_by_user_id: z.string(),
     requested_date: z.optional(z.string()),
     required_by_date: z.string(),
     title: z.string(),
@@ -1094,7 +1126,7 @@ export const zServicesCreateMaterialRequestDto = z.object({
 export const zServicesCreateOperationDto = z.object({
     in_process_inspection_frequency: z.optional(z.int().gte(0)),
     notes: z.optional(z.string()),
-    operation_code: z.string().min(2).max(50),
+    operation_code: z.optional(z.string().min(2).max(50)),
     operation_name: z.string().min(2).max(255),
     operation_sequence: z.int().gte(1),
     overlap_percentage: z.optional(z.number().gte(0).lte(100)),
@@ -1121,7 +1153,7 @@ export const zServicesCreateProcessDto = z.object({
     is_active: z.optional(z.boolean()),
     minimum_skill_level: z.optional(z.int().gte(1).lte(5)),
     notes: z.optional(z.string()),
-    process_code: z.string().min(2).max(50),
+    process_code: z.optional(z.string().min(2).max(50)),
     process_name: z.string().min(2).max(255),
     process_type: zModelsProcessType,
     quality_checkpoints_template: z.optional(z.record(z.string(), z.unknown())),
@@ -1231,7 +1263,6 @@ export const zServicesCreateRfqItemDto = z.object({
 
 export const zServicesCreateRfqdto = z.object({
     cost_center: z.optional(z.string()),
-    created_by_user_id: z.string(),
     currency: z.optional(z.string()),
     delivery_terms: z.optional(z.string()),
     department_id: z.optional(z.union([
@@ -1273,7 +1304,7 @@ export const zServicesCreateRoutingDto = z.object({
     notes: z.optional(z.string()),
     operations: z.optional(z.array(zServicesCreateOperationDto)),
     product_id: z.string(),
-    routing_number: z.string().min(2).max(50),
+    routing_number: z.optional(z.string().min(2).max(50)),
     version: z.string()
 });
 
@@ -1299,14 +1330,13 @@ export const zServicesCreateWorkCenterDto = z.object({
     ])),
     notes: z.optional(z.string()),
     overhead_rate_per_hour: z.optional(z.number().gte(0)),
-    work_center_code: z.string().min(2).max(50),
+    work_center_code: z.optional(z.string().min(2).max(50)),
     work_center_name: z.string().min(2).max(255),
     work_center_type: zModelsWorkCenterType
 });
 
 export const zServicesCreateWorkOrderDto = z.object({
     bom_id: z.string(),
-    created_by: z.optional(z.string()),
     description: z.optional(z.string()),
     notes: z.optional(z.string()),
     planned_quantity: z.number().gte(0.01),
@@ -1549,7 +1579,6 @@ export const zServicesRecordInspectionDto = z.object({
 });
 
 export const zServicesRecordProductionDto = z.object({
-    created_by: z.optional(z.string()),
     end_time: z.string(),
     labor_cost: z.optional(z.number().gte(0)),
     labor_hours: z.optional(z.number()),
@@ -1685,21 +1714,21 @@ export const zServicesStockValuationResult = z.object({
     item_name: z.optional(z.string()),
     location_id: z.optional(z.string()),
     location_name: z.optional(z.string()),
-    method: z.optional(zModelsValuationMethod),
     sku: z.optional(z.string()),
     total_quantity: z.optional(z.int()),
     total_value: z.optional(z.number()),
-    unit_value: z.optional(z.number())
+    unit_value: z.optional(z.number()),
+    valuation_method: z.optional(zModelsValuationMethod)
 });
 
 export const zServicesStockValuationSummary = z.object({
     generated_at: z.optional(z.string()),
     item_breakdown: z.optional(z.array(zServicesStockValuationResult)),
     location_breakdown: z.optional(z.array(zServicesStockValuationResult)),
-    method: z.optional(zModelsValuationMethod),
     total_items: z.optional(z.int()),
     total_quantity: z.optional(z.int()),
-    total_value: z.optional(z.number())
+    total_value: z.optional(z.number()),
+    valuation_method: z.optional(zModelsValuationMethod)
 });
 
 export const zServicesTimeSlot = z.object({
@@ -2409,6 +2438,8 @@ export const zModelsEquipmentMaintenanceLog = z.object({
 });
 
 export const zModelsEquipmentReservation = z.object({
+    actual_end: z.optional(z.string()),
+    actual_start: z.optional(z.string()),
     cancellation_reason: z.optional(z.string()),
     created_at: z.optional(z.string()),
     created_by: z.optional(z.string()),
@@ -2416,8 +2447,9 @@ export const zModelsEquipmentReservation = z.object({
     equipment: z.optional(zModelsEquipment),
     equipment_id: z.string(),
     id: z.optional(z.string()),
+    notes: z.optional(z.string()),
     priority: z.optional(z.int().gte(1).lte(10)),
-    reservation_notes: z.optional(z.string()),
+    reservation_number: z.optional(z.string()),
     reserved_by: z.optional(z.string()),
     reserved_from: z.string(),
     reserved_to: z.string(),
@@ -3563,12 +3595,11 @@ export const zServicesBulkImportResult = z.object({
 export const zServicesEquipmentSchedule = z.object({
     available_slots: z.optional(z.array(zServicesTimeSlot)),
     end_date: z.optional(z.string()),
-    equipment_code: z.optional(z.string()),
     equipment_id: z.optional(z.string()),
     equipment_name: z.optional(z.string()),
+    maintenance: z.optional(z.array(zModelsEquipmentMaintenanceLog)),
     reservations: z.optional(z.array(zModelsEquipmentReservation)),
-    start_date: z.optional(z.string()),
-    utilization_percentage: z.optional(z.number())
+    start_date: z.optional(z.string())
 });
 
 export const zServicesGenerateReorderAlertsResponse = z.object({
@@ -5209,19 +5240,6 @@ export const zPostProcurementRfqsByIdQuotationsReceivedData = z.object({
  */
 export const zPostProcurementRfqsByIdQuotationsReceivedResponse = z.record(z.string(), z.unknown());
 
-export const zGetProcurementVendorProductsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Product details
- */
-export const zGetProcurementVendorProductsByIdResponse = z.record(z.string(), z.unknown());
-
 export const zGetProcurementVendorsData = z.object({
     body: z.optional(z.never()),
     path: z.optional(z.never()),
@@ -5402,6 +5420,45 @@ export const zPostProcurementVendorsByIdDeactivateData = z.object({
  */
 export const zPostProcurementVendorsByIdDeactivateResponse = z.record(z.string(), z.unknown());
 
+export const zGetProcurementVendorsByIdPerformanceData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Performance metrics
+ */
+export const zGetProcurementVendorsByIdPerformanceResponse = z.record(z.string(), z.unknown());
+
+export const zPostProcurementVendorsByIdPerformanceDeliveryData = z.object({
+    body: z.record(z.string(), z.boolean()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Performance updated successfully
+ */
+export const zPostProcurementVendorsByIdPerformanceDeliveryResponse = z.record(z.string(), z.unknown());
+
+export const zPostProcurementVendorsByIdPerformanceQualityData = z.object({
+    body: z.record(z.string(), z.unknown()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Performance updated successfully
+ */
+export const zPostProcurementVendorsByIdPerformanceQualityResponse = z.record(z.string(), z.unknown());
+
 export const zGetProcurementVendorsByIdProductsData = z.object({
     body: z.optional(z.never()),
     path: z.object({
@@ -5417,6 +5474,60 @@ export const zGetProcurementVendorsByIdProductsData = z.object({
  */
 export const zGetProcurementVendorsByIdProductsResponse = z.record(z.string(), z.unknown());
 
+export const zPostProcurementVendorsByIdProductsData = z.object({
+    body: zHandlersAddVendorProductRequest,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Product added successfully
+ */
+export const zPostProcurementVendorsByIdProductsResponse = z.record(z.string(), z.unknown());
+
+export const zPostProcurementVendorsByIdProductsBulkData = z.object({
+    body: zHandlersBulkAddVendorProductRequest,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Products added successfully
+ */
+export const zPostProcurementVendorsByIdProductsBulkResponse = z.record(z.string(), z.unknown());
+
+export const zGetProcurementVendorsByIdProductsByProductIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string(),
+        product_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Product details
+ */
+export const zGetProcurementVendorsByIdProductsByProductIdResponse = z.record(z.string(), z.unknown());
+
+export const zPutProcurementVendorsByIdProductsByProductIdData = z.object({
+    body: zHandlersUpdateVendorProductRequest,
+    path: z.object({
+        id: z.string(),
+        product_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Product updated successfully
+ */
+export const zPutProcurementVendorsByIdProductsByProductIdResponse = z.record(z.string(), z.unknown());
+
 export const zPostProcurementVendorsByIdRemoveBlacklistData = z.object({
     body: z.record(z.string(), z.string()),
     path: z.object({
@@ -5429,45 +5540,6 @@ export const zPostProcurementVendorsByIdRemoveBlacklistData = z.object({
  * Vendor removed from blacklist successfully
  */
 export const zPostProcurementVendorsByIdRemoveBlacklistResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsByVendorIdPerformanceData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        vendor_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Performance metrics
- */
-export const zGetProcurementVendorsByVendorIdPerformanceResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementVendorsByVendorIdPerformanceDeliveryData = z.object({
-    body: z.record(z.string(), z.boolean()),
-    path: z.object({
-        vendor_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Performance updated successfully
- */
-export const zPostProcurementVendorsByVendorIdPerformanceDeliveryResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementVendorsByVendorIdPerformanceQualityData = z.object({
-    body: z.record(z.string(), z.unknown()),
-    path: z.object({
-        vendor_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Performance updated successfully
- */
-export const zPostProcurementVendorsByVendorIdPerformanceQualityResponse = z.record(z.string(), z.unknown());
 
 export const zGetProductionAnalyticsDashboardData = z.object({
     body: z.optional(z.never()),
@@ -7027,6 +7099,123 @@ export const zGetProductionWorkOrdersByIdMoldAllocationsData = z.object({
  */
 export const zGetProductionWorkOrdersByIdMoldAllocationsResponse = z.record(z.string(), z.unknown());
 
+export const zGetProductionWorkshopCheckpointsStatisticsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        start_date: z.optional(z.iso.date()),
+        end_date: z.optional(z.iso.date())
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopCheckpointsStatisticsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdReportIssueData = z.object({
+    body: zHandlersReportIssueInput,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdReportIssueResponse = zResponseResponse;
+
+export const zGetProductionWorkshopSupervisorBottlenecksData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        threshold_hours: z.optional(z.int()).default(24)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopSupervisorBottlenecksResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
+
+export const zGetProductionWorkshopSupervisorEmployeesByIdPerformanceData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.object({
+        start_date: z.optional(z.iso.date()),
+        end_date: z.optional(z.iso.date())
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopSupervisorEmployeesByIdPerformanceResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
+
+export const zPostProductionWorkshopSupervisorJobAssignmentsByIdSplitData = z.object({
+    body: zHandlersSplitJobAssignmentDto,
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopSupervisorJobAssignmentsByIdSplitResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
+
+export const zGetProductionWorkshopSupervisorWorkCentersByIdDashboardData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopSupervisorWorkCentersByIdDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
+
+export const zGetProductionWorkshopSupervisorWorkOrderOperationsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        work_order_id: z.optional(z.uuid()),
+        status: z.optional(z.enum([
+            'PENDING',
+            'READY',
+            'IN_PROGRESS',
+            'COMPLETED',
+            'BLOCKED_EQUIPMENT_UNAVAILABLE'
+        ])),
+        work_center_id: z.optional(z.uuid()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopSupervisorWorkOrderOperationsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
+
 export const zGetProductionWorkshopWorkOrderOperationsStatusesData = z.object({
     body: z.optional(z.never()),
     path: z.optional(z.never()),
@@ -7385,123 +7574,6 @@ export const zPostUsersByIdResetPasswordData = z.object({
  */
 export const zPostUsersByIdResetPasswordResponse = zResponseResponse;
 
-export const zGetWorkshopCheckpointsStatisticsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        start_date: z.optional(z.iso.date()),
-        end_date: z.optional(z.iso.date())
-    }))
-});
-
-/**
- * OK
- */
-export const zGetWorkshopCheckpointsStatisticsResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.record(z.string(), z.unknown()))
-}));
-
-export const zPostWorkshopJobAssignmentsByIdReportIssueData = z.object({
-    body: zHandlersReportIssueInput,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdReportIssueResponse = zResponseResponse;
-
-export const zGetWorkshopSupervisorBottlenecksData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        threshold_hours: z.optional(z.int()).default(24)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetWorkshopSupervisorBottlenecksResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.record(z.string(), z.unknown()))
-}));
-
-export const zGetWorkshopSupervisorEmployeesByIdPerformanceData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.object({
-        start_date: z.optional(z.iso.date()),
-        end_date: z.optional(z.iso.date())
-    }))
-});
-
-/**
- * OK
- */
-export const zGetWorkshopSupervisorEmployeesByIdPerformanceResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.record(z.string(), z.unknown()))
-}));
-
-export const zPostWorkshopSupervisorJobAssignmentsByIdSplitData = z.object({
-    body: zHandlersSplitJobAssignmentDto,
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopSupervisorJobAssignmentsByIdSplitResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.record(z.string(), z.unknown()))
-}));
-
-export const zGetWorkshopSupervisorWorkCentersByIdDashboardData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetWorkshopSupervisorWorkCentersByIdDashboardResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.record(z.string(), z.unknown()))
-}));
-
-export const zGetWorkshopSupervisorWorkOrderOperationsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        work_order_id: z.optional(z.uuid()),
-        status: z.optional(z.enum([
-            'PENDING',
-            'READY',
-            'IN_PROGRESS',
-            'COMPLETED',
-            'BLOCKED_EQUIPMENT_UNAVAILABLE'
-        ])),
-        work_center_id: z.optional(z.uuid()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetWorkshopSupervisorWorkOrderOperationsResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.record(z.string(), z.unknown()))
-}));
-
 export const zGetInventoryCategoriesData = z.object({
     body: z.optional(z.never()),
     path: z.optional(z.never()),
@@ -7784,30 +7856,6 @@ export const zPutProcurementMaterialRequestsByIdItemsByItemIdData = z.object({
  * Item updated successfully
  */
 export const zPutProcurementMaterialRequestsByIdItemsByItemIdResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementVendorProductsData = z.object({
-    body: zModelsVendorProduct,
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Product added successfully
- */
-export const zPostProcurementVendorProductsResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementVendorProductsByIdData = z.object({
-    body: zModelsVendorProduct,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Product updated successfully
- */
-export const zPutProcurementVendorProductsByIdResponse = z.record(z.string(), z.unknown());
 
 export const zPostProcurementVendorsData = z.object({
     body: zModelsVendor,
@@ -8207,21 +8255,6 @@ export const zPutProductionMoldsByIdUpdateHealthData = z.object({
  */
 export const zPutProductionMoldsByIdUpdateHealthResponse = zModelsProductionMold;
 
-export const zGetProductionProductsByIdRoutingData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetProductionProductsByIdRoutingResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsRouting)
-}));
-
 export const zGetProductionProductsByProductIdBomActiveData = z.object({
     body: z.optional(z.never()),
     path: z.object({
@@ -8235,6 +8268,21 @@ export const zGetProductionProductsByProductIdBomActiveData = z.object({
  */
 export const zGetProductionProductsByProductIdBomActiveResponse = zResponseResponse.and(z.object({
     data: z.optional(zModelsBom)
+}));
+
+export const zGetProductionProductsByProductIdRoutingData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        product_id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionProductsByProductIdRoutingResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRouting)
 }));
 
 export const zGetProductionReservationsByIdData = z.object({
@@ -8592,6 +8640,327 @@ export const zPostProductionWorkOrdersByIdSubmitResponse = zResponseResponse.and
     data: z.optional(zModelsWorkOrder)
 }));
 
+export const zGetProductionWorkshopCheckpointsPendingData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        checkpoint_type: z.optional(z.enum([
+            'FIRST_ARTICLE',
+            'IN_PROCESS',
+            'FINAL',
+            'REWORK'
+        ])),
+        blocks_production: z.optional(z.boolean()),
+        work_order_operation_id: z.optional(z.uuid()),
+        job_assignment_id: z.optional(z.uuid()),
+        limit: z.optional(z.int()).default(20),
+        offset: z.optional(z.int()).default(0)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopCheckpointsPendingResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zHandlersCheckpointResponse))
+}));
+
+export const zGetProductionWorkshopCheckpointsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopCheckpointsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zHandlersCheckpointResponse)
+}));
+
+export const zPostProductionWorkshopCheckpointsByIdApproveData = z.object({
+    body: zHandlersApproveCheckpointRequest,
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopCheckpointsByIdApproveResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsQualityCheckpoint)
+}));
+
+export const zPostProductionWorkshopCheckpointsByIdFailData = z.object({
+    body: zHandlersFailCheckpointRequest,
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopCheckpointsByIdFailResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsQualityCheckpoint)
+}));
+
+export const zGetProductionWorkshopJobAssignmentsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopJobAssignmentsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesJobAssignmentResponse)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdCheckpointCreateData = z.object({
+    body: zHandlersCreateCheckpointRequest,
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Created
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdCheckpointCreateResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsQualityCheckpoint)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdCompleteData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdCompleteResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesJobAssignmentResponse)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdCompleteUnitData = z.object({
+    body: zServicesCompleteUnitInput,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdCompleteUnitResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesJobAssignmentResponse)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdHandoverData = z.object({
+    body: zServicesHandoverInput,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdHandoverResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsJobAssignment)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdPauseData = z.object({
+    body: zServicesPauseJobAssignmentInput,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdPauseResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesJobAssignmentResponse)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdResumeData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdResumeResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesJobAssignmentResponse)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdStartData = z.object({
+    body: z.optional(zServicesStartJobAssignmentInput),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdStartResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesJobAssignmentResponse)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdTimeLogEndData = z.object({
+    body: z.optional(zHandlersEndTimeLogInput),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdTimeLogEndResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsTimeLog)
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdTimeLogStartData = z.object({
+    body: zHandlersStartTimeLogInput,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdTimeLogStartResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsTimeLog)
+}));
+
+export const zGetProductionWorkshopJobAssignmentsByIdTimeLogsData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopJobAssignmentsByIdTimeLogsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsTimeLog))
+}));
+
+export const zPostProductionWorkshopJobAssignmentsByIdUpdateProgressData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopJobAssignmentsByIdUpdateProgressResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesJobAssignmentResponse)
+}));
+
+export const zGetProductionWorkshopMyDashboardData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopMyDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zHandlersDashboardResponse)
+}));
+
+export const zGetProductionWorkshopMyTasksData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        status: z.optional(z.string())
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkshopMyTasksResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zServicesJobAssignmentResponse))
+}));
+
+export const zPostProductionWorkshopSupervisorJobAssignmentsData = z.object({
+    body: zHandlersCreateJobAssignmentDto,
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Created
+ */
+export const zPostProductionWorkshopSupervisorJobAssignmentsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsJobAssignment)
+}));
+
+export const zPostProductionWorkshopSupervisorJobAssignmentsByIdReassignData = z.object({
+    body: zHandlersReassignJobAssignmentDto,
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopSupervisorJobAssignmentsByIdReassignResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsJobAssignment)
+}));
+
+export const zPostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyData = z.object({
+    body: zHandlersOverrideDependencyDto,
+    path: z.object({
+        id: z.uuid()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zPostProductionWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsWorkOrderOperation)
+}));
+
 export const zGetProductionWorkshopWorkOrderOperationsData = z.object({
     body: z.optional(z.never()),
     path: z.optional(z.never()),
@@ -8764,6 +9133,42 @@ export const zPostQualityNcrData = z.object({
  */
 export const zPostQualityNcrResponse = z.record(z.string(), z.unknown());
 
+export const zGetRolesData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20),
+        search: z.optional(z.string()),
+        is_system: z.optional(z.boolean()),
+        include_permissions: z.optional(z.boolean()).default(false)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetRolesResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsRole))
+}));
+
+export const zGetRolesByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.object({
+        include_permissions: z.optional(z.boolean()).default(false)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetRolesByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRole)
+}));
+
 export const zGetUsersData = z.object({
     body: z.optional(z.never()),
     path: z.optional(z.never()),
@@ -8855,325 +9260,4 @@ export const zPostUsersByIdReactivateData = z.object({
  */
 export const zPostUsersByIdReactivateResponse = zResponseResponse.and(z.object({
     data: z.optional(zModelsUser)
-}));
-
-export const zGetWorkshopCheckpointsPendingData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        checkpoint_type: z.optional(z.enum([
-            'FIRST_ARTICLE',
-            'IN_PROCESS',
-            'FINAL',
-            'REWORK'
-        ])),
-        blocks_production: z.optional(z.boolean()),
-        work_order_operation_id: z.optional(z.uuid()),
-        job_assignment_id: z.optional(z.uuid()),
-        limit: z.optional(z.int()).default(20),
-        offset: z.optional(z.int()).default(0)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetWorkshopCheckpointsPendingResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.array(zHandlersCheckpointResponse))
-}));
-
-export const zGetWorkshopCheckpointsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetWorkshopCheckpointsByIdResponse = zResponseResponse.and(z.object({
-    data: z.optional(zHandlersCheckpointResponse)
-}));
-
-export const zPostWorkshopCheckpointsByIdApproveData = z.object({
-    body: zHandlersApproveCheckpointRequest,
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopCheckpointsByIdApproveResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsQualityCheckpoint)
-}));
-
-export const zPostWorkshopCheckpointsByIdFailData = z.object({
-    body: zHandlersFailCheckpointRequest,
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopCheckpointsByIdFailResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsQualityCheckpoint)
-}));
-
-export const zGetWorkshopJobAssignmentsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetWorkshopJobAssignmentsByIdResponse = zResponseResponse.and(z.object({
-    data: z.optional(zServicesJobAssignmentResponse)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdCheckpointCreateData = z.object({
-    body: zHandlersCreateCheckpointRequest,
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Created
- */
-export const zPostWorkshopJobAssignmentsByIdCheckpointCreateResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsQualityCheckpoint)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdCompleteData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdCompleteResponse = zResponseResponse.and(z.object({
-    data: z.optional(zServicesJobAssignmentResponse)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdCompleteUnitData = z.object({
-    body: zServicesCompleteUnitInput,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdCompleteUnitResponse = zResponseResponse.and(z.object({
-    data: z.optional(zServicesJobAssignmentResponse)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdHandoverData = z.object({
-    body: zServicesHandoverInput,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdHandoverResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsJobAssignment)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdPauseData = z.object({
-    body: zServicesPauseJobAssignmentInput,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdPauseResponse = zResponseResponse.and(z.object({
-    data: z.optional(zServicesJobAssignmentResponse)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdResumeData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdResumeResponse = zResponseResponse.and(z.object({
-    data: z.optional(zServicesJobAssignmentResponse)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdStartData = z.object({
-    body: z.optional(zServicesStartJobAssignmentInput),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdStartResponse = zResponseResponse.and(z.object({
-    data: z.optional(zServicesJobAssignmentResponse)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdTimeLogEndData = z.object({
-    body: z.optional(zHandlersEndTimeLogInput),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdTimeLogEndResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsTimeLog)
-}));
-
-export const zPostWorkshopJobAssignmentsByIdTimeLogStartData = z.object({
-    body: zHandlersStartTimeLogInput,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdTimeLogStartResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsTimeLog)
-}));
-
-export const zGetWorkshopJobAssignmentsByIdTimeLogsData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetWorkshopJobAssignmentsByIdTimeLogsResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.array(zModelsTimeLog))
-}));
-
-export const zPostWorkshopJobAssignmentsByIdUpdateProgressData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopJobAssignmentsByIdUpdateProgressResponse = zResponseResponse.and(z.object({
-    data: z.optional(zServicesJobAssignmentResponse)
-}));
-
-export const zGetWorkshopMyDashboardData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetWorkshopMyDashboardResponse = zResponseResponse.and(z.object({
-    data: z.optional(zHandlersDashboardResponse)
-}));
-
-export const zGetWorkshopMyTasksData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        status: z.optional(z.string())
-    }))
-});
-
-/**
- * OK
- */
-export const zGetWorkshopMyTasksResponse = zResponseResponse.and(z.object({
-    data: z.optional(z.array(zServicesJobAssignmentResponse))
-}));
-
-export const zPostWorkshopSupervisorJobAssignmentsData = z.object({
-    body: zHandlersCreateJobAssignmentDto,
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Created
- */
-export const zPostWorkshopSupervisorJobAssignmentsResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsJobAssignment)
-}));
-
-export const zPostWorkshopSupervisorJobAssignmentsByIdReassignData = z.object({
-    body: zHandlersReassignJobAssignmentDto,
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopSupervisorJobAssignmentsByIdReassignResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsJobAssignment)
-}));
-
-export const zPostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyData = z.object({
-    body: zHandlersOverrideDependencyDto,
-    path: z.object({
-        id: z.uuid()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zPostWorkshopSupervisorWorkOrderOperationsByIdOverrideDependencyResponse = zResponseResponse.and(z.object({
-    data: z.optional(zModelsWorkOrderOperation)
 }));

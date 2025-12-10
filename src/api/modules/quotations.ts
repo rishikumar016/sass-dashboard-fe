@@ -1,0 +1,139 @@
+import { useMutation, useQuery } from '@tanstack/react-query'
+import {
+  getProcurementQuotationsStatsOptions,
+  getProcurementQuotationsStatsQueryKey,
+  getProcurementQuotationsOptions,
+  getProcurementQuotationsQueryKey,
+  getProcurementQuotationsByIdQueryKey,
+  getProcurementQuotationsByIdOptions,
+  postProcurementQuotationsMutation,
+  putProcurementQuotationsByIdMutation,
+  deleteProcurementQuotationsByIdMutation,
+  postProcurementQuotationsByIdSubmitMutation,
+  postProcurementQuotationsByIdAcceptMutation,
+  postProcurementQuotationsByIdRejectMutation,
+} from 'client/@tanstack/react-query.gen'
+
+export function createQuotationsHooks() {
+  return {
+    // GET DASHBOARD STATS
+    useQuotationsDashboardStats: () => {
+      return useQuery({
+        ...getProcurementQuotationsStatsOptions(),
+        queryKey: getProcurementQuotationsStatsQueryKey(),
+      })
+    },
+
+    // GET ALL QUOTATIONS
+    useGetAllQuotations: () => {
+      return useQuery({
+        ...getProcurementQuotationsOptions(),
+        queryKey: getProcurementQuotationsQueryKey(),
+      })
+    },
+
+    // GET QUOTATION BY ID
+    useGetQuotationById: (id: string) => {
+      return useQuery({
+        ...getProcurementQuotationsByIdOptions({ path: { id } }),
+        queryKey: getProcurementQuotationsByIdQueryKey({ path: { id } }),
+      })
+    },
+
+    // CREATE QUOTATION
+    useCreateQuotation: () => {
+      return useMutation({
+        ...postProcurementQuotationsMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // UPDATE QUOTATION
+    useUpdateQuotation: () => {
+      return useMutation({
+        ...putProcurementQuotationsByIdMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // DELETE QUOTATION
+    useDeleteQuotation: () => {
+      return useMutation({
+        ...deleteProcurementQuotationsByIdMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // SUBMIT QUOTATION
+    useSubmitQuotation: () => {
+      return useMutation({
+        ...postProcurementQuotationsByIdSubmitMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // ACCEPT QUOTATION
+    useAcceptQuotation: () => {
+      return useMutation({
+        ...postProcurementQuotationsByIdAcceptMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // REJECT QUOTATION
+    useRejectQuotation: () => {
+      return useMutation({
+        ...postProcurementQuotationsByIdRejectMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // AWARD QUOTATION
+    useAwardQuotation: () => {
+      return useMutation({
+        ...postProcurementQuotationsByIdAwardMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // REQUEST CLARIFICATION
+    useRequestClarification: () => {
+      return useMutation({
+        ...postProcurementQuotationsByIdClarificationMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+  }
+}
