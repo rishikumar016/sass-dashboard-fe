@@ -47,7 +47,19 @@ export function hasPermission(
   if (!user || !user.role || !user.role.permissions) {
     return false
   }
-  return user.role.permissions.includes(permission)
+
+  // SuperAdmin role bypass
+  if (hasRole(user, 'SuperAdmin')) {
+    return true
+  }
+
+  const perms = user.role.permissions
+  // Wildcard support: "*" or "*:*" grants all
+  if (perms.includes('*') || perms.includes('*:*')) {
+    return true
+  }
+
+  return perms.includes(permission)
 }
 
 /**
@@ -60,7 +72,14 @@ export function hasAllPermissions(
   if (!user || !user.role || !user.role.permissions) {
     return false
   }
-  return permissions.every((perm) => user.role!.permissions!.includes(perm))
+  if (hasRole(user, 'SuperAdmin')) {
+    return true
+  }
+  const perms = user.role.permissions
+  if (perms.includes('*') || perms.includes('*:*')) {
+    return true
+  }
+  return permissions.every((perm) => perms.includes(perm))
 }
 
 /**
@@ -73,7 +92,14 @@ export function hasAnyPermission(
   if (!user || !user.role || !user.role.permissions) {
     return false
   }
-  return permissions.some((perm) => user.role!.permissions!.includes(perm))
+  if (hasRole(user, 'SuperAdmin')) {
+    return true
+  }
+  const perms = user.role.permissions
+  if (perms.includes('*') || perms.includes('*:*')) {
+    return true
+  }
+  return permissions.some((perm) => perms.includes(perm))
 }
 
 /**
