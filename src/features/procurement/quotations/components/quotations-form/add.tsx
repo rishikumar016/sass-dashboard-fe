@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
+
 import { Button } from '@/components/ui/button'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -6,6 +7,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 import { RfqForm } from './rfq-form'
 
 const route = getRouteApi('/_authenticated/procurement/rfqs/')
@@ -35,9 +37,7 @@ export function RfqFormAddRoute() {
         <div className='space-y-6'>
           <div className='flex flex-wrap items-center justify-between gap-4'>
             <div>
-              <h2 className='text-2xl font-bold tracking-tight'>
-                Create RFQ
-              </h2>
+              <h2 className='text-2xl font-bold tracking-tight'>Create RFQ</h2>
               <p className='text-muted-foreground'>
                 Submit a new request for quotation
               </p>

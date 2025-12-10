@@ -1,5 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { Plus, List, Grid3x3 } from 'lucide-react'
+import { Grid3x3, List, Plus } from 'lucide-react'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'

@@ -1,10 +1,11 @@
 /**
  * Permission-based conditional rendering component
- * 
+ *
  * Use this component to conditionally render UI elements based on user permissions
  */
 
 import { ReactNode } from 'react'
+
 import { usePermissions } from '@/hooks/use-permissions'
 
 interface CanProps {
@@ -41,29 +42,29 @@ interface CanProps {
 
 /**
  * Component that renders children only if permission check passes
- * 
+ *
  * @example
  * ```tsx
  * // Check single permission
  * <Can permission="user:create">
  *   <CreateUserButton />
  * </Can>
- * 
+ *
  * // Check multiple permissions (AND)
  * <Can permissions={["user:create", "user:read"]}>
  *   <CreateUserButton />
  * </Can>
- * 
+ *
  * // Check any permission (OR)
  * <Can anyPermissions={["user:create", "admin:full"]}>
  *   <CreateUserButton />
  * </Can>
- * 
+ *
  * // Check role
  * <Can role="SuperAdmin">
  *   <AdminPanel />
  * </Can>
- * 
+ *
  * // With fallback
  * <Can permission="user:create" fallback={<DisabledButton />}>
  *   <CreateUserButton />
@@ -98,7 +99,7 @@ export function Can({
 /**
  * Component that renders children only if permission check FAILS
  * Inverse of Can component
- * 
+ *
  * @example
  * ```tsx
  * <Cannot permission="user:create">
@@ -109,4 +110,3 @@ export function Can({
 export function Cannot(props: Omit<CanProps, 'fallback'>) {
   return <Can {...props} fallback={props.children} children={null} />
 }
-

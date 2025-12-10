@@ -1,15 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { createUserHooks } from './modules/user'
+
 import { createAuthHooks } from './modules/auth'
-import { createDepartmentHooks } from './modules/department'
 import { createCategoriesHooks } from './modules/categories'
+import { createDepartmentHooks } from './modules/department'
 import { createItemsHooks } from './modules/items'
 import { createLocationsHooks } from './modules/locations'
-import { createStockHooks } from './modules/stock'
-import { createReorderHooks } from './modules/reorder'
 import { createProcurementHooks } from './modules/procurement'
-import { createRfqsHooks } from './modules/rfqs'
 import { createQuotationsHooks } from './modules/quotations'
+import { createReorderHooks } from './modules/reorder'
+import { createRfqsHooks } from './modules/rfqs'
+import { createStockHooks } from './modules/stock'
+import { createUserHooks } from './modules/user'
 
 export function useApi() {
   const queryClient = useQueryClient()
@@ -19,7 +20,7 @@ export function useApi() {
     ...createAuthHooks(),
     ...createDepartmentHooks(queryClient),
     ...createCategoriesHooks(queryClient),
-    ...createItemsHooks(queryClient), 
+    ...createItemsHooks(queryClient),
     ...createLocationsHooks(queryClient),
     ...createStockHooks(queryClient),
     ...createReorderHooks(queryClient),

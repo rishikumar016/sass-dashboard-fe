@@ -1,11 +1,13 @@
 import { format } from 'date-fns'
 import { type Row } from '@tanstack/react-table'
-import { Package, Folder, Calendar } from 'lucide-react'
+import { Calendar, Folder, Package } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { getStatusBadgeClass } from '@/constants/status-styles'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+
 import { CategoryNode } from '../utils/tree'
 import { DataTableRowActions } from './data-table-row-actions'
 
@@ -39,7 +41,7 @@ export function CategoryCard({ category, row, items }: CategoryCardProps) {
     >
       <CardHeader className='flex flex-row items-start justify-between space-y-0 pb-2'>
         <div className='flex items-start gap-3'>
-          <div className='bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground p-2 transition-colors rounded-full'>
+          <div className='bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground rounded-full p-2 transition-colors'>
             <Package className='h-5 w-5' />
           </div>
           <div className='space-y-1'>

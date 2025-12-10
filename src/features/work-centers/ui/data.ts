@@ -5,7 +5,11 @@ export type WorkCenterType =
   | 'MANUAL_WORKSTATION'
   | 'INSPECTION_STATION'
 
-export type ScheduleEntryStatus = 'COMPLETED' | 'RUNNING' | 'SCHEDULED' | 'AVAILABLE'
+export type ScheduleEntryStatus =
+  | 'COMPLETED'
+  | 'RUNNING'
+  | 'SCHEDULED'
+  | 'AVAILABLE'
 
 export type ScheduleEntry = {
   id: string
@@ -386,7 +390,8 @@ export const workCenters: WorkCenter[] = [
     work_center_code: 'WC-045',
     work_center_name: 'Quality Inspection Station B',
     work_center_type: 'INSPECTION_STATION',
-    description: 'Inspection station with digital calipers, glaze scanner, and defect tracking.',
+    description:
+      'Inspection station with digital calipers, glaze scanner, and defect tracking.',
     notes: 'Use for random sampling on premium runs.',
     is_active: true,
     available_hours_per_day: 7,
@@ -473,10 +478,11 @@ export const workCenters: WorkCenter[] = [
 ]
 
 export const departments = Array.from(
-  new Set(workCenters.map((center) => center.organizational_context.department_name))
+  new Set(
+    workCenters.map((center) => center.organizational_context.department_name)
+  )
 ).sort()
 
 export const workCenterTypes: WorkCenterType[] = Array.from(
   new Set(workCenters.map((center) => center.work_center_type))
 )
-

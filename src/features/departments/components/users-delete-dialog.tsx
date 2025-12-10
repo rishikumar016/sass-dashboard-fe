@@ -5,13 +5,14 @@ import { useApi } from '@/api'
 import { ModelsUser } from 'client'
 import { AlertTriangle } from 'lucide-react'
 import { toast } from 'sonner'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -41,7 +42,7 @@ export function UsersDeleteDialog({
       },
     })
 
-   toast.success(`User ${currentRow.full_name} deleted successfully`)
+    toast.success(`User ${currentRow.full_name} deleted successfully`)
 
     if (dialogId) {
       closeDialogById(dialogId)

@@ -6,6 +6,7 @@ import {
   postAuthRegisterMutation,
 } from 'client/@tanstack/react-query.gen'
 import { toast } from 'sonner'
+
 import { useAuthStore } from '@/stores/auth-store'
 
 export function createAuthHooks() {

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import {
   SidebarMenu,
@@ -7,6 +8,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+
 import { Button } from '../ui/button'
 
 export function AppTitle() {

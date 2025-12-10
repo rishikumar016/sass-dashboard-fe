@@ -1,7 +1,7 @@
-import { QuotationsPage } from '@/features/procurement/quotations'
-import { createFileRoute } from '@tanstack/react-router'
 import z from 'zod'
+import { createFileRoute } from '@tanstack/react-router'
 
+import { QuotationsPage } from '@/features/procurement/quotations'
 
 export const quotationsSchema = z.object({
   view: z.enum(['list', 'grid']).optional().catch('list'),

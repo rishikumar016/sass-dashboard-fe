@@ -1,6 +1,7 @@
 import * as React from 'react'
-import { SidebarMenu, SidebarMenuItem } from '@/components/ui/sidebar'
+
 import { Logo } from '@/assets/logo'
+import { SidebarMenu, SidebarMenuItem } from '@/components/ui/sidebar'
 
 type TeamSwitcherProps = {
   teams: {
@@ -19,7 +20,7 @@ export function TeamSwitcher(_: TeamSwitcherProps) {
             <Logo className='size-6' />
           </div>
           <div className='flex flex-col leading-tight group-data-[collapsible=icon]:hidden'>
-            <span className='font-semibold text-sm'>Varaha_ERP</span>
+            <span className='text-sm font-semibold'>Varaha_ERP</span>
             <span className='text-muted-foreground text-xs'>v1.0.2</span>
           </div>
         </div>

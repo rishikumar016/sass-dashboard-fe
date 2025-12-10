@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react'
 import {
-  type SortingState,
-  type VisibilityState,
-  type ExpandedState,
   flexRender,
   getCoreRowModel,
+  getExpandedRowModel,
   getFacetedRowModel,
   getFacetedUniqueValues,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-  getExpandedRowModel,
+  type ExpandedState,
+  type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table'
+
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -24,6 +25,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
+
 import { itemsColumns as columns } from './items-columns'
 
 type DataTableProps = {

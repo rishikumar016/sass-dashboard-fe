@@ -1,9 +1,11 @@
 import { ReactNode, useEffect } from 'react'
-import { UseFormReturn, FieldValues, Path } from 'react-hook-form'
-import { ChevronLeft, ChevronRight, Check } from 'lucide-react'
+import { FieldValues, Path, UseFormReturn } from 'react-hook-form'
+import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+
 import { StepperProvider, useStepperContext } from './stepper-context'
 
 export interface StepConfig<TFieldValues extends FieldValues = FieldValues> {

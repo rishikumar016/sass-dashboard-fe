@@ -1,19 +1,20 @@
 import { ModelsItem } from 'client'
 import {
-  Package,
-  Barcode,
-  Layers,
-  DollarSign,
-  Ruler,
-  Weight,
-  Clock,
   AlertTriangle,
-  FileText,
-  Tag,
-  Percent,
+  Barcode,
   CheckCircle2,
+  Clock,
+  DollarSign,
+  FileText,
+  Layers,
+  Package,
+  Percent,
+  Ruler,
+  Tag,
+  Weight,
   XCircle,
 } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { getItemTypeBadgeClass } from '@/constants/item-type-styles'
 import { Badge } from '@/components/ui/badge'

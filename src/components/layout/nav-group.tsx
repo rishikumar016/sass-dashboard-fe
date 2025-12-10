@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
 import { Link, useLocation } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
+
 import {
   Collapsible,
   CollapsibleContent,
@@ -17,6 +18,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+
 import { Badge } from '../ui/badge'
 import {
   DropdownMenu,
@@ -28,9 +30,9 @@ import {
 } from '../ui/dropdown-menu'
 import {
   type NavCollapsible,
+  type NavGroup as NavGroupProps,
   type NavItem,
   type NavLink,
-  type NavGroup as NavGroupProps,
 } from './types'
 
 export function NavGroup({ title, items }: NavGroupProps) {

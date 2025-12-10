@@ -1,17 +1,17 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
-  getProcurementQuotationsStatsOptions,
-  getProcurementQuotationsStatsQueryKey,
+  deleteProcurementQuotationsByIdMutation,
+  getProcurementQuotationsByIdOptions,
+  getProcurementQuotationsByIdQueryKey,
   getProcurementQuotationsOptions,
   getProcurementQuotationsQueryKey,
-  getProcurementQuotationsByIdQueryKey,
-  getProcurementQuotationsByIdOptions,
-  postProcurementQuotationsMutation,
-  putProcurementQuotationsByIdMutation,
-  deleteProcurementQuotationsByIdMutation,
-  postProcurementQuotationsByIdSubmitMutation,
+  getProcurementQuotationsStatsOptions,
+  getProcurementQuotationsStatsQueryKey,
   postProcurementQuotationsByIdAcceptMutation,
   postProcurementQuotationsByIdRejectMutation,
+  postProcurementQuotationsByIdSubmitMutation,
+  postProcurementQuotationsMutation,
+  putProcurementQuotationsByIdMutation,
 } from 'client/@tanstack/react-query.gen'
 
 export function createQuotationsHooks() {

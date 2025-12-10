@@ -1,8 +1,9 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { Trash2, Copy, CircleDot, Building2, Users } from 'lucide-react'
+import { Building2, CircleDot, Copy, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
+
 import { cn } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'
 import { useSheet } from '@/context/sheet-context'
@@ -11,14 +12,15 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
+
 import { DepartmentNode } from '../utils/tree'
 
 const StatusOptions = [

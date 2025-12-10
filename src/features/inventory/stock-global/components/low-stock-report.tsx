@@ -1,11 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useApi } from '@/api'
+import {
+  AlertTriangle,
+  ExternalLink,
+  Package,
+  TrendingDown,
+} from 'lucide-react'
+
+import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { AlertTriangle, Package, TrendingDown, ExternalLink } from 'lucide-react'
-import { useApi } from '@/api'
-import { cn } from '@/lib/utils'
 
 export function LowStockReport() {
   const api = useApi()
@@ -43,7 +49,7 @@ export function LowStockReport() {
               <Package className='h-8 w-8 text-green-600' />
             </div>
             <h3 className='text-lg font-semibold'>All Stock Levels Healthy</h3>
-            <p className='text-sm text-muted-foreground'>
+            <p className='text-muted-foreground text-sm'>
               No items have reached or fallen below their reorder point
             </p>
           </div>
@@ -63,10 +69,11 @@ export function LowStockReport() {
               Low Stock Alerts
             </CardTitle>
             <Badge variant='destructive' className='text-lg'>
-              {lowStockItems.length} {lowStockItems.length === 1 ? 'Item' : 'Items'}
+              {lowStockItems.length}{' '}
+              {lowStockItems.length === 1 ? 'Item' : 'Items'}
             </Badge>
           </div>
-          <p className='text-sm text-muted-foreground'>
+          <p className='text-muted-foreground text-sm'>
             The following items have reached or fallen below their reorder point
           </p>
         </CardHeader>
@@ -97,7 +104,9 @@ export function LowStockReport() {
                     <div className='flex items-start justify-between'>
                       <div>
                         <div className='flex items-center gap-2'>
-                          <h3 className='text-lg font-semibold'>{item.item_name}</h3>
+                          <h3 className='text-lg font-semibold'>
+                            {item.item_name}
+                          </h3>
                           <Badge
                             variant='outline'
                             className={cn(
@@ -110,54 +119,65 @@ export function LowStockReport() {
                             {isCritical ? 'Critical' : 'Warning'}
                           </Badge>
                         </div>
-                        <p className='text-sm text-muted-foreground'>
-                          SKU: <span className='font-mono'>{item.item_sku}</span>
+                        <p className='text-muted-foreground text-sm'>
+                          SKU:{' '}
+                          <span className='font-mono'>{item.item_sku}</span>
                         </p>
                       </div>
                     </div>
 
                     <div className='grid gap-4 md:grid-cols-4'>
-                      <div className='rounded-lg bg-background p-3'>
-                        <p className='text-xs text-muted-foreground'>Current Stock</p>
+                      <div className='bg-background rounded-lg p-3'>
+                        <p className='text-muted-foreground text-xs'>
+                          Current Stock
+                        </p>
                         <div className='flex items-baseline gap-2'>
                           <p className='text-2xl font-bold text-red-600'>
                             {item.current_stock}
                           </p>
-                          <p className='text-xs text-muted-foreground'>
+                          <p className='text-muted-foreground text-xs'>
                             {item.unit_of_measure}
                           </p>
                         </div>
                       </div>
 
-                      <div className='rounded-lg bg-background p-3'>
-                        <p className='text-xs text-muted-foreground'>Reorder Point</p>
+                      <div className='bg-background rounded-lg p-3'>
+                        <p className='text-muted-foreground text-xs'>
+                          Reorder Point
+                        </p>
                         <div className='flex items-baseline gap-2'>
-                          <p className='text-2xl font-bold'>{item.reorder_point}</p>
-                          <p className='text-xs text-muted-foreground'>
+                          <p className='text-2xl font-bold'>
+                            {item.reorder_point}
+                          </p>
+                          <p className='text-muted-foreground text-xs'>
                             {item.unit_of_measure}
                           </p>
                         </div>
                       </div>
 
-                      <div className='rounded-lg bg-background p-3'>
-                        <p className='text-xs text-muted-foreground'>Reorder Quantity</p>
+                      <div className='bg-background rounded-lg p-3'>
+                        <p className='text-muted-foreground text-xs'>
+                          Reorder Quantity
+                        </p>
                         <div className='flex items-baseline gap-2'>
                           <p className='text-2xl font-bold text-blue-600'>
                             {item.reorder_quantity}
                           </p>
-                          <p className='text-xs text-muted-foreground'>
+                          <p className='text-muted-foreground text-xs'>
                             {item.unit_of_measure}
                           </p>
                         </div>
                       </div>
 
-                      <div className='rounded-lg bg-background p-3'>
-                        <p className='text-xs text-muted-foreground'>Shortage</p>
+                      <div className='bg-background rounded-lg p-3'>
+                        <p className='text-muted-foreground text-xs'>
+                          Shortage
+                        </p>
                         <div className='flex items-baseline gap-2'>
                           <p className='text-2xl font-bold text-orange-600'>
                             {item.reorder_point - item.current_stock}
                           </p>
-                          <p className='text-xs text-muted-foreground'>
+                          <p className='text-muted-foreground text-xs'>
                             {item.unit_of_measure}
                           </p>
                         </div>
@@ -166,18 +186,20 @@ export function LowStockReport() {
 
                     {/* Stock Level Bar */}
                     <div className='space-y-2'>
-                      <div className='flex items-center justify-between text-xs text-muted-foreground'>
+                      <div className='text-muted-foreground flex items-center justify-between text-xs'>
                         <span>Stock Level</span>
                         <span>{stockPercentage}% of reorder point</span>
                       </div>
-                      <div className='h-2 w-full overflow-hidden rounded-full bg-muted'>
+                      <div className='bg-muted h-2 w-full overflow-hidden rounded-full'>
                         <div
                           className={cn(
                             'h-full transition-all',
                             isCritical && 'bg-red-500',
                             isWarning && 'bg-orange-500'
                           )}
-                          style={{ width: `${Math.min(stockPercentage, 100)}%` }}
+                          style={{
+                            width: `${Math.min(stockPercentage, 100)}%`,
+                          }}
                         />
                       </div>
                     </div>
@@ -206,7 +228,7 @@ export function LowStockReport() {
           <div className='flex items-center justify-between'>
             <div>
               <h3 className='font-semibold'>Bulk Actions</h3>
-              <p className='text-sm text-muted-foreground'>
+              <p className='text-muted-foreground text-sm'>
                 Generate purchase orders for multiple items at once
               </p>
             </div>

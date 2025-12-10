@@ -2,16 +2,17 @@ import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { getRouteApi } from '@tanstack/react-router'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { Trash2, Edit } from 'lucide-react'
+import { Edit, Trash2 } from 'lucide-react'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
 

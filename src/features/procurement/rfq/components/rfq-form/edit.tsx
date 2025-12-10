@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { ModelsRfq } from 'client'
+
 import { Button } from '@/components/ui/button'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
@@ -11,6 +12,7 @@ import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 import { RfqForm } from './rfq-form'
 
 const route = getRouteApi('/_authenticated/procurement/rfqs/$id/')
@@ -30,10 +32,9 @@ export function RfqFormEditRoute() {
     refetch,
   } = useGetRfqById(id ?? '')
 
-  const currentRfq: ModelsRfq | undefined =
-    useMemo(() => {
-      return rfq?.data as ModelsRfq
-    }, [rfq?.data])
+  const currentRfq: ModelsRfq | undefined = useMemo(() => {
+    return rfq?.data as ModelsRfq
+  }, [rfq?.data])
 
   const handleNavigateBack = () => {
     navigate({
@@ -69,12 +70,8 @@ export function RfqFormEditRoute() {
           <div className='space-y-6'>
             <div className='flex flex-wrap items-center justify-between gap-4'>
               <div>
-                <h2 className='text-2xl font-bold tracking-tight'>
-                  Edit RFQ
-                </h2>
-                <p className='text-muted-foreground'>
-                  Update RFQ information
-                </p>
+                <h2 className='text-2xl font-bold tracking-tight'>Edit RFQ</h2>
+                <p className='text-muted-foreground'>Update RFQ information</p>
               </div>
               <Button variant='outline' onClick={handleNavigateBack}>
                 Cancel

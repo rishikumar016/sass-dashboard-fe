@@ -1,5 +1,6 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+
 import { Categories } from '@/features/inventory/categories'
 
 const categoriesSchema = z.object({

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { Package, TrendingUp, AlertCircle } from 'lucide-react'
+import { AlertCircle, Package, TrendingUp } from 'lucide-react'
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Select,

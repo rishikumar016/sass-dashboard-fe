@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 
 interface LoadingScreenProps {
@@ -13,15 +14,14 @@ export function LoadingScreen({
   return (
     <div
       className={cn(
-        'flex min-h-screen w-full flex-col items-center justify-center bg-background',
+        'bg-background flex min-h-screen w-full flex-col items-center justify-center',
         className
       )}
     >
       <div className='flex flex-col items-center gap-4'>
-        <Loader2 className='h-8 w-8 animate-spin text-primary' />
-        <p className='text-sm text-muted-foreground'>{message}</p>
+        <Loader2 className='text-primary h-8 w-8 animate-spin' />
+        <p className='text-muted-foreground text-sm'>{message}</p>
       </div>
     </div>
   )
 }
-

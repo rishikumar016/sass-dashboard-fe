@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { useApi } from '@/api'
 import { ModelsUser } from 'client'
 import { AlertTriangle } from 'lucide-react'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'

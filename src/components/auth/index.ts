@@ -3,4 +3,3 @@
  */
 
 export { Can, Cannot } from './can'
-

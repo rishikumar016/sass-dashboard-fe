@@ -1,10 +1,11 @@
 'use client'
 
 import { ReactNode } from 'react'
-import { UseFormReturn, useFieldArray } from 'react-hook-form'
+import { useFieldArray, UseFormReturn } from 'react-hook-form'
 import { useApi } from '@/api'
 import { ModelsDepartment, ModelsItem } from 'client'
 import { Plus, Trash2 } from 'lucide-react'
+
 import {
   Accordion,
   AccordionContent,
@@ -30,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+
 import { MaterialRequestFormValues } from './material-request-form'
 
 type SectionProps = {

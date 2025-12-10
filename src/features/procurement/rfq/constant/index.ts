@@ -1,5 +1,5 @@
 import { zModelsRfqPriority, zModelsRfqType } from 'client/zod.gen'
-import { AlertCircle, AlertTriangle, Info, Circle } from 'lucide-react'
+import { AlertCircle, AlertTriangle, Circle, Info } from 'lucide-react'
 
 export const RFQ_STATUSES = [
   { value: 'DRAFT', label: 'Draft' },

@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router'
+
 import { Button } from '@/components/ui/button'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -6,12 +7,12 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 import { RfqItemsForm } from './items-form'
+
 // import { InventoryItemForm } from './inventory-item-form'
 
-const route = getRouteApi(
-  '/_authenticated/procurement/rfqs/$id/items/add'
-)
+const route = getRouteApi('/_authenticated/procurement/rfqs/$id/items/add')
 
 export function RfqItemsFormAddRoute() {
   const navigate = route.useNavigate()
@@ -38,9 +39,7 @@ export function RfqItemsFormAddRoute() {
               <h2 className='text-2xl font-bold tracking-tight'>
                 Add Item to RFQ
               </h2>
-              <p className='text-muted-foreground'>
-                Add a new item to the RFQ
-              </p>
+              <p className='text-muted-foreground'>Add a new item to the RFQ</p>
             </div>
             <Button variant='outline' onClick={handleNavigateBack}>
               Cancel

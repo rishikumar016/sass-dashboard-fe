@@ -1,5 +1,6 @@
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
+
 import { getTypeBadgeClass } from '../constant'
 
 interface RfqTypeBadgeProps {
@@ -7,10 +8,7 @@ interface RfqTypeBadgeProps {
   className?: string
 }
 
-export function RfqTypeBadge({
-  type,
-  className,
-}: RfqTypeBadgeProps) {
+export function RfqTypeBadge({ type, className }: RfqTypeBadgeProps) {
   return (
     <Badge
       variant='outline'

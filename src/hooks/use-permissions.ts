@@ -4,20 +4,20 @@
 
 import { useAuthStore } from '@/stores/auth-store'
 import {
-  hasPermission,
+  canAccessRoute,
   hasAllPermissions,
   hasAnyPermission,
+  hasPermission,
   hasRole,
-  canAccessRoute,
 } from '@/lib/permissions'
 
 /**
  * Hook to access permission checking utilities
- * 
+ *
  * @example
  * ```tsx
  * const permissions = usePermissions()
- * 
+ *
  * if (permissions.can('user:create')) {
  *   return <CreateUserButton />
  * }
@@ -63,4 +63,3 @@ export function usePermissions() {
     isSuperAdmin: () => hasRole(user, 'SuperAdmin'),
   }
 }
-

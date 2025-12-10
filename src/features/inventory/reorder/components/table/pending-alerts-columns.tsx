@@ -2,16 +2,18 @@ import { format } from 'date-fns'
 import { type ColumnDef } from '@tanstack/react-table'
 import { ModelsReorderAlert } from 'client'
 import {
-  AlertTriangle,
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   Clock,
   Package,
 } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
+
 import { STATUS_CONFIG } from '../../constant/alert-configs'
 import { PRIORITY_STYLES } from '../../constant/priority-styles'
 import { PendingAlertsRowActions } from './pending-alerts-row-actions'

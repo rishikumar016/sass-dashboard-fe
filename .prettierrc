@@ -9,7 +9,7 @@
   "bracketSpacing": true,
   "endOfLine": "lf",
   "plugins": [
-    "@trivago/prettier-plugin-sort-imports",
+    "@ianvs/prettier-plugin-sort-imports",
     "prettier-plugin-tailwindcss"
   ],
   "importOrder": [
@@ -31,6 +31,9 @@
     "^@tanstack/react-router$",
     "^@tanstack/react-table$",
     "<THIRD_PARTY_MODULES>",
+    "",
+    "^@client/(.*)$",
+    "",
     "^@/assets/(.*)",
     "^@/api/(.*)$",
     "^@/stores/(.*)$",
@@ -44,6 +47,9 @@
     "^@/components/errors/(.*)$",
     "^@/components/(.*)$",
     "^@/features/(.*)$",
+    "",
     "^[./]"
-  ]
+  ],
+  "importOrderParserPlugins": ["typescript", "jsx", "decorators-legacy"],
+  "importOrderTypeScriptVersion": "5.0.0"
 }

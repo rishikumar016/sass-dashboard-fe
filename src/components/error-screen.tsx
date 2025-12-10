@@ -1,4 +1,5 @@
 import { AlertCircle } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -23,14 +24,14 @@ export function ErrorScreen({
   return (
     <div
       className={cn(
-        'flex min-h-screen w-full flex-col items-center justify-center bg-background p-4',
+        'bg-background flex min-h-screen w-full flex-col items-center justify-center p-4',
         className
       )}
     >
-      <Card className='w-full max-w-md border-destructive/30 bg-destructive/5 shadow-lg shadow-destructive/20'>
+      <Card className='border-destructive/30 bg-destructive/5 shadow-destructive/20 w-full max-w-md shadow-lg'>
         <CardHeader className='text-center'>
-          <div className='mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10'>
-            <AlertCircle className='h-6 w-6 text-destructive' />
+          <div className='bg-destructive/10 mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full'>
+            <AlertCircle className='text-destructive h-6 w-6' />
           </div>
           <CardTitle>Error</CardTitle>
           <CardDescription>{message}</CardDescription>
@@ -46,4 +47,3 @@ export function ErrorScreen({
     </div>
   )
 }
-

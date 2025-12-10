@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { createFileRoute, redirect } from '@tanstack/react-router'
+
 import { SignIn } from '@/features/auth/sign-in'
 
 const searchSchema = z.object({

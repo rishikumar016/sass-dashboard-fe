@@ -1,8 +1,5 @@
-import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
-import {
-  GetInventoryCategoriesResponse,
-  ModelsCategory,
-} from 'client'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { GetInventoryCategoriesResponse, ModelsCategory } from 'client'
 import {
   deleteInventoryCategoriesByIdMutation,
   getInventoryCategoriesOptions,

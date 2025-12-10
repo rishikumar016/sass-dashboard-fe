@@ -1,17 +1,20 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
+  deleteUsersByIdMutation,
   getAuthMeOptions,
   getAuthMeQueryKey,
   getUsersOptions,
   getUsersQueryKey,
-  postUsersMutation,
-  putUsersByIdMutation,
-  deleteUsersByIdMutation,
   postUsersByIdReactivateMutation,
   postUsersByIdResetPasswordMutation,
+  postUsersMutation,
+  putUsersByIdMutation,
 } from 'client/@tanstack/react-query.gen'
-import { ModelsUser } from 'client/types.gen'
-import { GetAuthMeResponse, GetUsersResponse } from 'client/types.gen'
+import {
+  GetAuthMeResponse,
+  GetUsersResponse,
+  ModelsUser,
+} from 'client/types.gen'
 
 export function createUserHooks() {
   return {

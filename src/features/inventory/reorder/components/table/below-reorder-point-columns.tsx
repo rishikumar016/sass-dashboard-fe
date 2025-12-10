@@ -1,10 +1,12 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { ServicesReorderCheckResult } from 'client'
 import { AlertTriangle } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
+
 import { PRIORITY_STYLES } from '../../constant/priority-styles'
 
 declare module '@tanstack/react-table' {

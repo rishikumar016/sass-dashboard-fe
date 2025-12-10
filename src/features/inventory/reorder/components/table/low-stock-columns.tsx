@@ -1,6 +1,7 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { ServicesLowStockItem } from 'client'
 import { TrendingDown } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { getItemTypeBadgeClass } from '@/constants/item-type-styles'
 import { Badge } from '@/components/ui/badge'

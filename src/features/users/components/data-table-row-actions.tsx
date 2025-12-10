@@ -1,32 +1,33 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { ModelsUser, ModelsRole } from 'client'
+import { ModelsRole, ModelsUser } from 'client'
 import {
+  CircleDot,
+  Copy,
+  KeyRound,
+  ShieldCheck,
   Trash2,
   UserPen,
-  Copy,
-  ShieldCheck,
-  CircleDot,
-  KeyRound,
 } from 'lucide-react'
 import { toast } from 'sonner'
+
 import { useRoles } from '@/api/others/roles-query'
+import { PredefinedRoles } from '@/constants/roles'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
-import { PredefinedRoles } from '@/constants/roles'
 
 const StatusOptions = [
   { value: 'Active', label: 'Active', color: 'text-green-600' },

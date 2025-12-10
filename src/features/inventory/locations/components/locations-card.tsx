@@ -1,11 +1,13 @@
 import { format } from 'date-fns'
 import { type Row } from '@tanstack/react-table'
 import { ModelsLocation } from 'client'
-import { MapPin, Calendar, Hash, Building2, Package, Info } from 'lucide-react'
+import { Building2, Calendar, Hash, Info, MapPin, Package } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { getStatusBadgeClass } from '@/constants/status-styles'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+
 import { DataTableRowActions } from './data-table-row-actions'
 
 interface LocationCardProps {

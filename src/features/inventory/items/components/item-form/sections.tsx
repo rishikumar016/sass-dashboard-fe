@@ -1,6 +1,7 @@
 import { ReactNode } from 'react'
 import { UseFormReturn } from 'react-hook-form'
 import { ModelsCategory, ModelsDimensions } from 'client'
+
 import {
   Accordion,
   AccordionContent,
@@ -24,6 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+
 import { ItemFormValues } from './inventory-item-form'
 
 const UNIT_OF_MEASURE_OPTIONS = [

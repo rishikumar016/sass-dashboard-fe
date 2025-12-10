@@ -1,4 +1,5 @@
 import { Building2 } from 'lucide-react'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/auth/can'

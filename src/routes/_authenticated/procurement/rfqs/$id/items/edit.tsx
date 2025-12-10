@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute(
-  '/_authenticated/procurement/rfqs/$id/items/edit',
+  '/_authenticated/procurement/rfqs/$id/items/edit'
 )({
   component: RouteComponent,
 })

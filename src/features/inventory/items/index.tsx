@@ -1,6 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { ModelsItem } from 'client'
+
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'
@@ -9,6 +10,7 @@ import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 import { ItemsPrimaryButtons } from './components/items-primary-buttons'
 import { ItemsTable } from './components/items-table'
 

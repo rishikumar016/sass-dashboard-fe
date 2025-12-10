@@ -1,5 +1,6 @@
-import { FolderTree, List, Grid3x3 } from 'lucide-react'
 import { getRouteApi } from '@tanstack/react-router'
+import { FolderTree, Grid3x3, List } from 'lucide-react'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -11,7 +12,7 @@ export function CategoriesPrimaryButtons() {
   const { openDialog } = useDialog()
   const search = route.useSearch()
   const navigate = route.useNavigate()
-  
+
   const view = search.view ?? 'list'
 
   const handleViewChange = (value: string) => {

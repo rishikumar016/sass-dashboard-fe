@@ -1,5 +1,6 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+
 import { ReorderManagementPage } from '@/features/inventory/reorder'
 
 const lowStockReportSchema = z.object({

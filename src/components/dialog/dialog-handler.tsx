@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+
 import { useDialog } from '@/context/dialog-context'
 import { Dialog } from '@/components/ui/dialog'
 import { DeleteDialog } from '@/components/dialog/delete-dialog'
@@ -8,17 +9,17 @@ import { DepartmentsActionDialog } from '@/features/departments/components/depar
 import { CategoriesActionDialog } from '@/features/inventory/categories/components/categories-action-dialog'
 import { ItemsActionDialog } from '@/features/inventory/items/components/items-action-dialog'
 import { LocationsActionDialog } from '@/features/inventory/locations/components/locations-action-dialog'
-import { HistoryFilterDialog } from '@/features/inventory/stock-global/components/history-filter-dialog'
-import { UsersActionDialog } from '@/features/users/components/users-action-dialog'
-import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-import-dialog'
-import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
 import { ResolveAlertDialog } from '@/features/inventory/reorder/components/resolve-alert-dialog'
+import { HistoryFilterDialog } from '@/features/inventory/stock-global/components/history-filter-dialog'
 import { ResolveMaterialStatusDialog } from '@/features/procurement/material-request/components/resolve-material-status-dialog'
 import { IssueQuantityDialog } from '@/features/procurement/material-request/items/components/issue-quantity-dialog'
 import { MaterialRequestItemsFormDialog } from '@/features/procurement/material-request/items/components/material-request-item-dialog'
-import { RfqCancelDialog } from '@/features/procurement/rfq/components/rfq-cancel-dialog'
-import { RfqAwardDialog } from '@/features/procurement/rfq/components/rfq-award-dialog'
 import { RfqItemFormDialog } from '@/features/procurement/rfq/components/items/components/rfq-item-dialog'
+import { RfqAwardDialog } from '@/features/procurement/rfq/components/rfq-award-dialog'
+import { RfqCancelDialog } from '@/features/procurement/rfq/components/rfq-cancel-dialog'
+import { UsersActionDialog } from '@/features/users/components/users-action-dialog'
+import { UsersBulkImportDialog } from '@/features/users/components/users-bulk-import-dialog'
+import { UsersDeleteDialog } from '@/features/users/components/users-delete-dialog'
 
 export type DialogType =
   | 'deleteDialog'

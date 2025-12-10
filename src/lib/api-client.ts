@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { redirect } from '@tanstack/react-router'
 import { client } from 'client/client.gen'
+
 import { useAuthStore } from '@/stores/auth-store'
 
 let isRefreshing = false

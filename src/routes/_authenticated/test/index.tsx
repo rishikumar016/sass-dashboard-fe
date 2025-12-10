@@ -1,16 +1,17 @@
 /* eslint-disable no-use-before-define */
 import { createFileRoute } from '@tanstack/react-router'
 import { useApi } from '@/api'
+
 // import { useRoles } from '@/api/others/roles-query'
 import { DialogProvider, useDialog } from '@/context/dialog-context'
 import { DialogHandler } from '@/components/dialog/dialog-handler'
 import { UserRegistrationExample } from '@/components/stepper-form/examples'
 import { ArtifactMoldManagement } from '@/features/artifact-molds/ui'
-import {ReorderManagementPage} from '@/features/inventory/reorder'
+import { ReorderManagementPage } from '@/features/inventory/reorder'
 import { MaterialRequests } from '@/features/procurement/material-requests'
 
 export const Route = createFileRoute('/_authenticated/test/')({
-  component: MaterialRequests
+  component: MaterialRequests,
 })
 
 function RouteComponent() {

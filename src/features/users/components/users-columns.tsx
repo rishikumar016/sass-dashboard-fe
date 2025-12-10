@@ -1,13 +1,14 @@
 import { format, isSameMonth, isSameYear } from 'date-fns'
 import { type ColumnDef } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import { ModelsUser } from 'client'
-import { ModelsRole } from 'client'
+import { ModelsRole, ModelsUser } from 'client'
+
 import { useRoles } from '@/api/others/roles-query'
 import { cn } from '@/lib/utils'
+import { PredefinedRoles } from '@/constants/roles'
+import { getStatusBadgeClass } from '@/constants/status-styles'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
-import { getStatusBadgeClass } from '@/constants/status-styles'
 import {
   Select,
   SelectContent,
@@ -18,7 +19,7 @@ import {
 import { Can } from '@/components/auth/can'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
-import { PredefinedRoles } from '@/constants/roles'
+
 import { DataTableRowActions } from './data-table-row-actions'
 
 // Component for Role cell with dropdown

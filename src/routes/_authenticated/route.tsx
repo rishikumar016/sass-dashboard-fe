@@ -3,6 +3,7 @@ import {
   getAuthMeOptions,
   getAuthMeQueryKey,
 } from 'client/@tanstack/react-query.gen'
+
 import { useAuthStore } from '@/stores/auth-store'
 import { setupApiClient } from '@/lib/api-client'
 import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'

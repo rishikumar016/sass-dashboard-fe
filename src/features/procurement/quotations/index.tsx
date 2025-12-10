@@ -1,5 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { Bell, LayoutDashboard } from 'lucide-react'
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -7,6 +8,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 import { QuotationsOverview } from './components/overview'
 import { QuotationsPrimaryButtons } from './components/quotations-primary-buttons'
 import { QuotationsList } from './table/quotations-list'

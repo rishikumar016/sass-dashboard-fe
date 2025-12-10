@@ -1,8 +1,8 @@
 import {
   AudioWaveform,
   BarChart3,
-  Boxes,
   Box,
+  Boxes,
   Building2,
   Calculator,
   CheckCircle2,
@@ -17,6 +17,7 @@ import {
   GalleryVerticalEnd,
   GitBranch,
   ListTree,
+  MapPin,
   Package,
   Route,
   Settings,
@@ -27,8 +28,8 @@ import {
   Timer,
   UserCog,
   Users,
-  MapPin,
 } from 'lucide-react'
+
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {

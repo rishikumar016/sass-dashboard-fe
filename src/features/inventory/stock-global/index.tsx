@@ -2,13 +2,14 @@ import { z } from 'zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { stockSchema } from '@/routes/_authenticated/inventory/stock'
 import {
-  Package,
   ArrowLeftRight,
   Edit3,
   History,
-  TrendingUp,
   Layers,
+  Package,
+  TrendingUp,
 } from 'lucide-react'
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
@@ -16,6 +17,7 @@ import { Main } from '@/components/layout/main'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 // import { LowStockReport } from './components/low-stock-report'
 import { StockAdjustment } from './components/stock-adjustment'
 import { StockCurrent } from './components/stock-current'

@@ -1,8 +1,5 @@
-import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
-import {
-  GetInventoryLocationsResponse,
-  ModelsLocation,
-} from 'client'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { GetInventoryLocationsResponse, ModelsLocation } from 'client'
 import {
   deleteInventoryLocationsByIdMutation,
   getInventoryLocationsOptions,

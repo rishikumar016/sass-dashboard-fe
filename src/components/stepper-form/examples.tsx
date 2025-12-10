@@ -1,7 +1,13 @@
+import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { z } from 'zod'
-import { StepperForm, StepConfig } from './stepper-form'
+
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion'
 import {
   Form,
   FormControl,
@@ -12,7 +18,6 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -20,33 +25,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion'
+import { Textarea } from '@/components/ui/textarea'
+
+import { StepConfig, StepperForm } from './stepper-form'
 
 // Example 1: User Registration Form (3 steps)
-const userRegistrationSchema = z.object({
-  // Step 1: Personal Info
-  firstName: z.string().min(2, 'First name must be at least 2 characters'),
-  lastName: z.string().min(2, 'Last name must be at least 2 characters'),
-  email: z.string().email('Invalid email address'),
-  
-  // Step 2: Account Details
-  username: z.string().min(3, 'Username must be at least 3 characters'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-  confirmPassword: z.string(),
-  
-  // Step 3: Additional Info (optional)
-  bio: z.string().optional(),
-  website: z.string().url().optional().or(z.literal('')),
-  role: z.string().optional(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword'],
-})
+const userRegistrationSchema = z
+  .object({
+    // Step 1: Personal Info
+    firstName: z.string().min(2, 'First name must be at least 2 characters'),
+    lastName: z.string().min(2, 'Last name must be at least 2 characters'),
+    email: z.string().email('Invalid email address'),
+
+    // Step 2: Account Details
+    username: z.string().min(3, 'Username must be at least 3 characters'),
+    password: z.string().min(8, 'Password must be at least 8 characters'),
+    confirmPassword: z.string(),
+
+    // Step 3: Additional Info (optional)
+    bio: z.string().optional(),
+    website: z.string().url().optional().or(z.literal('')),
+    role: z.string().optional(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
+  })
 
 type UserRegistrationForm = z.infer<typeof userRegistrationSchema>
 
@@ -107,7 +111,11 @@ export function UserRegistrationExample() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type='email' placeholder='john@example.com' {...field} />
+                  <Input
+                    type='email'
+                    placeholder='john@example.com'
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -145,9 +153,7 @@ export function UserRegistrationExample() {
                 <FormControl>
                   <Input type='password' {...field} />
                 </FormControl>
-                <FormDescription>
-                  Must be at least 8 characters
-                </FormDescription>
+                <FormDescription>Must be at least 8 characters</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -183,7 +189,10 @@ export function UserRegistrationExample() {
               <FormItem>
                 <FormLabel>Bio</FormLabel>
                 <FormControl>
-                  <Textarea placeholder='Tell us about yourself...' {...field} />
+                  <Textarea
+                    placeholder='Tell us about yourself...'
+                    {...field}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -234,7 +243,7 @@ export function UserRegistrationExample() {
   }
 
   return (
-    <div className='mx-auto max-w-[1200px] w-full p-6'>
+    <div className='mx-auto w-full max-w-[1200px] p-6'>
       <div className='mb-8'>
         <h1 className='text-3xl font-bold'>User Registration</h1>
         <p className='text-muted-foreground'>

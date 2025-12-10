@@ -1,14 +1,16 @@
 import { getRouteApi } from '@tanstack/react-router'
-import { ModelsUser } from 'client'
 import { useApi } from '@/api'
+import { ModelsUser } from 'client'
+
 import { ConfigDrawer } from '@/components/config-drawer'
+import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { LoadingScreen } from '@/components/loading-screen'
-import { ErrorScreen } from '@/components/error-screen'
+
 import { UsersPrimaryButtons } from './components/users-primary-buttons'
 import { UsersTable } from './components/users-table'
 
@@ -48,9 +50,7 @@ export function Users() {
           <>
             <div className='flex flex-wrap items-end justify-between gap-2'>
               <div>
-                <h2 className='text-2xl font-bold tracking-tight'>
-                  User List
-                </h2>
+                <h2 className='text-2xl font-bold tracking-tight'>User List</h2>
                 <p className='text-muted-foreground'>
                   Manage your users and their roles here.
                 </p>

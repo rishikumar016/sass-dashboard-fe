@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  type SortingState,
-  type VisibilityState,
   flexRender,
   getCoreRowModel,
   getExpandedRowModel,
@@ -11,9 +9,12 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table'
+
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -22,9 +23,10 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { DataTableToolbar } from './toolbar'
+
 import { DepartmentNode } from '../utils/tree'
 import { departmentsColumns as columns } from './departments-columns'
+import { DataTableToolbar } from './toolbar'
 
 type DataTableProps = {
   data: DepartmentNode[]

@@ -1,6 +1,7 @@
 import { Cross2Icon } from '@radix-ui/react-icons'
 import { type Table } from '@tanstack/react-table'
 import { ChevronDown } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -90,7 +91,7 @@ export function DataTableToolbar<TData>({
           type='button'
           variant='secondary'
           size='sm'
-          title="Expand All Children"
+          title='Expand All Children'
           aria-pressed={isAllExpanded}
           onClick={() => {
             table.toggleAllRowsExpanded()

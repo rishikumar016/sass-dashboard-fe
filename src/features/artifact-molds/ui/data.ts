@@ -826,8 +826,9 @@ export const artifacts: Artifact[] = [
   },
 ]
 
-export const categories = Array.from(new Set(artifacts.map((artifact) => artifact.category)))
+export const categories = Array.from(
+  new Set(artifacts.map((artifact) => artifact.category))
+)
 export const physicalConditions = Array.from(
   new Set(artifacts.map((artifact) => artifact.physical_condition))
 )
-

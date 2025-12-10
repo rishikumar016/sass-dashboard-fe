@@ -1,10 +1,18 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import {
+  AlertCircle,
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  Upload,
+} from 'lucide-react'
 import { toast } from 'sonner'
+
 import { sleep } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   DialogContent,
@@ -13,7 +21,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 type UsersBulkImportDialogProps = {
   dialogId?: string
@@ -38,9 +45,11 @@ export function UsersBulkImportDialog({
         'application/vnd.ms-excel',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       ]
-      if (!validTypes.includes(selectedFile.type) && 
-          !selectedFile.name.endsWith('.csv') && 
-          !selectedFile.name.endsWith('.xlsx')) {
+      if (
+        !validTypes.includes(selectedFile.type) &&
+        !selectedFile.name.endsWith('.csv') &&
+        !selectedFile.name.endsWith('.xlsx')
+      ) {
         toast.error('Please upload a valid CSV or Excel file')
         return
       }
@@ -74,7 +83,7 @@ export function UsersBulkImportDialog({
       setUploadProgress(100)
       setUploadComplete(true)
       toast.success(`Successfully imported users from ${file.name}`)
-      
+
       // Reset after a delay
       setTimeout(() => {
         handleClose()
@@ -89,7 +98,8 @@ export function UsersBulkImportDialog({
 
   const handleDownloadTemplate = () => {
     // Create a sample CSV template
-    const csvContent = 'First Name,Last Name,Username,Email,Phone Number,Role\nJohn,Doe,john_doe,john.doe@example.com,+1234567890,Admin\nJane,Smith,jane_smith,jane.smith@example.com,+0987654321,Operator'
+    const csvContent =
+      'First Name,Last Name,Username,Email,Phone Number,Role\nJohn,Doe,john_doe,john.doe@example.com,+1234567890,Admin\nJane,Smith,jane_smith,jane.smith@example.com,+0987654321,Operator'
     const blob = new Blob([csvContent], { type: 'text/csv' })
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -110,7 +120,7 @@ export function UsersBulkImportDialog({
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
-    
+
     // Close the dialog
     if (dialogId) {
       closeDialogById(dialogId)
@@ -137,7 +147,8 @@ export function UsersBulkImportDialog({
             <AlertCircle className='h-4 w-4' />
             <AlertTitle>Template Required</AlertTitle>
             <AlertDescription>
-              Download the template file to ensure your data is formatted correctly
+              Download the template file to ensure your data is formatted
+              correctly
             </AlertDescription>
           </Alert>
 
@@ -153,7 +164,7 @@ export function UsersBulkImportDialog({
           <div className='space-y-2'>
             <label
               htmlFor='file-upload'
-              className='text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
+              className='text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70'
             >
               Select File
             </label>
@@ -184,9 +195,9 @@ export function UsersBulkImportDialog({
                 <span className='text-muted-foreground'>Uploading...</span>
                 <span className='font-medium'>{uploadProgress}%</span>
               </div>
-              <div className='relative h-2 w-full overflow-hidden rounded-full bg-secondary'>
+              <div className='bg-secondary relative h-2 w-full overflow-hidden rounded-full'>
                 <div
-                  className='h-full bg-primary transition-all duration-300 ease-in-out'
+                  className='bg-primary h-full transition-all duration-300 ease-in-out'
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -205,9 +216,9 @@ export function UsersBulkImportDialog({
             </Alert>
           )}
 
-          <div className='rounded-md border border-border bg-muted/50 p-3 text-sm space-y-1'>
+          <div className='border-border bg-muted/50 space-y-1 rounded-md border p-3 text-sm'>
             <p className='font-medium'>Import Guidelines:</p>
-            <ul className='list-disc list-inside space-y-1 text-muted-foreground'>
+            <ul className='text-muted-foreground list-inside list-disc space-y-1'>
               <li>File must be in CSV or Excel format</li>
               <li>Maximum file size: 5MB</li>
               <li>Email addresses must be unique</li>
@@ -232,4 +243,3 @@ export function UsersBulkImportDialog({
     </>
   )
 }
-

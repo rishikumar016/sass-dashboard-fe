@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
 import { format } from 'date-fns'
 import {
-  type SortingState,
-  type VisibilityState,
-  type ExpandedState,
   flexRender,
   getCoreRowModel,
   getExpandedRowModel,
@@ -13,10 +10,14 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type ExpandedState,
+  type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table'
 import { ModelsMaterialRequest } from 'client'
+
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -26,9 +27,10 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTableToolbar } from '@/components/data-table'
+
 import {
-  MATERIAL_REQUEST_STATUSES,
   MATERIAL_REQUEST_PRIORITIES,
+  MATERIAL_REQUEST_STATUSES,
   MATERIAL_REQUEST_TYPES,
 } from '../../constant'
 import { materialRequestColumns as columns } from './material-request-columns'

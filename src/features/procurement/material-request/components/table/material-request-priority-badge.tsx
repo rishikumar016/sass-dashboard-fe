@@ -1,6 +1,10 @@
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
-import { getPriorityBadgeClass, MATERIAL_REQUEST_PRIORITIES } from '../../constant'
+import { Badge } from '@/components/ui/badge'
+
+import {
+  getPriorityBadgeClass,
+  MATERIAL_REQUEST_PRIORITIES,
+} from '../../constant'
 
 interface MaterialRequestPriorityBadgeProps {
   priority: string

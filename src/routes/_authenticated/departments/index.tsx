@@ -1,8 +1,9 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
-import { Departments } from '@/features/departments'
-import { PredefinedRoles } from '@/constants/roles'
+
 import { requirePermissions } from '@/lib/route-guards'
+import { PredefinedRoles } from '@/constants/roles'
+import { Departments } from '@/features/departments'
 
 const departmentsSearchSchema = z.object({
   page: z.number().optional().catch(1),

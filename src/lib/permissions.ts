@@ -1,6 +1,6 @@
 /**
  * Permission-based access control utilities
- * 
+ *
  * This module provides utilities for checking user permissions and controlling
  * access to routes based on the user's role and permissions.
  */
@@ -10,7 +10,7 @@ import { ServicesUserResponse } from 'client'
 /**
  * Route permission configuration
  * Maps route paths to their required permissions
- * 
+ *
  * NOTE: Routes not listed here are accessible to all authenticated users
  * SuperAdmin role bypasses all permission checks
  */
@@ -19,14 +19,14 @@ export const ROUTE_PERMISSIONS: Record<string, string[]> = {
   '/users': ['user:read'],
   '/users/create': ['user:create'],
   '/users/edit': ['user:update'],
-  
+
   // Settings
   '/settings': ['settings:read'],
   '/settings/account': ['settings:read'],
   '/settings/appearance': ['settings:read'],
   '/settings/notifications': ['settings:read'],
   '/settings/display': ['settings:read'],
-  
+
   // Add more routes and their required permissions here as you develop
   // Examples:
   // '/products': ['product:read'],
@@ -129,7 +129,7 @@ export function canAccessRoute(
 
   // Check if route requires permissions
   const requiredPermissions = ROUTE_PERMISSIONS[routePath]
-  
+
   // If no permissions required, allow access
   if (!requiredPermissions || requiredPermissions.length === 0) {
     return true
@@ -155,4 +155,3 @@ export function filterNavigationByPermissions<T extends { href: string }>(
 ): T[] {
   return items.filter((item) => canAccessRoute(user, item.href))
 }
-

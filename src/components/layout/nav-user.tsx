@@ -1,5 +1,6 @@
 import { Link, useLoaderData } from '@tanstack/react-router'
 import { BadgeCheck, ChevronsUpDown, LogOut, Settings } from 'lucide-react'
+
 import useDialogState from '@/hooks/use-dialog-state'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {

@@ -2,15 +2,16 @@ import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogClose,
 } from '@/components/ui/dialog'
 import {
   Form,
@@ -20,8 +21,8 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
-import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 
 const awardSchema = z.object({
   quotation_id: z
@@ -105,7 +106,7 @@ export function RfqAwardDialog({ dialogData }: RfqAwardDialogProps) {
                   />
                 </FormControl>
                 <FormMessage />
-                <p className='text-xs text-muted-foreground'>
+                <p className='text-muted-foreground text-xs'>
                   Enter the UUID of the quotation to award
                 </p>
               </FormItem>
@@ -150,4 +151,3 @@ export function RfqAwardDialog({ dialogData }: RfqAwardDialogProps) {
     </DialogContent>
   )
 }
-

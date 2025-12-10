@@ -24,11 +24,11 @@ import { useApi } from '@/api'
 
 function MyComponent() {
   const { useUser, useUpdateUser, useLogin } = useApi()
-  
+
   const { data: user } = useUser()
   const { mutate: updateUser } = useUpdateUser()
   const { mutate: login } = useLogin()
-  
+
   // Use them as needed...
 }
 ```
@@ -36,12 +36,14 @@ function MyComponent() {
 ### Available Hooks
 
 #### User Module (`modules/user.ts`)
+
 - `useUser()` - Get current authenticated user
 - `useUsers()` - Get all users
 - `useUpdateUser()` - Update any user by ID (invalidates both user list and current user)
 - `useUpdateCurrentUser()` - Update current authenticated user
 
 #### Auth Module (`modules/auth.ts`)
+
 - `useLogin()` - Login with email and password
 - `useLogout()` - Logout current user
 - `useRegister()` - Register a new user
@@ -54,16 +56,19 @@ function MyComponent() {
 ```typescript
 // modules/inventory.ts
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
 import { AuthenticatedClient } from '@/lib/api-client'
 
-export function createInventoryHooks(queryClient: ReturnType<typeof useQueryClient>) {
+export function createInventoryHooks(
+  queryClient: ReturnType<typeof useQueryClient>
+) {
   return {
     useInventoryItems: () => {
       return useQuery({
         // ... query configuration
       })
     },
-    
+
     useCreateInventoryItem: () => {
       return useMutation({
         // ... mutation configuration
@@ -103,8 +108,8 @@ export { createInventoryHooks } from './modules/inventory'
 ## Migration Notes
 
 All old files in `queries/` and `mutations/` directories have been migrated to the new structure:
+
 - ✅ `queries/user-query.ts` → `modules/user.ts`
 - ✅ `mutations/login-mutation.ts` → `modules/auth.ts`
 - ✅ `mutations/logout-mutation.ts` → `modules/auth.ts`
 - ✅ `mutations/register-mutation.ts` → `modules/auth.ts`
-

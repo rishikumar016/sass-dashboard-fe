@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Check, Moon, Sun } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { useTheme } from '@/context/theme-provider'
 import { Button } from '@/components/ui/button'

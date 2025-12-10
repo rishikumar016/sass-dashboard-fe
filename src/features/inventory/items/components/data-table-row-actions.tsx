@@ -3,16 +3,17 @@ import { Link } from '@tanstack/react-router'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
 import { ModelsItem } from 'client'
-import { Trash2, Copy, Package } from 'lucide-react'
+import { Copy, Package, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
 

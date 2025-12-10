@@ -5,6 +5,8 @@ import { useLoaderData } from '@tanstack/react-router'
 import { useApi } from '@/api'
 import { ModelsRole } from 'client'
 import { toast } from 'sonner'
+
+import { PredefinedRoles } from '@/constants/roles'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,7 +19,6 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { PredefinedRoles } from '@/constants/roles'
 
 const profileFormSchema = z.object({
   full_name: z

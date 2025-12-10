@@ -5,6 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+
 import { AnalyticsChart } from './analytics-chart'
 
 export function Analytics() {

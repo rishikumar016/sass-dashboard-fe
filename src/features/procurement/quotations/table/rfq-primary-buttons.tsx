@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
-import { Plus, FileText } from 'lucide-react'
+import { FileText, Plus } from 'lucide-react'
+
 import { Button } from '@/components/ui/button'
 import { Can } from '@/components/auth/can'
 

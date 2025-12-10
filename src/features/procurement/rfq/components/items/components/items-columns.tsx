@@ -1,5 +1,6 @@
 import { type ColumnDef } from '@tanstack/react-table'
 import { ChevronDown, ChevronRight } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { getItemTypeBadgeClass } from '@/constants/item-type-styles'
 import { getStatusBadgeClass } from '@/constants/status-styles'
@@ -7,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { LongText } from '@/components/long-text'
+
 import { DataTableRowActions } from './data-table-row-actions'
 
 declare module '@tanstack/react-table' {

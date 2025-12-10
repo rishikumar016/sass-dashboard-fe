@@ -1,3 +1,6 @@
+// import { TopNav } from '@/components/layout/top-nav'
+import { CalendarDays } from 'lucide-react'
+
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -10,11 +13,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ConfigDrawer } from '@/components/config-drawer'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
-// import { TopNav } from '@/components/layout/top-nav'
-import { CalendarDays } from 'lucide-react'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 import { Analytics } from './components/analytics'
 import { Overview } from './components/overview'
 import { RecentSales } from './components/recent-sales'
@@ -32,9 +34,18 @@ export function Dashboard() {
         </div>
 
         {/* Center date */}
-        <div className='absolute left-[45%] -translate-x-1/2 items-center gap-2 text-sm font-medium hidden xl:flex'>
-          <CalendarDays className='size-4 text-foreground/80' />
-          <span>{new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', weekday: 'long' }).toUpperCase()}</span>
+        <div className='absolute left-[45%] hidden -translate-x-1/2 items-center gap-2 text-sm font-medium xl:flex'>
+          <CalendarDays className='text-foreground/80 size-4' />
+          <span>
+            {new Date()
+              .toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                weekday: 'long',
+              })
+              .toUpperCase()}
+          </span>
         </div>
 
         {/* Right actions */}

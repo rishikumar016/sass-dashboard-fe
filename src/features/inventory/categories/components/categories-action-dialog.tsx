@@ -8,12 +8,15 @@ import {
   ServicesCreateCategoryRequest,
   ServicesUpdateCategoryRequest,
 } from 'client'
+
 import 'client/zod.gen'
+
 import {
   zServicesCreateCategoryRequest,
   zServicesUpdateCategoryRequest,
 } from 'client/zod.gen'
 import { FolderTree } from 'lucide-react'
+
 import { cn } from '@/lib/utils'
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
@@ -40,6 +43,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+
 import { CategoryNode } from '../utils/tree'
 
 type CategoriesActionDialogProps = {

@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  type SortingState,
-  type VisibilityState,
   flexRender,
   getCoreRowModel,
   getFacetedRowModel,
@@ -10,10 +8,13 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table'
 import { ServicesReorderCheckResult } from 'client'
+
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -23,6 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTableToolbar } from '@/components/data-table/toolbar'
+
 import { belowReorderPointColumns as columns } from './below-reorder-point-columns'
 
 type DataTableProps = {
@@ -57,7 +59,11 @@ export function BelowReorderPointTable({
       { columnId: 'name', searchKey: 'name', type: 'string' },
       { columnId: 'sku', searchKey: 'sku', type: 'string' },
       { columnId: 'priority', searchKey: 'priority', type: 'array' },
-      { columnId: 'has_pending_alert', searchKey: 'has_pending_alert', type: 'array' },
+      {
+        columnId: 'has_pending_alert',
+        searchKey: 'has_pending_alert',
+        type: 'array',
+      },
     ],
   })
 
@@ -191,4 +197,3 @@ export function BelowReorderPointTable({
     </div>
   )
 }
-

@@ -4,6 +4,7 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { ModelsItem } from 'client'
 import { getInventoryItemsByIdOptions } from 'client/@tanstack/react-query.gen'
 import { ArrowLeftIcon, PencilIcon } from 'lucide-react'
+
 import { getCookie } from '@/lib/cookies'
 import { Button } from '@/components/ui/button'
 import { ConfigDrawer } from '@/components/config-drawer'
@@ -14,6 +15,7 @@ import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
+
 import { InventoryItemForm } from './inventory-item-form'
 import { ItemView } from './item-view'
 

@@ -50,7 +50,11 @@ export function buildCategoryTree(categories: ModelsCategory[]) {
     }
   })
 
-  const assignLevels = (current: CategoryNode, level: number, path: string[]) => {
+  const assignLevels = (
+    current: CategoryNode,
+    level: number,
+    path: string[]
+  ) => {
     current.level = level
     current.path = [...path, current.name ?? '']
 
@@ -59,7 +63,9 @@ export function buildCategoryTree(categories: ModelsCategory[]) {
       .forEach((child) => assignLevels(child, level + 1, current.path))
   }
 
-  roots.sort((a, b) => a.name?.localeCompare(b.name ?? '') ?? 0).forEach((root) => assignLevels(root, 0, []))
+  roots
+    .sort((a, b) => a.name?.localeCompare(b.name ?? '') ?? 0)
+    .forEach((root) => assignLevels(root, 0, []))
 
   return {
     roots,
@@ -86,4 +92,3 @@ export function flattenCategoryNodes(nodes: CategoryNode[]): CategoryNode[] {
   traverse(nodes)
   return list
 }
-

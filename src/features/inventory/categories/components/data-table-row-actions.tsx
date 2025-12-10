@@ -1,27 +1,24 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons'
 import { type Row } from '@tanstack/react-table'
 import { useApi } from '@/api'
-import {
-  Trash2,
-  Copy,
-  CircleDot,
-  FolderTree,
-} from 'lucide-react'
+import { CircleDot, Copy, FolderTree, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
+
 import { CategoryNode } from '../utils/tree'
 
 const StatusOptions = [
@@ -74,12 +71,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   return (
-    <Can
-      permissions={[
-        'item:update',
-        'item:delete',
-      ]}
-    >
+    <Can permissions={['item:update', 'item:delete']}>
       <div className='flex items-center gap-2'>
         <Button
           variant='ghost'

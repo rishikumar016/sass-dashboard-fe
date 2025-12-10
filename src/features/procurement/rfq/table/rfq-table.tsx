@@ -2,9 +2,6 @@ import { Fragment, useEffect, useState } from 'react'
 import { z } from 'zod'
 import { format } from 'date-fns'
 import {
-  type SortingState,
-  type VisibilityState,
-  type ExpandedState,
   flexRender,
   getCoreRowModel,
   getExpandedRowModel,
@@ -14,10 +11,14 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type ExpandedState,
+  type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table'
 import { zPostProcurementRfqsData } from 'client/zod.gen'
+
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -27,11 +28,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { DataTableToolbar } from '@/components/data-table'
-import {
-  RFQ_STATUSES,
-  RFQ_PRIORITIES,
-  RFQ_TYPES,
-} from '../constant'
+
+import { RFQ_PRIORITIES, RFQ_STATUSES, RFQ_TYPES } from '../constant'
 import { rfqListColumns as columns } from './rfq-list-column'
 
 // create the type from the zod schema and extend the user model

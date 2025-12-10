@@ -1,4 +1,5 @@
 import { Link, useSearch } from '@tanstack/react-router'
+
 import {
   Card,
   CardContent,
@@ -7,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+
 import { AuthLayout } from '../auth-layout'
 import { UserAuthForm } from './components/user-auth-form'
 
@@ -48,7 +50,10 @@ export function SignIn() {
           {/* // Dont have an account? Create an account */}
           <p className='text-muted-foreground px-8 text-center text-sm'>
             Dont have an account?{' '}
-            <Link to='/sign-up' className='text-primary underline underline-offset-4'>
+            <Link
+              to='/sign-up'
+              className='text-primary underline underline-offset-4'
+            >
               Create an account
             </Link>
           </p>

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+
 import { InventoryItemFormRoute } from '@/features/inventory/items/components/item-form'
 
 const routeSchema = z.object({

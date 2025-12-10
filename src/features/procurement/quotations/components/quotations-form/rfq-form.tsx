@@ -7,23 +7,25 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useApi } from '@/api'
 import { ServicesCreateRfqdto, ServicesUpdateRfqdto } from 'client'
 import {
+  zModelsRfqPriority,
+  zModelsRfqType,
+  zPostProcurementRfqsData,
   zServicesCreateRfqdto,
   zServicesCreateRfqItemDto,
   zServicesUpdateRfqdto,
-  zModelsRfqType,
-  zModelsRfqPriority,
-  zPostProcurementRfqsData,
 } from 'client/zod.gen'
+
 import { useAuthStore } from '@/stores/auth-store'
 import { Form } from '@/components/ui/form'
 import { StepConfig, StepperForm } from '@/components/stepper-form'
+
 import {
   BasicInformationSection,
+  EvaluationSection,
+  RfqFormAccordion,
   RfqItemsSection,
   SchedulingSection,
   VendorTermsSection,
-  EvaluationSection,
-  RfqFormAccordion,
 } from './sections'
 
 // create the type from the zod schema

@@ -69,7 +69,11 @@ export function buildDepartmentTree(departments: ModelsDepartment[]) {
     }
   })
 
-  const assignLevels = (current: DepartmentNode, level: number, path: string[]) => {
+  const assignLevels = (
+    current: DepartmentNode,
+    level: number,
+    path: string[]
+  ) => {
     current.level = level
     current.path = [...path, current.name ?? '']
 
@@ -78,7 +82,9 @@ export function buildDepartmentTree(departments: ModelsDepartment[]) {
       .forEach((child) => assignLevels(child, level + 1, current.path))
   }
 
-  roots.sort((a, b) => a.name?.localeCompare(b.name ?? '') ?? 0).forEach((root) => assignLevels(root, 0, []))
+  roots
+    .sort((a, b) => a.name?.localeCompare(b.name ?? '') ?? 0)
+    .forEach((root) => assignLevels(root, 0, []))
 
   return {
     roots,
@@ -90,7 +96,9 @@ export function buildDepartmentTree(departments: ModelsDepartment[]) {
  * Flattens a set of department roots into a depth-first array, preserving the parent/child ordering.
  * Useful when table-based workflows need to operate on every node without losing hierarchy context.
  */
-export function flattenDepartmentNodes(nodes: DepartmentNode[]): DepartmentNode[] {
+export function flattenDepartmentNodes(
+  nodes: DepartmentNode[]
+): DepartmentNode[] {
   const list: DepartmentNode[] = []
 
   const traverse = (currentNodes: DepartmentNode[]) => {
@@ -122,8 +130,8 @@ export function filterDepartmentTree(
       status === 'all'
         ? true
         : status === 'active'
-        ? node.isActive
-        : !node.isActive
+          ? node.isActive
+          : !node.isActive
 
     const matchesSearch =
       term.length === 0 ||
@@ -134,7 +142,9 @@ export function filterDepartmentTree(
     return matchesStatus && matchesSearch
   }
 
-  const filterRecursive = (currentNodes: DepartmentNode[]): DepartmentNode[] => {
+  const filterRecursive = (
+    currentNodes: DepartmentNode[]
+  ): DepartmentNode[] => {
     return currentNodes
       .map((node) => {
         const filteredChildren = filterRecursive(node.children)
@@ -228,4 +238,3 @@ function mulberry32(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
-

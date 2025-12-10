@@ -1,5 +1,6 @@
 import z from 'zod'
 import { createFileRoute } from '@tanstack/react-router'
+
 import { RFQPage } from '@/features/procurement/rfq'
 
 export const rfqSchema = z.object({

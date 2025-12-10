@@ -1,12 +1,11 @@
-import { create } from 'zustand'
-import { getCookie, setCookie, removeCookie } from '@/lib/cookies'
 import { ServicesUserResponse } from 'client'
+import { create } from 'zustand'
+
+import { getCookie, removeCookie, setCookie } from '@/lib/cookies'
 
 const ACCESS_TOKEN = 'verp_access_token' // life 24 hours
 const REFRESH_TOKEN = 'verp_refresh_token' // life 7 days
 const EXPIRES_AT = 'verp_expires_at'
-
-
 
 export interface AuthState {
   auth: {

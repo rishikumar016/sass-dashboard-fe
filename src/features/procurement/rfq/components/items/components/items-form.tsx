@@ -6,23 +6,24 @@ import { useApi } from '@/api'
 import { ModelsItem } from 'client'
 import { zServicesCreateRfqItemDto } from 'client/zod.gen'
 import { toast } from 'sonner'
+
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   Form,
+  FormControl,
   FormField,
   FormItem,
   FormLabel,
-  FormControl,
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -73,10 +74,7 @@ export function RfqItemsForm() {
 
   return (
     <Form {...form}>
-      <form
-        id='rfq-items-form'
-        onSubmit={form.handleSubmit(onSubmit)}
-      >
+      <form id='rfq-items-form' onSubmit={form.handleSubmit(onSubmit)}>
         <Card>
           <CardContent className='space-y-4'>
             <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
@@ -138,10 +136,7 @@ export function RfqItemsForm() {
                   <FormItem>
                     <FormLabel>Unit</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder='kg, pcs, m'
-                        {...field}
-                      />
+                      <Input placeholder='kg, pcs, m' {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -249,7 +244,12 @@ export function RfqItemsForm() {
               <Button
                 type='button'
                 variant='outline'
-                onClick={() => navigate({ to: '/procurement/rfqs/$id', params: { id: id ?? '' } })}
+                onClick={() =>
+                  navigate({
+                    to: '/procurement/rfqs/$id',
+                    params: { id: id ?? '' },
+                  })
+                }
                 disabled={isPending}
               >
                 Cancel

@@ -1,6 +1,8 @@
 'use client'
 
+import { ModelsItem } from 'client'
 import { Package } from 'lucide-react'
+
 import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
@@ -9,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { ModelsItem } from 'client'
+
 import { InventoryItemForm } from './item-form/inventory-item-form'
 
 type ItemsActionDialogProps = {

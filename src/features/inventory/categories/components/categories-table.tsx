@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  type ExpandedState,
-  type SortingState,
-  type VisibilityState,
   flexRender,
   getCoreRowModel,
   getExpandedRowModel,
@@ -12,9 +9,13 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type ExpandedState,
+  type SortingState,
+  type VisibilityState,
 } from '@tanstack/react-table'
+
 import { cn } from '@/lib/utils'
-import { type NavigateFn, useTableUrlState } from '@/hooks/use-table-url-state'
+import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -23,6 +24,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+
 import { CategoryNode } from '../utils/tree'
 import { categoriesColumns as columns } from './categories-columns'
 import { CategoryCard } from './category-card'

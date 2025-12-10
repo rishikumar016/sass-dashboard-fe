@@ -1,4 +1,4 @@
-import { Shield, UserCheck, Users, CreditCard, Eye } from 'lucide-react'
+import { CreditCard, Eye, Shield, UserCheck, Users } from 'lucide-react'
 
 export const PredefinedRoles = [
   {

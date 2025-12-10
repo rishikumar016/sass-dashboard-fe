@@ -29,4 +29,3 @@ export function getStatusBadgeClass(status?: string) {
     ''
   )
 }
-

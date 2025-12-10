@@ -1,15 +1,17 @@
 import { useMemo } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
-import { ModelsCategory } from 'client'
 import { useApi } from '@/api'
+import { ModelsCategory } from 'client'
+
 import { ConfigDrawer } from '@/components/config-drawer'
+import { ErrorScreen } from '@/components/error-screen'
 import { Header } from '@/components/layout/header'
 import { Main } from '@/components/layout/main'
+import { LoadingScreen } from '@/components/loading-screen'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
-import { LoadingScreen } from '@/components/loading-screen'
-import { ErrorScreen } from '@/components/error-screen'
+
 import { CategoriesPrimaryButtons } from './components/categories-primary-buttons'
 import { CategoriesTable } from './components/categories-table'
 import { buildCategoryTree } from './utils/tree'
@@ -18,7 +20,13 @@ const route = getRouteApi('/_authenticated/inventory/categories')
 
 export function Categories() {
   const { useCategories, useItems } = useApi()
-  const { data: categoriesData, isLoading, isError, error, refetch } = useCategories()
+  const {
+    data: categoriesData,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useCategories()
   const { data: itemsData } = useItems()
   const search = route.useSearch()
   const navigate = route.useNavigate()

@@ -1,12 +1,14 @@
 /**
  * Route guard utilities for TanStack Router
- * 
+ *
  * These utilities help protect routes with permission checks
  */
 
 import { redirect } from '@tanstack/react-router'
-import { canAccessRoute } from './permissions'
+
 import type { AuthState } from '@/stores/auth-store'
+
+import { canAccessRoute } from './permissions'
 
 /**
  * Context type for route loaders/beforeLoad
@@ -17,10 +19,10 @@ interface RouteContext {
 
 /**
  * Creates a beforeLoad guard that checks route permissions
- * 
+ *
  * @param routePath - The route path to check permissions for
  * @param redirectTo - Where to redirect if access is denied (default: '/forbidden')
- * 
+ *
  * @example
  * ```tsx
  * export const Route = createFileRoute('/_authenticated/users/')({
@@ -44,10 +46,10 @@ export function requirePermissions(
 
 /**
  * Creates a beforeLoad guard that checks for specific permissions
- * 
+ *
  * @param permissions - Array of permissions required (user must have ALL)
  * @param redirectTo - Where to redirect if access is denied (default: '/forbidden')
- * 
+ *
  * @example
  * ```tsx
  * export const Route = createFileRoute('/_authenticated/admin/')({
@@ -79,10 +81,10 @@ export function requireSpecificPermissions(
 
 /**
  * Creates a beforeLoad guard that checks for a specific role
- * 
+ *
  * @param roleName - Required role name
  * @param redirectTo - Where to redirect if access is denied (default: '/forbidden')
- * 
+ *
  * @example
  * ```tsx
  * export const Route = createFileRoute('/_authenticated/super-admin/')({
@@ -91,7 +93,10 @@ export function requireSpecificPermissions(
  * })
  * ```
  */
-export function requireRole(roleName: string, redirectTo: string = '/forbidden') {
+export function requireRole(
+  roleName: string,
+  redirectTo: string = '/forbidden'
+) {
   return async ({ context }: { context: RouteContext }) => {
     const { user } = context.authGet()
 
@@ -107,10 +112,10 @@ export function requireRole(roleName: string, redirectTo: string = '/forbidden')
 
 /**
  * Creates a beforeLoad guard that checks for any of the specified permissions
- * 
+ *
  * @param permissions - Array of permissions (user must have AT LEAST ONE)
  * @param redirectTo - Where to redirect if access is denied (default: '/forbidden')
- * 
+ *
  * @example
  * ```tsx
  * export const Route = createFileRoute('/_authenticated/reports/')({
@@ -143,7 +148,7 @@ export function requireAnyPermission(
 /**
  * Combines multiple route guards with AND logic
  * All guards must pass for access to be granted
- * 
+ *
  * @example
  * ```tsx
  * export const Route = createFileRoute('/_authenticated/advanced/')({
@@ -164,4 +169,3 @@ export function combineGuards(
     }
   }
 }
-
