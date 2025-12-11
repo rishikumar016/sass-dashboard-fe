@@ -894,11 +894,332 @@ export type ModelsEquipmentStatus = 'AVAILABLE' | 'IN_USE' | 'UNDER_MAINTENANCE'
 
 export type ModelsEquipmentType = '3D_PRINTER' | 'PRESSURE_CHAMBER' | 'VACUUM_CHAMBER' | 'SANDER' | 'DRILL' | 'OVEN' | 'CNC' | 'KILN';
 
+export type ModelsEquipmentUsageLog = {
+    created_at?: string;
+    created_by?: string;
+    defective_units?: number;
+    deleted_at?: string;
+    /**
+     * Performance Metrics
+     */
+    efficiency_percentage?: number;
+    equipment?: ModelsEquipment;
+    /**
+     * Equipment Reference
+     */
+    equipment_id: string;
+    good_units?: number;
+    id?: string;
+    job_assignment?: ModelsJobAssignment;
+    /**
+     * Job References
+     */
+    job_assignment_id?: string;
+    notes?: string;
+    /**
+     * Cost Tracking
+     */
+    operating_cost?: number;
+    /**
+     * Duration calculated as generated column in database
+     * We'll calculate this in the application layer instead
+     */
+    operating_hours?: number;
+    operator?: ModelsUser;
+    /**
+     * Operator Information
+     */
+    operator_id?: string;
+    /**
+     * Production Tracking
+     */
+    units_produced?: number;
+    updated_at?: string;
+    updated_by?: string;
+    usage_end?: string;
+    /**
+     * Usage Period
+     */
+    usage_start: string;
+    /**
+     * Active time vs total time (%)
+     */
+    utilization_percentage?: number;
+    work_order_operation?: ModelsWorkOrderOperation;
+    work_order_operation_id?: string;
+};
+
 export type ModelsEvaluationCriteria = {
     delivery_time_weight?: number;
     price_weight?: number;
     quality_weight?: number;
     vendor_rating_weight?: number;
+};
+
+export type ModelsGrnLineItem = {
+    accepted_quantity?: string;
+    /**
+     * Batch/Serial Tracking
+     */
+    batch_number?: string;
+    created_at?: string;
+    created_by?: string;
+    defect_description?: string;
+    deleted_at?: string;
+    expiry_date?: string;
+    goods_receipt_note?: ModelsGoodsReceiptNote;
+    /**
+     * GRN Reference
+     */
+    grn_id?: string;
+    id?: string;
+    inspection_notes?: string;
+    /**
+     * Inspection Status
+     */
+    inspection_status?: string;
+    item?: ModelsItem;
+    item_description?: string;
+    /**
+     * Item Information
+     */
+    item_id?: string;
+    /**
+     * Line Number
+     */
+    line_number?: number;
+    line_total?: string;
+    ncr?: ModelsNonConformanceRecord;
+    /**
+     * NCR Reference (if quality issue found)
+     */
+    ncr_id?: string;
+    /**
+     * Additional Information
+     */
+    notes?: string;
+    /**
+     * Quantities
+     */
+    ordered_quantity?: string;
+    /**
+     * PO Line Reference
+     */
+    po_line_id?: string;
+    purchase_order_line?: ModelsPurchaseOrderLine;
+    received_quantity: string;
+    rejected_quantity?: string;
+    rejection_reason?: string;
+    serial_number?: string;
+    /**
+     * Ordered - Received
+     */
+    shortage_quantity?: string;
+    stock_updated?: boolean;
+    /**
+     * Stock Update Status
+     */
+    stocked_quantity?: string;
+    unit_of_measure?: string;
+    /**
+     * Pricing (from PO)
+     */
+    unit_price?: string;
+    updated_at?: string;
+    updated_by?: string;
+};
+
+export type ModelsGrnQualityInspection = {
+    completed_at?: string;
+    created_at?: string;
+    created_by?: string;
+    /**
+     * ACCEPT, REJECT, CONDITIONAL_ACCEPT
+     */
+    decision?: string;
+    deleted_at?: string;
+    failed_units?: number;
+    goods_receipt_note?: ModelsGoodsReceiptNote;
+    /**
+     * GRN Reference
+     */
+    grn_id?: string;
+    grn_line_item?: ModelsGrnLineItem;
+    /**
+     * GRN Line Item Reference
+     */
+    grn_line_item_id?: string;
+    id?: string;
+    inspection_date?: string;
+    inspection_plan?: ModelsInspectionPlan;
+    /**
+     * Inspection Plan Reference
+     */
+    inspection_plan_id?: string;
+    /**
+     * Inspector
+     */
+    inspector_id?: string;
+    inspector_user?: ModelsUser;
+    internal_notes?: string;
+    /**
+     * Notes
+     */
+    notes?: string;
+    passed_units?: number;
+    quality_inspection?: ModelsQualityInspection;
+    /**
+     * Quality Inspection Reference
+     */
+    quality_inspection_id?: string;
+    sample_size?: number;
+    /**
+     * Inspection Results
+     */
+    status?: string;
+    updated_at?: string;
+    updated_by?: string;
+};
+
+export type ModelsGrnStockMovement = {
+    created_at?: string;
+    created_by?: string;
+    /**
+     * Audit
+     */
+    created_by_user?: ModelsUser;
+    deleted_at?: string;
+    goods_receipt_note?: ModelsGoodsReceiptNote;
+    /**
+     * GRN Reference
+     */
+    grn_id?: string;
+    grn_line_item?: ModelsGrnLineItem;
+    /**
+     * GRN Line Item Reference
+     */
+    grn_line_item_id?: string;
+    id?: string;
+    item?: ModelsItem;
+    /**
+     * Item
+     */
+    item_id?: string;
+    location?: ModelsLocation;
+    /**
+     * Location
+     */
+    location_id?: string;
+    /**
+     * Quantity & Cost
+     */
+    quantity?: string;
+    stock_ledger?: ModelsStockLedger;
+    /**
+     * Stock Ledger Reference
+     */
+    stock_ledger_id?: string;
+    total_cost?: string;
+    transaction_date?: string;
+    unit_cost?: string;
+    updated_at?: string;
+    updated_by?: string;
+};
+
+export type ModelsGoodsReceiptNote = {
+    /**
+     * Percentage
+     */
+    acceptance_rate?: string;
+    /**
+     * Workflow Tracking
+     */
+    approved_at?: string;
+    approved_by?: string;
+    approver_user?: ModelsUser;
+    /**
+     * JSON array of file URLs
+     */
+    attachments?: string;
+    closed_at?: string;
+    closed_by?: string;
+    closer_user?: ModelsUser;
+    created_at?: string;
+    created_by?: string;
+    deleted_at?: string;
+    /**
+     * Delivery Information
+     */
+    delivery_note_number?: string;
+    eway_bill_number?: string;
+    grn_date: string;
+    /**
+     * GRN Identification
+     */
+    grn_number?: string;
+    id?: string;
+    inspection_completed_at?: string;
+    /**
+     * Quality Inspection Summary
+     */
+    inspection_required?: boolean;
+    inspector_id?: string;
+    inspector_user?: ModelsUser;
+    internal_notes?: string;
+    invoice_date?: string;
+    invoice_number?: string;
+    /**
+     * Relationships
+     */
+    lines?: Array<ModelsGrnLineItem>;
+    /**
+     * Additional Information
+     */
+    notes?: string;
+    purchase_order?: ModelsPurchaseOrder;
+    /**
+     * Purchase Order Reference
+     */
+    purchase_order_id?: string;
+    quality_inspections?: Array<ModelsGrnQualityInspection>;
+    received_at_location?: ModelsLocation;
+    /**
+     * Receipt Location
+     */
+    received_at_location_id?: string;
+    /**
+     * Receipt Personnel
+     */
+    received_by?: string;
+    receiver_user?: ModelsUser;
+    rejected_at?: string;
+    rejected_by?: string;
+    rejection_reason?: string;
+    rejector_user?: ModelsUser;
+    status?: string;
+    stock_movements?: Array<ModelsGrnStockMovement>;
+    /**
+     * Stock Update Tracking
+     */
+    stock_updated?: boolean;
+    stock_updated_at?: string;
+    stock_updated_by?: string;
+    stock_updater_user?: ModelsUser;
+    total_accepted_qty?: string;
+    /**
+     * Quantity Summary (calculated from line items)
+     */
+    total_received_qty?: string;
+    total_rejected_qty?: string;
+    transporter_name?: string;
+    updated_at?: string;
+    updated_by?: string;
+    vehicle_number?: string;
+    vendor?: ModelsVendor;
+    /**
+     * Vendor Information
+     */
+    vendor_id?: string;
 };
 
 export type ModelsInspectionCheckPoint = {
@@ -1816,6 +2137,143 @@ export type ModelsProductionTransaction = {
     work_order_operation_id?: string;
 };
 
+export type ModelsPurchaseOrder = {
+    advance_payment?: number;
+    advance_percentage?: number;
+    approval_notes?: string;
+    approved_at?: string;
+    approved_by?: string;
+    approver_user?: ModelsUser;
+    /**
+     * Attachments (JSON array of file URLs)
+     */
+    attachments?: string;
+    cancellation_reason?: string;
+    cancelled_at?: string;
+    cancelled_by?: string;
+    canceller_user?: ModelsUser;
+    closed_at?: string;
+    closed_by?: string;
+    closer_user?: ModelsUser;
+    created_at?: string;
+    created_by?: string;
+    /**
+     * Pricing Information
+     */
+    currency?: string;
+    deleted_at?: string;
+    delivery_address?: string;
+    /**
+     * Delivery Information
+     */
+    delivery_date: string;
+    delivery_location?: ModelsLocation;
+    delivery_location_id?: string;
+    delivery_terms?: string;
+    freight_charges?: number;
+    id?: string;
+    /**
+     * Internal only, not sent to vendor
+     */
+    internal_notes?: string;
+    issued_at?: string;
+    issued_by?: string;
+    issuer_user?: ModelsUser;
+    /**
+     * Line Items
+     */
+    lines?: Array<ModelsPurchaseOrderLine>;
+    material_request?: ModelsMaterialRequest;
+    material_request_id?: string;
+    /**
+     * Additional Information
+     */
+    notes?: string;
+    other_charges?: number;
+    payment_due_date?: string;
+    /**
+     * Payment Terms
+     */
+    payment_terms?: string;
+    po_date: string;
+    /**
+     * PO Identification
+     */
+    po_number?: string;
+    rejected_at?: string;
+    rejected_by?: string;
+    rejection_reason?: string;
+    rejector_user?: ModelsUser;
+    status?: string;
+    /**
+     * Workflow Tracking
+     */
+    submitted_at?: string;
+    submitted_by?: string;
+    submitter_user?: ModelsUser;
+    subtotal_amount?: number;
+    tax_amount?: number;
+    terms_and_conditions?: string;
+    total_amount?: number;
+    updated_at?: string;
+    updated_by?: string;
+    vendor?: ModelsVendor;
+    vendor_id?: string;
+    vendor_quotation?: ModelsVendorQuotation;
+    /**
+     * References
+     */
+    vendor_quotation_id?: string;
+};
+
+export type ModelsPurchaseOrderLine = {
+    created_at?: string;
+    created_by?: string;
+    deleted_at?: string;
+    discount_percentage?: number;
+    id?: string;
+    item?: ModelsItem;
+    item_description?: string;
+    /**
+     * Item Information
+     */
+    item_id?: string;
+    /**
+     * Line Number
+     */
+    line_number?: number;
+    line_total?: number;
+    /**
+     * Additional Information
+     */
+    notes?: string;
+    /**
+     * Quantity
+     */
+    ordered_quantity: string;
+    promised_delivery_date?: string;
+    purchase_order?: ModelsPurchaseOrder;
+    /**
+     * Purchase Order Reference
+     */
+    purchase_order_id?: string;
+    received_quantity?: string;
+    remaining_quantity?: string;
+    /**
+     * Delivery Schedule
+     */
+    requested_delivery_date?: string;
+    tax_rate?: number;
+    unit_of_measure?: string;
+    /**
+     * Pricing
+     */
+    unit_price: number;
+    updated_at?: string;
+    updated_by?: string;
+    vendor_item_code?: string;
+};
+
 export type ModelsQualityCheckpoint = {
     /**
      * If true, job is blocked until checkpoint passes
@@ -1944,6 +2402,214 @@ export type ModelsQualityInspection = {
     updated_by?: string;
     work_order?: ModelsWorkOrder;
     work_order_id?: string;
+};
+
+export type ModelsQuotationItem = {
+    alternate_reason?: string;
+    brand_name?: string;
+    certifications?: string;
+    created_at?: string;
+    deleted_at?: string;
+    discount_amount?: string;
+    discount_percent?: string;
+    id?: string;
+    /**
+     * Alternatives
+     */
+    is_alternate?: boolean;
+    item?: ModelsItem;
+    item_description: string;
+    /**
+     * Item Details
+     */
+    item_id?: string;
+    /**
+     * Delivery
+     */
+    lead_time_days?: number;
+    /**
+     * Line Number
+     */
+    line_number?: number;
+    /**
+     * Specifications
+     */
+    manufacturer_name?: string;
+    minimum_order_qty?: number;
+    model_number?: string;
+    net_price?: string;
+    notes?: string;
+    origin_country?: string;
+    part_number?: string;
+    /**
+     * Compliance & Quality
+     */
+    quality_certificates?: string;
+    quotation?: ModelsVendorQuotation;
+    /**
+     * Reference
+     */
+    quotation_id?: string;
+    /**
+     * Quantity
+     */
+    quoted_quantity: number;
+    rfq_item?: ModelsRfqItem;
+    rfq_item_id?: string;
+    tax_percent?: string;
+    technical_specs?: string;
+    total_price?: string;
+    unit_of_measure: string;
+    /**
+     * Pricing
+     */
+    unit_price: string;
+    updated_at?: string;
+    /**
+     * Notes
+     */
+    vendor_notes?: string;
+};
+
+export type ModelsRfq = {
+    award_reason?: string;
+    /**
+     * Award
+     */
+    awarded_at?: string;
+    awarded_quotation_id?: string;
+    awarded_vendor?: ModelsVendor;
+    awarded_vendor_id?: string;
+    cancellation_reason?: string;
+    /**
+     * Closure
+     */
+    closed_at?: string;
+    closed_by?: string;
+    cost_center?: string;
+    created_at?: string;
+    created_by?: string;
+    created_by_user?: ModelsUser;
+    created_by_user_id?: string;
+    currency?: string;
+    deleted_at?: string;
+    delivery_terms?: string;
+    department?: ModelsDepartment;
+    /**
+     * Requesting Department/User
+     */
+    department_id?: string;
+    description?: string;
+    /**
+     * Budget & Cost
+     */
+    estimated_budget?: string;
+    evaluated_at?: string;
+    evaluated_by?: string;
+    /**
+     * Evaluation
+     */
+    evaluation_criteria?: ModelsEvaluationCriteria;
+    evaluation_deadline?: string;
+    evaluator_user?: ModelsUser;
+    id?: string;
+    /**
+     * Notes
+     */
+    internal_notes?: string;
+    /**
+     * Vendor Invitation
+     */
+    invited_vendor_count?: number;
+    /**
+     * Line Items
+     */
+    items?: Array<ModelsRfqItem>;
+    material_request?: ModelsMaterialRequest;
+    /**
+     * Source Reference
+     */
+    material_request_id?: string;
+    packing_instructions?: string;
+    /**
+     * Terms & Conditions
+     */
+    payment_terms?: string;
+    priority?: string;
+    /**
+     * Project/Cost Center
+     */
+    project_code?: string;
+    /**
+     * Timeline
+     */
+    published_at?: string;
+    quality_standards?: string;
+    quotation_deadline: string;
+    /**
+     * Quotations
+     */
+    quotations?: Array<ModelsVendorQuotation>;
+    quotations_received_count?: number;
+    remarks?: string;
+    required_delivery_date: string;
+    /**
+     * RFQ Identification
+     */
+    rfq_number?: string;
+    status?: string;
+    terms_and_conditions?: string;
+    title: string;
+    type?: string;
+    updated_at?: string;
+    updated_by?: string;
+    vendor_instructions?: string;
+    warranty_requirements?: string;
+};
+
+export type ModelsRfqItem = {
+    created_at?: string;
+    deleted_at?: string;
+    delivery_schedule?: string;
+    id?: string;
+    item?: ModelsItem;
+    /**
+     * For custom/non-catalog items
+     */
+    item_description: string;
+    /**
+     * Item Details
+     */
+    item_id?: string;
+    /**
+     * Line Number
+     */
+    line_number?: number;
+    max_budget_price?: string;
+    /**
+     * Notes
+     */
+    notes?: string;
+    /**
+     * Quality & Delivery
+     */
+    quality_requirements?: string;
+    /**
+     * Quantity
+     */
+    quantity: number;
+    rfq?: ModelsRfq;
+    /**
+     * Reference
+     */
+    rfq_id?: string;
+    /**
+     * Target Pricing
+     */
+    target_unit_price?: string;
+    technical_specs?: string;
+    unit_of_measure: string;
+    updated_at?: string;
 };
 
 export type ModelsRfqPriority = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
@@ -2537,6 +3203,106 @@ export type ModelsVendorProduct = {
      * Vendor-Specific Product Information
      */
     vendor_sku?: string;
+};
+
+export type ModelsVendorQuotation = {
+    acceptance_reason?: string;
+    accepted_at?: string;
+    accepted_by?: string;
+    /**
+     * Attachments & Documents
+     */
+    attachment_urls?: Array<string>;
+    compliance_documents?: string;
+    created_at?: string;
+    created_by?: string;
+    currency?: string;
+    deleted_at?: string;
+    /**
+     * in days
+     */
+    delivery_lead_time?: number;
+    delivery_score?: string;
+    delivery_terms?: string;
+    freight_charges?: string;
+    grand_total?: string;
+    id?: string;
+    insurance_charges?: string;
+    internal_notes?: string;
+    /**
+     * Line Items
+     */
+    items?: Array<ModelsQuotationItem>;
+    other_charges?: string;
+    /**
+     * Additional Costs
+     */
+    packing_charges?: string;
+    partial_delivery?: boolean;
+    /**
+     * Payment & Delivery Terms
+     */
+    payment_terms?: string;
+    /**
+     * Evaluation Scores (filled by procurement team)
+     */
+    price_score?: string;
+    quality_certificates?: string;
+    quality_score?: string;
+    /**
+     * Quotation Identification
+     */
+    quotation_number?: string;
+    /**
+     * Ranking
+     */
+    rank?: number;
+    rejected_at?: string;
+    rejected_by?: string;
+    rejection_reason?: string;
+    remarks?: string;
+    review_notes?: string;
+    /**
+     * Review & Decision
+     */
+    reviewed_at?: string;
+    reviewed_by?: string;
+    reviewer_user?: ModelsUser;
+    rfq?: ModelsRfq;
+    rfq_id?: string;
+    status?: string;
+    /**
+     * Submission
+     */
+    submitted_at?: string;
+    submitted_by?: string;
+    submitter_email?: string;
+    submitter_phone?: string;
+    tax_amount?: string;
+    /**
+     * Pricing Summary
+     */
+    total_amount?: string;
+    total_score?: string;
+    updated_at?: string;
+    updated_by?: string;
+    /**
+     * Validity
+     */
+    valid_from: string;
+    valid_until: string;
+    vendor?: ModelsVendor;
+    vendor_id?: string;
+    /**
+     * Notes
+     */
+    vendor_notes?: string;
+    vendor_rating_score?: string;
+    /**
+     * Warranty & Quality
+     */
+    warranty_period?: number;
+    warranty_terms?: string;
 };
 
 export type ModelsVendorStatus = 'ACTIVE' | 'INACTIVE' | 'BLACKLISTED' | 'UNDER_REVIEW' | 'PROSPECTIVE';
@@ -3610,6 +4376,14 @@ export type ServicesDependencyStatus = {
     predecessor_status?: string;
 };
 
+export type ServicesDowntimeReasonSummary = {
+    downtime_category?: ModelsDowntimeCategory;
+    downtime_reason?: ModelsDowntimeReason;
+    event_count?: number;
+    percentage?: number;
+    total_hours?: number;
+};
+
 export type ServicesDowntimeResolutionData = {
     corrective_action?: string;
     downtime_end?: string;
@@ -3635,6 +4409,22 @@ export type ServicesDowntimeStatistics = {
     unplanned_downtime_hours?: number;
 };
 
+export type ServicesEquipmentDashboardData = {
+    available_count?: number;
+    broken_count?: number;
+    equipment_by_type?: {
+        [key: string]: number;
+    };
+    idle_count?: number;
+    in_use_count?: number;
+    low_health_equipment?: Array<ModelsEquipment>;
+    maintenance_alerts?: Array<ServicesMaintenanceAlert>;
+    overall_utilization?: number;
+    reserved_count?: number;
+    total_equipment?: number;
+    under_maintenance_count?: number;
+};
+
 export type ServicesEquipmentSchedule = {
     available_slots?: Array<ServicesTimeSlot>;
     end_date?: string;
@@ -3643,6 +4433,39 @@ export type ServicesEquipmentSchedule = {
     maintenance?: Array<ModelsEquipmentMaintenanceLog>;
     reservations?: Array<ModelsEquipmentReservation>;
     start_date?: string;
+};
+
+export type ServicesEquipmentUtilizationReport = {
+    availability_percentage?: number;
+    defect_rate?: number;
+    defective_units?: number;
+    end_date?: string;
+    equipment_code?: string;
+    equipment_id?: string;
+    equipment_name?: string;
+    good_units?: number;
+    /**
+     * API response uses float64
+     */
+    operating_cost?: number;
+    start_date?: string;
+    total_available_hours?: number;
+    total_downtime_hours?: number;
+    total_maintenance_hours?: number;
+    total_operating_hours?: number;
+    units_produced?: number;
+    utilization_percentage?: number;
+};
+
+export type ServicesGrnDashboardStats = {
+    average_acceptance_rate?: number;
+    completed_today?: number;
+    inspection_in_progress?: number;
+    pending_inspection?: number;
+    pending_stock_update?: number;
+    total_grns?: number;
+    total_received_value?: number;
+    vendor_performance_stats?: Array<ServicesVendorPerformanceStat>;
 };
 
 export type ServicesGenerateReorderAlertsRequest = {
@@ -3820,6 +4643,20 @@ export type ServicesLowStockItem = {
     sku?: string;
 };
 
+export type ServicesMaintenanceAlert = {
+    /**
+     * "OVERDUE", "DUE_SOON", "LOW_HEALTH"
+     */
+    alert_type?: string;
+    current_condition_score?: number;
+    days_overdue?: number;
+    equipment_code?: string;
+    equipment_id?: string;
+    equipment_name?: string;
+    message?: string;
+    next_maintenance_due_date?: string;
+};
+
 export type ServicesMaintenanceCompletionData = {
     actual_end_date?: string;
     /**
@@ -3874,6 +4711,42 @@ export type ServicesMaterialRequirement = {
     total_required?: number;
     unit_cost?: number;
     unit_of_measure?: string;
+};
+
+export type ServicesMaterialVariance = {
+    actual_cost?: number;
+    consumed_quantity?: number;
+    cost_variance?: number;
+    material_id?: string;
+    material_name?: string;
+    material_sku?: string;
+    planned_cost?: number;
+    planned_quantity?: number;
+    quantity_variance?: number;
+    variance_percent?: number;
+};
+
+export type ServicesMaterialVarianceReport = {
+    period_end?: string | null;
+    /**
+     * Time Period
+     */
+    period_start?: string | null;
+    total_actual_cost?: number;
+    /**
+     * Overall Variance
+     */
+    total_planned_cost?: number;
+    total_variance?: number;
+    /**
+     * By Material
+     */
+    variance_by_material?: Array<ServicesMaterialVariance>;
+    /**
+     * By Work Order
+     */
+    variance_by_work_order?: Array<ServicesWorkOrderVariance>;
+    variance_percent?: number;
 };
 
 export type ServicesMoldAllocationAlternative = {
@@ -3949,6 +4822,40 @@ export type ServicesMoldPoolDashboard = {
     total_value_locked?: number;
 };
 
+export type ServicesOeeMetrics = {
+    actual_output?: number;
+    actual_time_hours?: number;
+    /**
+     * OEE Components
+     */
+    availability?: number;
+    downtime_hours?: number;
+    good_output?: number;
+    /**
+     * Availability × Performance × Quality
+     */
+    oee?: number;
+    /**
+     * Actual output / Target output
+     */
+    performance?: number;
+    period_end?: string | null;
+    /**
+     * Time Period
+     */
+    period_start?: string | null;
+    planned_output?: number;
+    /**
+     * Supporting Data
+     */
+    planned_time_hours?: number;
+    /**
+     * Good units / Total units
+     */
+    quality?: number;
+    rejected_output?: number;
+};
+
 export type ServicesOperationSequenceDto = {
     operation_id: string;
     sequence: number;
@@ -3976,6 +4883,70 @@ export type ServicesProductionCapacity = {
     total_capacity?: number;
 };
 
+export type ServicesProductionDashboard = {
+    active_work_orders?: number;
+    /**
+     * Days from start to completion
+     */
+    average_cycle_time_days?: number;
+    completed_work_orders?: number;
+    /**
+     * Percentage
+     */
+    completion_rate?: number;
+    /**
+     * Actual-Estimated
+     */
+    cost_variance?: number;
+    cost_variance_percent?: number;
+    period_end?: string | null;
+    /**
+     * Time Period
+     */
+    period_start?: string | null;
+    /**
+     * Actual/Planned %
+     */
+    production_efficiency?: number;
+    /**
+     * (Produced-Scrap)/Produced %
+     */
+    quality_rate?: number;
+    /**
+     * Scrap/Produced %
+     */
+    scrap_rate?: number;
+    /**
+     * Status Breakdown
+     */
+    status_breakdown?: {
+        [key: string]: number;
+    };
+    total_actual_cost?: number;
+    /**
+     * Cost Metrics
+     */
+    total_estimated_cost?: number;
+    /**
+     * Resource Metrics
+     */
+    total_labor_hours?: number;
+    total_production_entries?: number;
+    /**
+     * Quality Metrics
+     */
+    total_scrap_quantity?: number;
+    total_units_planned?: number;
+    /**
+     * Production Metrics
+     */
+    total_units_produced?: number;
+    /**
+     * Overview Metrics
+     */
+    total_work_orders?: number;
+};
+
 export type ServicesProductionImpact = {
     affected_job_assignments?: number;
     affected_work_orders?: number;
@@ -3986,6 +4957,21 @@ export type ServicesProductionImpact = {
     equipment_id?: string;
     estimated_revenue_loss?: number;
     production_loss_units?: number;
+};
+
+export type ServicesPurchaseOrderDashboardStats = {
+    approved_pos?: number;
+    cancelled_pos?: number;
+    closed_pos?: number;
+    draft_pos?: number;
+    issued_pos?: number;
+    overdue_deliveries?: number;
+    partially_received_pos?: number;
+    pending_approval_pos?: number;
+    pending_deliveries?: number;
+    received_pos?: number;
+    total_pos?: number;
+    total_value?: number;
 };
 
 export type ServicesRecordInspectionDto = {
@@ -4023,6 +5009,17 @@ export type ServicesRecordProductionDto = {
     work_order_id: string;
 };
 
+export type ServicesRecurringIssue = {
+    average_interval_days?: number;
+    downtime_reason?: ModelsDowntimeReason;
+    equipment_code?: string;
+    equipment_id?: string;
+    equipment_name?: string;
+    last_occurrence?: string;
+    occurrence_count?: number;
+    total_downtime_hours?: number;
+};
+
 export type ServicesRegisterRequest = {
     department_id?: string;
     email: string;
@@ -4057,6 +5054,61 @@ export type ServicesRoleInfo = {
     id?: string;
     name?: string;
     permissions?: Array<string>;
+};
+
+export type ServicesScrapAnalysis = {
+    /**
+     * Cost Impact
+     */
+    estimated_scrap_cost?: number;
+    period_end?: string | null;
+    /**
+     * Time Period
+     */
+    period_start?: string | null;
+    /**
+     * By Product
+     */
+    scrap_by_product?: Array<ServicesScrapByProduct>;
+    /**
+     * By Work Order
+     */
+    scrap_by_work_order?: Array<ServicesScrapByWorkOrder>;
+    scrap_rate_percent?: number;
+    /**
+     * Trend Data
+     */
+    scrap_trend?: Array<ServicesScrapTrendPoint>;
+    total_produced?: number;
+    /**
+     * Overall Metrics
+     */
+    total_scrap_quantity?: number;
+};
+
+export type ServicesScrapByProduct = {
+    product_id?: string;
+    product_name?: string;
+    product_sku?: string;
+    scrap_quantity?: number;
+    scrap_rate_percent?: number;
+    total_produced?: number;
+};
+
+export type ServicesScrapByWorkOrder = {
+    actual_quantity?: number;
+    product_name?: string;
+    scrap_quantity?: number;
+    scrap_rate_percent?: number;
+    work_order_id?: string;
+    work_order_number?: string;
+};
+
+export type ServicesScrapTrendPoint = {
+    date?: string;
+    scrap_quantity?: number;
+    scrap_rate_percent?: number;
+    total_produced?: number;
 };
 
 export type ServicesSelectedMold = {
@@ -4451,6 +5503,68 @@ export type ServicesUserResponseWithDetails = {
     updated_at?: string;
 };
 
+export type ServicesVendorComplianceReport = {
+    compliance_issues_open?: number;
+    days_overdue?: number;
+    issue_description?: string;
+    /**
+     * "CERTIFICATION_EXPIRING", "AUDIT_OVERDUE", "COMPLIANCE_ISSUE"
+     */
+    issue_type?: string;
+    next_audit_due_date?: string;
+    /**
+     * "LOW", "MEDIUM", "HIGH", "CRITICAL"
+     */
+    severity?: string;
+    vendor_code?: string;
+    vendor_id?: string;
+    vendor_name?: string;
+};
+
+export type ServicesVendorDashboardData = {
+    active_vendors?: number;
+    avg_on_time_delivery_rate?: number;
+    avg_performance_score?: number;
+    avg_quality_accept_rate?: number;
+    blacklisted_vendors?: number;
+    compliance_alerts?: Array<ServicesVendorComplianceReport>;
+    low_performing_vendors?: Array<ModelsVendor>;
+    preferred_vendors?: number;
+    top_vendors_by_spend?: Array<ServicesVendorSpendReport>;
+    total_vendors?: number;
+    vendors_by_grade?: {
+        [key: string]: number;
+    };
+    vendors_by_risk_level?: {
+        [key: string]: number;
+    };
+    vendors_by_type?: {
+        [key: string]: number;
+    };
+    vendors_under_review?: number;
+};
+
+export type ServicesVendorPerformanceStat = {
+    acceptance_rate?: number;
+    on_time_delivery?: number;
+    total_deliveries?: number;
+    total_grns?: number;
+    vendor_id?: string;
+    vendor_name?: string;
+};
+
+export type ServicesVendorSpendReport = {
+    avg_order_value?: number;
+    last_purchase_date?: string | null;
+    performance_grade?: string;
+    performance_score?: number;
+    total_orders?: number;
+    total_spend?: number;
+    vendor_code?: string;
+    vendor_id?: string;
+    vendor_name?: string;
+};
+
 export type ServicesWorkCenterCapacity = {
     available_hours_per_day?: number;
     capacity_per_shift?: number;
@@ -4499,6 +5613,16 @@ export type ServicesWorkOrderSummary = {
     total_production?: number;
     total_scrap?: number;
     total_work_orders?: number;
+};
+
+export type ServicesWorkOrderVariance = {
+    actual_material_cost?: number;
+    estimated_material_cost?: number;
+    product_name?: string;
+    variance?: number;
+    variance_percent?: number;
+    work_order_id?: string;
+    work_order_number?: string;
 };
 
 export type PostAuthChangePasswordData = {
@@ -6277,8 +7401,8 @@ export type GetProcurementGrnsResponses = {
     /**
      * GRNs list with pagination
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsGoodsReceiptNote>;
     };
 };
 
@@ -6298,15 +7422,11 @@ export type PostProcurementGrnsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementGrnsError = PostProcurementGrnsErrors[keyof PostProcurementGrnsErrors];
@@ -6315,8 +7435,8 @@ export type PostProcurementGrnsResponses = {
     /**
      * GRN created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6333,9 +7453,7 @@ export type GetProcurementGrnsDashboardErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementGrnsDashboardError = GetProcurementGrnsDashboardErrors[keyof GetProcurementGrnsDashboardErrors];
@@ -6344,8 +7462,8 @@ export type GetProcurementGrnsDashboardResponses = {
     /**
      * Dashboard statistics
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesGrnDashboardStats;
     };
 };
 
@@ -6367,9 +7485,7 @@ export type GetProcurementGrnsNumberByGrnNumberErrors = {
     /**
      * GRN not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementGrnsNumberByGrnNumberError = GetProcurementGrnsNumberByGrnNumberErrors[keyof GetProcurementGrnsNumberByGrnNumberErrors];
@@ -6378,8 +7494,8 @@ export type GetProcurementGrnsNumberByGrnNumberResponses = {
     /**
      * GRN details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6401,15 +7517,11 @@ export type GetProcurementGrnsByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * GRN not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementGrnsByIdError = GetProcurementGrnsByIdErrors[keyof GetProcurementGrnsByIdErrors];
@@ -6418,8 +7530,8 @@ export type GetProcurementGrnsByIdResponses = {
     /**
      * GRN details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6444,15 +7556,11 @@ export type PutProcurementGrnsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * GRN not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementGrnsByIdError = PutProcurementGrnsByIdErrors[keyof PutProcurementGrnsByIdErrors];
@@ -6461,8 +7569,8 @@ export type PutProcurementGrnsByIdResponses = {
     /**
      * GRN updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6484,15 +7592,11 @@ export type PostProcurementGrnsByIdApproveErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * GRN not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementGrnsByIdApproveError = PostProcurementGrnsByIdApproveErrors[keyof PostProcurementGrnsByIdApproveErrors];
@@ -6501,8 +7605,8 @@ export type PostProcurementGrnsByIdApproveResponses = {
     /**
      * GRN approved and stock updated
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6524,15 +7628,11 @@ export type PostProcurementGrnsByIdCloseErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * GRN not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementGrnsByIdCloseError = PostProcurementGrnsByIdCloseErrors[keyof PostProcurementGrnsByIdCloseErrors];
@@ -6541,8 +7641,8 @@ export type PostProcurementGrnsByIdCloseResponses = {
     /**
      * GRN closed successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6567,15 +7667,11 @@ export type PostProcurementGrnsByIdInspectErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * GRN not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementGrnsByIdInspectError = PostProcurementGrnsByIdInspectErrors[keyof PostProcurementGrnsByIdInspectErrors];
@@ -6584,8 +7680,8 @@ export type PostProcurementGrnsByIdInspectResponses = {
     /**
      * Inspection recorded successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6612,15 +7708,11 @@ export type PostProcurementGrnsByIdRejectErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * GRN not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementGrnsByIdRejectError = PostProcurementGrnsByIdRejectErrors[keyof PostProcurementGrnsByIdRejectErrors];
@@ -6629,8 +7721,8 @@ export type PostProcurementGrnsByIdRejectResponses = {
     /**
      * GRN rejected successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsGoodsReceiptNote;
     };
 };
 
@@ -6652,15 +7744,11 @@ export type GetProcurementGrnsByIdStockImpactErrors = {
     /**
      * Invalid GRN ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementGrnsByIdStockImpactError = GetProcurementGrnsByIdStockImpactErrors[keyof GetProcurementGrnsByIdStockImpactErrors];
@@ -6669,8 +7757,8 @@ export type GetProcurementGrnsByIdStockImpactResponses = {
     /**
      * Stock movements list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsGrnStockMovement>;
     };
 };
 
@@ -6697,15 +7785,11 @@ export type GetProcurementItemsByItemIdVendorsErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementItemsByItemIdVendorsError = GetProcurementItemsByItemIdVendorsErrors[keyof GetProcurementItemsByItemIdVendorsErrors];
@@ -6714,8 +7798,8 @@ export type GetProcurementItemsByItemIdVendorsResponses = {
     /**
      * Vendors list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsVendorProduct>;
     };
 };
 
@@ -6781,9 +7865,7 @@ export type GetProcurementMaterialRequestsErrors = {
     /**
      * Invalid parameters
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsError = GetProcurementMaterialRequestsErrors[keyof GetProcurementMaterialRequestsErrors];
@@ -6792,8 +7874,8 @@ export type GetProcurementMaterialRequestsResponses = {
     /**
      * List of requests
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsMaterialRequest>;
     };
 };
 
@@ -6813,15 +7895,11 @@ export type PostProcurementMaterialRequestsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsError = PostProcurementMaterialRequestsErrors[keyof PostProcurementMaterialRequestsErrors];
@@ -6830,8 +7908,8 @@ export type PostProcurementMaterialRequestsResponses = {
     /**
      * Request created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsMaterialRequest;
     };
 };
 
@@ -6848,9 +7926,7 @@ export type GetProcurementMaterialRequestsAnalyticsFulfillmentErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsAnalyticsFulfillmentError = GetProcurementMaterialRequestsAnalyticsFulfillmentErrors[keyof GetProcurementMaterialRequestsAnalyticsFulfillmentErrors];
@@ -6859,8 +7935,10 @@ export type GetProcurementMaterialRequestsAnalyticsFulfillmentResponses = {
     /**
      * Fulfillment statistics
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -6877,9 +7955,7 @@ export type GetProcurementMaterialRequestsDashboardErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsDashboardError = GetProcurementMaterialRequestsDashboardErrors[keyof GetProcurementMaterialRequestsDashboardErrors];
@@ -6888,8 +7964,10 @@ export type GetProcurementMaterialRequestsDashboardResponses = {
     /**
      * Dashboard data
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -6911,15 +7989,11 @@ export type GetProcurementMaterialRequestsMyRequestsErrors = {
     /**
      * Invalid user ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsMyRequestsError = GetProcurementMaterialRequestsMyRequestsErrors[keyof GetProcurementMaterialRequestsMyRequestsErrors];
@@ -6928,8 +8002,8 @@ export type GetProcurementMaterialRequestsMyRequestsResponses = {
     /**
      * List of user's requests
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsMaterialRequest>;
     };
 };
 
@@ -6946,9 +8020,7 @@ export type GetProcurementMaterialRequestsOverdueErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsOverdueError = GetProcurementMaterialRequestsOverdueErrors[keyof GetProcurementMaterialRequestsOverdueErrors];
@@ -6957,8 +8029,8 @@ export type GetProcurementMaterialRequestsOverdueResponses = {
     /**
      * List of overdue requests
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsMaterialRequest>;
     };
 };
 
@@ -6975,9 +8047,7 @@ export type GetProcurementMaterialRequestsPendingErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsPendingError = GetProcurementMaterialRequestsPendingErrors[keyof GetProcurementMaterialRequestsPendingErrors];
@@ -6986,8 +8056,8 @@ export type GetProcurementMaterialRequestsPendingResponses = {
     /**
      * List of pending requests
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsMaterialRequest>;
     };
 };
 
@@ -7004,9 +8074,7 @@ export type GetProcurementMaterialRequestsUrgentErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsUrgentError = GetProcurementMaterialRequestsUrgentErrors[keyof GetProcurementMaterialRequestsUrgentErrors];
@@ -7015,8 +8083,8 @@ export type GetProcurementMaterialRequestsUrgentResponses = {
     /**
      * List of urgent requests
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsMaterialRequest>;
     };
 };
 
@@ -7038,15 +8106,11 @@ export type DeleteProcurementMaterialRequestsByIdErrors = {
     /**
      * Invalid ID or not deletable
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementMaterialRequestsByIdError = DeleteProcurementMaterialRequestsByIdErrors[keyof DeleteProcurementMaterialRequestsByIdErrors];
@@ -7055,9 +8119,7 @@ export type DeleteProcurementMaterialRequestsByIdResponses = {
     /**
      * Request deleted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProcurementMaterialRequestsByIdResponse = DeleteProcurementMaterialRequestsByIdResponses[keyof DeleteProcurementMaterialRequestsByIdResponses];
@@ -7078,15 +8140,11 @@ export type GetProcurementMaterialRequestsByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementMaterialRequestsByIdError = GetProcurementMaterialRequestsByIdErrors[keyof GetProcurementMaterialRequestsByIdErrors];
@@ -7095,8 +8153,8 @@ export type GetProcurementMaterialRequestsByIdResponses = {
     /**
      * Request details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsMaterialRequest;
     };
 };
 
@@ -7121,15 +8179,11 @@ export type PutProcurementMaterialRequestsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementMaterialRequestsByIdError = PutProcurementMaterialRequestsByIdErrors[keyof PutProcurementMaterialRequestsByIdErrors];
@@ -7138,8 +8192,8 @@ export type PutProcurementMaterialRequestsByIdResponses = {
     /**
      * Request updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsMaterialRequest;
     };
 };
 
@@ -7166,15 +8220,11 @@ export type PostProcurementMaterialRequestsByIdApproveErrors = {
     /**
      * Invalid request or status
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdApproveError = PostProcurementMaterialRequestsByIdApproveErrors[keyof PostProcurementMaterialRequestsByIdApproveErrors];
@@ -7183,9 +8233,7 @@ export type PostProcurementMaterialRequestsByIdApproveResponses = {
     /**
      * Request approved successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdApproveResponse = PostProcurementMaterialRequestsByIdApproveResponses[keyof PostProcurementMaterialRequestsByIdApproveResponses];
@@ -7211,15 +8259,11 @@ export type PostProcurementMaterialRequestsByIdCancelErrors = {
     /**
      * Invalid request or status
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdCancelError = PostProcurementMaterialRequestsByIdCancelErrors[keyof PostProcurementMaterialRequestsByIdCancelErrors];
@@ -7228,9 +8272,7 @@ export type PostProcurementMaterialRequestsByIdCancelResponses = {
     /**
      * Request cancelled successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdCancelResponse = PostProcurementMaterialRequestsByIdCancelResponses[keyof PostProcurementMaterialRequestsByIdCancelResponses];
@@ -7254,15 +8296,11 @@ export type PostProcurementMaterialRequestsByIdItemsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdItemsError = PostProcurementMaterialRequestsByIdItemsErrors[keyof PostProcurementMaterialRequestsByIdItemsErrors];
@@ -7271,8 +8309,8 @@ export type PostProcurementMaterialRequestsByIdItemsResponses = {
     /**
      * Item added successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsMaterialRequestItem;
     };
 };
 
@@ -7298,15 +8336,11 @@ export type DeleteProcurementMaterialRequestsByIdItemsByItemIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Item not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementMaterialRequestsByIdItemsByItemIdError = DeleteProcurementMaterialRequestsByIdItemsByItemIdErrors[keyof DeleteProcurementMaterialRequestsByIdItemsByItemIdErrors];
@@ -7315,9 +8349,7 @@ export type DeleteProcurementMaterialRequestsByIdItemsByItemIdResponses = {
     /**
      * Item removed successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProcurementMaterialRequestsByIdItemsByItemIdResponse = DeleteProcurementMaterialRequestsByIdItemsByItemIdResponses[keyof DeleteProcurementMaterialRequestsByIdItemsByItemIdResponses];
@@ -7345,15 +8377,11 @@ export type PutProcurementMaterialRequestsByIdItemsByItemIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Item not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementMaterialRequestsByIdItemsByItemIdError = PutProcurementMaterialRequestsByIdItemsByItemIdErrors[keyof PutProcurementMaterialRequestsByIdItemsByItemIdErrors];
@@ -7362,8 +8390,8 @@ export type PutProcurementMaterialRequestsByIdItemsByItemIdResponses = {
     /**
      * Item updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsMaterialRequestItem;
     };
 };
 
@@ -7394,15 +8422,11 @@ export type PostProcurementMaterialRequestsByIdItemsByItemIdIssueErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Item not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdItemsByItemIdIssueError = PostProcurementMaterialRequestsByIdItemsByItemIdIssueErrors[keyof PostProcurementMaterialRequestsByIdItemsByItemIdIssueErrors];
@@ -7411,9 +8435,7 @@ export type PostProcurementMaterialRequestsByIdItemsByItemIdIssueResponses = {
     /**
      * Quantity issued successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdItemsByItemIdIssueResponse = PostProcurementMaterialRequestsByIdItemsByItemIdIssueResponses[keyof PostProcurementMaterialRequestsByIdItemsByItemIdIssueResponses];
@@ -7439,15 +8461,11 @@ export type PostProcurementMaterialRequestsByIdRejectErrors = {
     /**
      * Invalid request or status
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdRejectError = PostProcurementMaterialRequestsByIdRejectErrors[keyof PostProcurementMaterialRequestsByIdRejectErrors];
@@ -7456,9 +8474,7 @@ export type PostProcurementMaterialRequestsByIdRejectResponses = {
     /**
      * Request rejected successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdRejectResponse = PostProcurementMaterialRequestsByIdRejectResponses[keyof PostProcurementMaterialRequestsByIdRejectResponses];
@@ -7484,15 +8500,11 @@ export type PostProcurementMaterialRequestsByIdSubmitErrors = {
     /**
      * Invalid request or status
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Request not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdSubmitError = PostProcurementMaterialRequestsByIdSubmitErrors[keyof PostProcurementMaterialRequestsByIdSubmitErrors];
@@ -7501,9 +8513,7 @@ export type PostProcurementMaterialRequestsByIdSubmitResponses = {
     /**
      * Request submitted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementMaterialRequestsByIdSubmitResponse = PostProcurementMaterialRequestsByIdSubmitResponses[keyof PostProcurementMaterialRequestsByIdSubmitResponses];
@@ -7568,12 +8578,21 @@ export type GetProcurementPurchaseOrdersData = {
     url: '/procurement/purchase-orders';
 };
 
+export type GetProcurementPurchaseOrdersErrors = {
+    /**
+     * Internal server error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProcurementPurchaseOrdersError = GetProcurementPurchaseOrdersErrors[keyof GetProcurementPurchaseOrdersErrors];
+
 export type GetProcurementPurchaseOrdersResponses = {
     /**
      * Purchase orders list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsPurchaseOrder>;
     };
 };
 
@@ -7593,15 +8612,11 @@ export type PostProcurementPurchaseOrdersErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersError = PostProcurementPurchaseOrdersErrors[keyof PostProcurementPurchaseOrdersErrors];
@@ -7610,8 +8625,8 @@ export type PostProcurementPurchaseOrdersResponses = {
     /**
      * Purchase order created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7624,12 +8639,21 @@ export type GetProcurementPurchaseOrdersDashboardData = {
     url: '/procurement/purchase-orders/dashboard';
 };
 
+export type GetProcurementPurchaseOrdersDashboardErrors = {
+    /**
+     * Internal server error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProcurementPurchaseOrdersDashboardError = GetProcurementPurchaseOrdersDashboardErrors[keyof GetProcurementPurchaseOrdersDashboardErrors];
+
 export type GetProcurementPurchaseOrdersDashboardResponses = {
     /**
      * Dashboard statistics
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesPurchaseOrderDashboardStats;
     };
 };
 
@@ -7651,15 +8675,11 @@ export type PostProcurementPurchaseOrdersFromQuotationErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersFromQuotationError = PostProcurementPurchaseOrdersFromQuotationErrors[keyof PostProcurementPurchaseOrdersFromQuotationErrors];
@@ -7668,8 +8688,8 @@ export type PostProcurementPurchaseOrdersFromQuotationResponses = {
     /**
      * Purchase order created from quotation
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7691,15 +8711,11 @@ export type DeleteProcurementPurchaseOrdersByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementPurchaseOrdersByIdError = DeleteProcurementPurchaseOrdersByIdErrors[keyof DeleteProcurementPurchaseOrdersByIdErrors];
@@ -7708,9 +8724,7 @@ export type DeleteProcurementPurchaseOrdersByIdResponses = {
     /**
      * Purchase order deleted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProcurementPurchaseOrdersByIdResponse = DeleteProcurementPurchaseOrdersByIdResponses[keyof DeleteProcurementPurchaseOrdersByIdResponses];
@@ -7731,15 +8745,11 @@ export type GetProcurementPurchaseOrdersByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementPurchaseOrdersByIdError = GetProcurementPurchaseOrdersByIdErrors[keyof GetProcurementPurchaseOrdersByIdErrors];
@@ -7748,8 +8758,8 @@ export type GetProcurementPurchaseOrdersByIdResponses = {
     /**
      * Purchase order details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7774,15 +8784,11 @@ export type PutProcurementPurchaseOrdersByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementPurchaseOrdersByIdError = PutProcurementPurchaseOrdersByIdErrors[keyof PutProcurementPurchaseOrdersByIdErrors];
@@ -7791,8 +8797,8 @@ export type PutProcurementPurchaseOrdersByIdResponses = {
     /**
      * Purchase order updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7819,15 +8825,11 @@ export type PostProcurementPurchaseOrdersByIdApproveErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdApproveError = PostProcurementPurchaseOrdersByIdApproveErrors[keyof PostProcurementPurchaseOrdersByIdApproveErrors];
@@ -7836,8 +8838,8 @@ export type PostProcurementPurchaseOrdersByIdApproveResponses = {
     /**
      * Purchase order approved
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7864,15 +8866,11 @@ export type PostProcurementPurchaseOrdersByIdCancelErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdCancelError = PostProcurementPurchaseOrdersByIdCancelErrors[keyof PostProcurementPurchaseOrdersByIdCancelErrors];
@@ -7881,8 +8879,8 @@ export type PostProcurementPurchaseOrdersByIdCancelResponses = {
     /**
      * Purchase order cancelled
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7904,15 +8902,11 @@ export type PostProcurementPurchaseOrdersByIdCloseErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdCloseError = PostProcurementPurchaseOrdersByIdCloseErrors[keyof PostProcurementPurchaseOrdersByIdCloseErrors];
@@ -7921,8 +8915,8 @@ export type PostProcurementPurchaseOrdersByIdCloseResponses = {
     /**
      * Purchase order closed
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7944,15 +8938,11 @@ export type PostProcurementPurchaseOrdersByIdIssueErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdIssueError = PostProcurementPurchaseOrdersByIdIssueErrors[keyof PostProcurementPurchaseOrdersByIdIssueErrors];
@@ -7961,8 +8951,8 @@ export type PostProcurementPurchaseOrdersByIdIssueResponses = {
     /**
      * Purchase order issued
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -7987,15 +8977,11 @@ export type PostProcurementPurchaseOrdersByIdLinesErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdLinesError = PostProcurementPurchaseOrdersByIdLinesErrors[keyof PostProcurementPurchaseOrdersByIdLinesErrors];
@@ -8004,8 +8990,8 @@ export type PostProcurementPurchaseOrdersByIdLinesResponses = {
     /**
      * Line item added successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -8031,15 +9017,11 @@ export type DeleteProcurementPurchaseOrdersByIdLinesByLineIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Line item not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementPurchaseOrdersByIdLinesByLineIdError = DeleteProcurementPurchaseOrdersByIdLinesByLineIdErrors[keyof DeleteProcurementPurchaseOrdersByIdLinesByLineIdErrors];
@@ -8048,8 +9030,8 @@ export type DeleteProcurementPurchaseOrdersByIdLinesByLineIdResponses = {
     /**
      * Line item deleted successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -8078,15 +9060,11 @@ export type PutProcurementPurchaseOrdersByIdLinesByLineIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Line item not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementPurchaseOrdersByIdLinesByLineIdError = PutProcurementPurchaseOrdersByIdLinesByLineIdErrors[keyof PutProcurementPurchaseOrdersByIdLinesByLineIdErrors];
@@ -8095,8 +9073,8 @@ export type PutProcurementPurchaseOrdersByIdLinesByLineIdResponses = {
     /**
      * Line item updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -8123,15 +9101,11 @@ export type PostProcurementPurchaseOrdersByIdRejectErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdRejectError = PostProcurementPurchaseOrdersByIdRejectErrors[keyof PostProcurementPurchaseOrdersByIdRejectErrors];
@@ -8140,8 +9114,8 @@ export type PostProcurementPurchaseOrdersByIdRejectResponses = {
     /**
      * Purchase order rejected
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -8163,15 +9137,11 @@ export type PostProcurementPurchaseOrdersByIdReopenErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdReopenError = PostProcurementPurchaseOrdersByIdReopenErrors[keyof PostProcurementPurchaseOrdersByIdReopenErrors];
@@ -8180,8 +9150,8 @@ export type PostProcurementPurchaseOrdersByIdReopenResponses = {
     /**
      * Purchase order reopened
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -8203,15 +9173,11 @@ export type PostProcurementPurchaseOrdersByIdSubmitErrors = {
     /**
      * Cannot submit purchase order
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdSubmitError = PostProcurementPurchaseOrdersByIdSubmitErrors[keyof PostProcurementPurchaseOrdersByIdSubmitErrors];
@@ -8220,8 +9186,8 @@ export type PostProcurementPurchaseOrdersByIdSubmitResponses = {
     /**
      * Purchase order submitted successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -8246,15 +9212,11 @@ export type PostProcurementPurchaseOrdersByIdUpdateReceiptErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Purchase order not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementPurchaseOrdersByIdUpdateReceiptError = PostProcurementPurchaseOrdersByIdUpdateReceiptErrors[keyof PostProcurementPurchaseOrdersByIdUpdateReceiptErrors];
@@ -8263,8 +9225,8 @@ export type PostProcurementPurchaseOrdersByIdUpdateReceiptResponses = {
     /**
      * Receipt quantities updated
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsPurchaseOrder;
     };
 };
 
@@ -8286,15 +9248,11 @@ export type GetProcurementPurchaseOrdersByPoIdGrnsErrors = {
     /**
      * Invalid purchase order ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementPurchaseOrdersByPoIdGrnsError = GetProcurementPurchaseOrdersByPoIdGrnsErrors[keyof GetProcurementPurchaseOrdersByPoIdGrnsErrors];
@@ -8303,8 +9261,8 @@ export type GetProcurementPurchaseOrdersByPoIdGrnsResponses = {
     /**
      * List of GRNs
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsGoodsReceiptNote>;
     };
 };
 
@@ -8366,12 +9324,21 @@ export type GetProcurementQuotationsData = {
     url: '/procurement/quotations';
 };
 
+export type GetProcurementQuotationsErrors = {
+    /**
+     * Internal server error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProcurementQuotationsError = GetProcurementQuotationsErrors[keyof GetProcurementQuotationsErrors];
+
 export type GetProcurementQuotationsResponses = {
     /**
      * Quotations list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsVendorQuotation>;
     };
 };
 
@@ -8391,15 +9358,15 @@ export type PostProcurementQuotationsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementQuotationsError = PostProcurementQuotationsErrors[keyof PostProcurementQuotationsErrors];
@@ -8408,8 +9375,8 @@ export type PostProcurementQuotationsResponses = {
     /**
      * Quotation created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8431,9 +9398,7 @@ export type GetProcurementQuotationsByNumberByQuotationNumberErrors = {
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementQuotationsByNumberByQuotationNumberError = GetProcurementQuotationsByNumberByQuotationNumberErrors[keyof GetProcurementQuotationsByNumberByQuotationNumberErrors];
@@ -8442,8 +9407,8 @@ export type GetProcurementQuotationsByNumberByQuotationNumberResponses = {
     /**
      * Quotation details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8465,9 +9430,11 @@ export type GetProcurementQuotationsCompareByRfqIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Internal server error
+     */
+    500: ResponseResponse;
 };
 
 export type GetProcurementQuotationsCompareByRfqIdError = GetProcurementQuotationsCompareByRfqIdErrors[keyof GetProcurementQuotationsCompareByRfqIdErrors];
@@ -8476,8 +9443,8 @@ export type GetProcurementQuotationsCompareByRfqIdResponses = {
     /**
      * Quotations comparison
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsVendorQuotation>;
     };
 };
 
@@ -8495,12 +9462,23 @@ export type GetProcurementQuotationsStatsData = {
     url: '/procurement/quotations/stats';
 };
 
+export type GetProcurementQuotationsStatsErrors = {
+    /**
+     * Internal server error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProcurementQuotationsStatsError = GetProcurementQuotationsStatsErrors[keyof GetProcurementQuotationsStatsErrors];
+
 export type GetProcurementQuotationsStatsResponses = {
     /**
      * Statistics
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -8522,15 +9500,11 @@ export type DeleteProcurementQuotationsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementQuotationsByIdError = DeleteProcurementQuotationsByIdErrors[keyof DeleteProcurementQuotationsByIdErrors];
@@ -8539,9 +9513,7 @@ export type DeleteProcurementQuotationsByIdResponses = {
     /**
      * Quotation deleted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProcurementQuotationsByIdResponse = DeleteProcurementQuotationsByIdResponses[keyof DeleteProcurementQuotationsByIdResponses];
@@ -8562,15 +9534,11 @@ export type GetProcurementQuotationsByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementQuotationsByIdError = GetProcurementQuotationsByIdErrors[keyof GetProcurementQuotationsByIdErrors];
@@ -8579,8 +9547,8 @@ export type GetProcurementQuotationsByIdResponses = {
     /**
      * Quotation details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8605,15 +9573,11 @@ export type PutProcurementQuotationsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementQuotationsByIdError = PutProcurementQuotationsByIdErrors[keyof PutProcurementQuotationsByIdErrors];
@@ -8622,8 +9586,8 @@ export type PutProcurementQuotationsByIdResponses = {
     /**
      * Quotation updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8650,15 +9614,15 @@ export type PostProcurementQuotationsByIdAcceptErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementQuotationsByIdAcceptError = PostProcurementQuotationsByIdAcceptErrors[keyof PostProcurementQuotationsByIdAcceptErrors];
@@ -8667,8 +9631,8 @@ export type PostProcurementQuotationsByIdAcceptResponses = {
     /**
      * Quotation accepted
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8695,15 +9659,11 @@ export type PostProcurementQuotationsByIdEvaluateErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementQuotationsByIdEvaluateError = PostProcurementQuotationsByIdEvaluateErrors[keyof PostProcurementQuotationsByIdEvaluateErrors];
@@ -8712,8 +9672,8 @@ export type PostProcurementQuotationsByIdEvaluateResponses = {
     /**
      * Quotation evaluated
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8738,15 +9698,11 @@ export type PostProcurementQuotationsByIdItemsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementQuotationsByIdItemsError = PostProcurementQuotationsByIdItemsErrors[keyof PostProcurementQuotationsByIdItemsErrors];
@@ -8755,8 +9711,8 @@ export type PostProcurementQuotationsByIdItemsResponses = {
     /**
      * Item added successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsQuotationItem;
     };
 };
 
@@ -8783,15 +9739,15 @@ export type PostProcurementQuotationsByIdRejectErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementQuotationsByIdRejectError = PostProcurementQuotationsByIdRejectErrors[keyof PostProcurementQuotationsByIdRejectErrors];
@@ -8800,8 +9756,8 @@ export type PostProcurementQuotationsByIdRejectResponses = {
     /**
      * Quotation rejected
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8828,15 +9784,15 @@ export type PostProcurementQuotationsByIdReviewErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementQuotationsByIdReviewError = PostProcurementQuotationsByIdReviewErrors[keyof PostProcurementQuotationsByIdReviewErrors];
@@ -8845,8 +9801,8 @@ export type PostProcurementQuotationsByIdReviewResponses = {
     /**
      * Quotation marked under review
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8868,15 +9824,11 @@ export type PostProcurementQuotationsByIdSubmitErrors = {
     /**
      * Cannot submit quotation
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Quotation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementQuotationsByIdSubmitError = PostProcurementQuotationsByIdSubmitErrors[keyof PostProcurementQuotationsByIdSubmitErrors];
@@ -8885,8 +9837,8 @@ export type PostProcurementQuotationsByIdSubmitResponses = {
     /**
      * Quotation submitted successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorQuotation;
     };
 };
 
@@ -8908,15 +9860,15 @@ export type DeleteProcurementRfqItemsByItemIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Audit trail protection
+     */
+    403: ResponseResponse;
     /**
      * Item not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementRfqItemsByItemIdError = DeleteProcurementRfqItemsByItemIdErrors[keyof DeleteProcurementRfqItemsByItemIdErrors];
@@ -8925,9 +9877,7 @@ export type DeleteProcurementRfqItemsByItemIdResponses = {
     /**
      * Item deleted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProcurementRfqItemsByItemIdResponse = DeleteProcurementRfqItemsByItemIdResponses[keyof DeleteProcurementRfqItemsByItemIdResponses];
@@ -8951,15 +9901,11 @@ export type PutProcurementRfqItemsByItemIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Item not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementRfqItemsByItemIdError = PutProcurementRfqItemsByItemIdErrors[keyof PutProcurementRfqItemsByItemIdErrors];
@@ -8968,8 +9914,8 @@ export type PutProcurementRfqItemsByItemIdResponses = {
     /**
      * Item updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfqItem;
     };
 };
 
@@ -9047,12 +9993,21 @@ export type GetProcurementRfqsData = {
     url: '/procurement/rfqs';
 };
 
+export type GetProcurementRfqsErrors = {
+    /**
+     * Internal server error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProcurementRfqsError = GetProcurementRfqsErrors[keyof GetProcurementRfqsErrors];
+
 export type GetProcurementRfqsResponses = {
     /**
      * RFQs list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsRfq>;
     };
 };
 
@@ -9072,15 +10027,15 @@ export type PostProcurementRfqsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementRfqsError = PostProcurementRfqsErrors[keyof PostProcurementRfqsErrors];
@@ -9089,8 +10044,8 @@ export type PostProcurementRfqsResponses = {
     /**
      * RFQ created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9112,9 +10067,7 @@ export type GetProcurementRfqsByNumberByRfqNumberErrors = {
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementRfqsByNumberByRfqNumberError = GetProcurementRfqsByNumberByRfqNumberErrors[keyof GetProcurementRfqsByNumberByRfqNumberErrors];
@@ -9123,8 +10076,8 @@ export type GetProcurementRfqsByNumberByRfqNumberResponses = {
     /**
      * RFQ details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9137,12 +10090,23 @@ export type GetProcurementRfqsDashboardStatsData = {
     url: '/procurement/rfqs/dashboard/stats';
 };
 
+export type GetProcurementRfqsDashboardStatsErrors = {
+    /**
+     * Internal server error
+     */
+    500: ResponseResponse;
+};
+
+export type GetProcurementRfqsDashboardStatsError = GetProcurementRfqsDashboardStatsErrors[keyof GetProcurementRfqsDashboardStatsErrors];
+
 export type GetProcurementRfqsDashboardStatsResponses = {
     /**
      * Dashboard statistics
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -9164,15 +10128,11 @@ export type DeleteProcurementRfqsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementRfqsByIdError = DeleteProcurementRfqsByIdErrors[keyof DeleteProcurementRfqsByIdErrors];
@@ -9181,9 +10141,7 @@ export type DeleteProcurementRfqsByIdResponses = {
     /**
      * RFQ deleted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProcurementRfqsByIdResponse = DeleteProcurementRfqsByIdResponses[keyof DeleteProcurementRfqsByIdResponses];
@@ -9204,15 +10162,11 @@ export type GetProcurementRfqsByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementRfqsByIdError = GetProcurementRfqsByIdErrors[keyof GetProcurementRfqsByIdErrors];
@@ -9221,8 +10175,8 @@ export type GetProcurementRfqsByIdResponses = {
     /**
      * RFQ details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9247,15 +10201,11 @@ export type PutProcurementRfqsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementRfqsByIdError = PutProcurementRfqsByIdErrors[keyof PutProcurementRfqsByIdErrors];
@@ -9264,8 +10214,8 @@ export type PutProcurementRfqsByIdResponses = {
     /**
      * RFQ updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9292,15 +10242,11 @@ export type PostProcurementRfqsByIdAwardErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdAwardError = PostProcurementRfqsByIdAwardErrors[keyof PostProcurementRfqsByIdAwardErrors];
@@ -9309,8 +10255,8 @@ export type PostProcurementRfqsByIdAwardResponses = {
     /**
      * RFQ awarded
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9337,15 +10283,15 @@ export type PostProcurementRfqsByIdCancelErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdCancelError = PostProcurementRfqsByIdCancelErrors[keyof PostProcurementRfqsByIdCancelErrors];
@@ -9354,8 +10300,8 @@ export type PostProcurementRfqsByIdCancelResponses = {
     /**
      * RFQ cancelled
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9382,15 +10328,15 @@ export type PostProcurementRfqsByIdCloseErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdCloseError = PostProcurementRfqsByIdCloseErrors[keyof PostProcurementRfqsByIdCloseErrors];
@@ -9399,8 +10345,8 @@ export type PostProcurementRfqsByIdCloseResponses = {
     /**
      * RFQ closed
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9427,15 +10373,15 @@ export type PostProcurementRfqsByIdCompleteEvaluationErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdCompleteEvaluationError = PostProcurementRfqsByIdCompleteEvaluationErrors[keyof PostProcurementRfqsByIdCompleteEvaluationErrors];
@@ -9444,8 +10390,8 @@ export type PostProcurementRfqsByIdCompleteEvaluationResponses = {
     /**
      * Evaluation completed
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9472,15 +10418,15 @@ export type PostProcurementRfqsByIdEvaluateErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdEvaluateError = PostProcurementRfqsByIdEvaluateErrors[keyof PostProcurementRfqsByIdEvaluateErrors];
@@ -9489,8 +10435,8 @@ export type PostProcurementRfqsByIdEvaluateResponses = {
     /**
      * Evaluation started
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9515,15 +10461,11 @@ export type PostProcurementRfqsByIdItemsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdItemsError = PostProcurementRfqsByIdItemsErrors[keyof PostProcurementRfqsByIdItemsErrors];
@@ -9532,8 +10474,8 @@ export type PostProcurementRfqsByIdItemsResponses = {
     /**
      * Item added successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsRfqItem;
     };
 };
 
@@ -9555,15 +10497,11 @@ export type PostProcurementRfqsByIdPublishErrors = {
     /**
      * Cannot publish RFQ
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdPublishError = PostProcurementRfqsByIdPublishErrors[keyof PostProcurementRfqsByIdPublishErrors];
@@ -9572,8 +10510,8 @@ export type PostProcurementRfqsByIdPublishResponses = {
     /**
      * RFQ published successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9595,15 +10533,11 @@ export type PostProcurementRfqsByIdQuotationsReceivedErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * RFQ not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PostProcurementRfqsByIdQuotationsReceivedError = PostProcurementRfqsByIdQuotationsReceivedErrors[keyof PostProcurementRfqsByIdQuotationsReceivedErrors];
@@ -9612,8 +10546,8 @@ export type PostProcurementRfqsByIdQuotationsReceivedResponses = {
     /**
      * Status updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsRfq;
     };
 };
 
@@ -9659,9 +10593,7 @@ export type GetProcurementVendorsErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsError = GetProcurementVendorsErrors[keyof GetProcurementVendorsErrors];
@@ -9670,8 +10602,8 @@ export type GetProcurementVendorsResponses = {
     /**
      * Vendor list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsVendor>;
     };
 };
 
@@ -9691,15 +10623,11 @@ export type PostProcurementVendorsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsError = PostProcurementVendorsErrors[keyof PostProcurementVendorsErrors];
@@ -9708,8 +10636,8 @@ export type PostProcurementVendorsResponses = {
     /**
      * Vendor created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsVendor;
     };
 };
 
@@ -9726,9 +10654,7 @@ export type GetProcurementVendorsActiveErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsActiveError = GetProcurementVendorsActiveErrors[keyof GetProcurementVendorsActiveErrors];
@@ -9737,8 +10663,8 @@ export type GetProcurementVendorsActiveResponses = {
     /**
      * Active vendors list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsVendor>;
     };
 };
 
@@ -9755,9 +10681,7 @@ export type GetProcurementVendorsAnalyticsComplianceErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsAnalyticsComplianceError = GetProcurementVendorsAnalyticsComplianceErrors[keyof GetProcurementVendorsAnalyticsComplianceErrors];
@@ -9766,8 +10690,8 @@ export type GetProcurementVendorsAnalyticsComplianceResponses = {
     /**
      * Compliance report
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesVendorComplianceReport;
     };
 };
 
@@ -9789,9 +10713,7 @@ export type GetProcurementVendorsAnalyticsTopSpendErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsAnalyticsTopSpendError = GetProcurementVendorsAnalyticsTopSpendErrors[keyof GetProcurementVendorsAnalyticsTopSpendErrors];
@@ -9800,8 +10722,8 @@ export type GetProcurementVendorsAnalyticsTopSpendResponses = {
     /**
      * Top vendors list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsVendor>;
     };
 };
 
@@ -9823,9 +10745,7 @@ export type GetProcurementVendorsCodeByCodeErrors = {
     /**
      * Vendor not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementVendorsCodeByCodeError = GetProcurementVendorsCodeByCodeErrors[keyof GetProcurementVendorsCodeByCodeErrors];
@@ -9834,8 +10754,8 @@ export type GetProcurementVendorsCodeByCodeResponses = {
     /**
      * Vendor details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendor;
     };
 };
 
@@ -9852,9 +10772,7 @@ export type GetProcurementVendorsDashboardErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsDashboardError = GetProcurementVendorsDashboardErrors[keyof GetProcurementVendorsDashboardErrors];
@@ -9863,8 +10781,8 @@ export type GetProcurementVendorsDashboardResponses = {
     /**
      * Dashboard data
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesVendorDashboardData;
     };
 };
 
@@ -9881,9 +10799,7 @@ export type GetProcurementVendorsPreferredErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsPreferredError = GetProcurementVendorsPreferredErrors[keyof GetProcurementVendorsPreferredErrors];
@@ -9892,8 +10808,8 @@ export type GetProcurementVendorsPreferredResponses = {
     /**
      * Preferred vendors list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsVendor>;
     };
 };
 
@@ -9910,9 +10826,7 @@ export type GetProcurementVendorsReviewNeededErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsReviewNeededError = GetProcurementVendorsReviewNeededErrors[keyof GetProcurementVendorsReviewNeededErrors];
@@ -9921,8 +10835,8 @@ export type GetProcurementVendorsReviewNeededResponses = {
     /**
      * Vendors needing review
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsVendor>;
     };
 };
 
@@ -9944,15 +10858,11 @@ export type DeleteProcurementVendorsByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Vendor not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProcurementVendorsByIdError = DeleteProcurementVendorsByIdErrors[keyof DeleteProcurementVendorsByIdErrors];
@@ -9961,9 +10871,7 @@ export type DeleteProcurementVendorsByIdResponses = {
     /**
      * Vendor deleted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProcurementVendorsByIdResponse = DeleteProcurementVendorsByIdResponses[keyof DeleteProcurementVendorsByIdResponses];
@@ -9984,15 +10892,11 @@ export type GetProcurementVendorsByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Vendor not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementVendorsByIdError = GetProcurementVendorsByIdErrors[keyof GetProcurementVendorsByIdErrors];
@@ -10001,8 +10905,8 @@ export type GetProcurementVendorsByIdResponses = {
     /**
      * Vendor details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendor;
     };
 };
 
@@ -10027,15 +10931,11 @@ export type PutProcurementVendorsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Vendor not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementVendorsByIdError = PutProcurementVendorsByIdErrors[keyof PutProcurementVendorsByIdErrors];
@@ -10044,8 +10944,8 @@ export type PutProcurementVendorsByIdResponses = {
     /**
      * Vendor updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendor;
     };
 };
 
@@ -10067,15 +10967,11 @@ export type PostProcurementVendorsByIdActivateErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdActivateError = PostProcurementVendorsByIdActivateErrors[keyof PostProcurementVendorsByIdActivateErrors];
@@ -10084,9 +10980,7 @@ export type PostProcurementVendorsByIdActivateResponses = {
     /**
      * Vendor activated successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdActivateResponse = PostProcurementVendorsByIdActivateResponses[keyof PostProcurementVendorsByIdActivateResponses];
@@ -10112,15 +11006,15 @@ export type PostProcurementVendorsByIdBlacklistErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
+    /**
+     * Unauthorized
+     */
+    401: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdBlacklistError = PostProcurementVendorsByIdBlacklistErrors[keyof PostProcurementVendorsByIdBlacklistErrors];
@@ -10129,9 +11023,7 @@ export type PostProcurementVendorsByIdBlacklistResponses = {
     /**
      * Vendor blacklisted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdBlacklistResponse = PostProcurementVendorsByIdBlacklistResponses[keyof PostProcurementVendorsByIdBlacklistResponses];
@@ -10157,15 +11049,11 @@ export type PostProcurementVendorsByIdDeactivateErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdDeactivateError = PostProcurementVendorsByIdDeactivateErrors[keyof PostProcurementVendorsByIdDeactivateErrors];
@@ -10174,9 +11062,7 @@ export type PostProcurementVendorsByIdDeactivateResponses = {
     /**
      * Vendor deactivated successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdDeactivateResponse = PostProcurementVendorsByIdDeactivateResponses[keyof PostProcurementVendorsByIdDeactivateResponses];
@@ -10197,15 +11083,11 @@ export type GetProcurementVendorsByIdPerformanceErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Performance record not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementVendorsByIdPerformanceError = GetProcurementVendorsByIdPerformanceErrors[keyof GetProcurementVendorsByIdPerformanceErrors];
@@ -10214,8 +11096,8 @@ export type GetProcurementVendorsByIdPerformanceResponses = {
     /**
      * Performance metrics
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorPerformance;
     };
 };
 
@@ -10242,15 +11124,11 @@ export type PostProcurementVendorsByIdPerformanceDeliveryErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdPerformanceDeliveryError = PostProcurementVendorsByIdPerformanceDeliveryErrors[keyof PostProcurementVendorsByIdPerformanceDeliveryErrors];
@@ -10259,9 +11137,7 @@ export type PostProcurementVendorsByIdPerformanceDeliveryResponses = {
     /**
      * Performance updated successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdPerformanceDeliveryResponse = PostProcurementVendorsByIdPerformanceDeliveryResponses[keyof PostProcurementVendorsByIdPerformanceDeliveryResponses];
@@ -10287,15 +11163,11 @@ export type PostProcurementVendorsByIdPerformanceQualityErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdPerformanceQualityError = PostProcurementVendorsByIdPerformanceQualityErrors[keyof PostProcurementVendorsByIdPerformanceQualityErrors];
@@ -10304,9 +11176,7 @@ export type PostProcurementVendorsByIdPerformanceQualityResponses = {
     /**
      * Performance updated successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdPerformanceQualityResponse = PostProcurementVendorsByIdPerformanceQualityResponses[keyof PostProcurementVendorsByIdPerformanceQualityResponses];
@@ -10332,15 +11202,11 @@ export type GetProcurementVendorsByIdProductsErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProcurementVendorsByIdProductsError = GetProcurementVendorsByIdProductsErrors[keyof GetProcurementVendorsByIdProductsErrors];
@@ -10349,8 +11215,8 @@ export type GetProcurementVendorsByIdProductsResponses = {
     /**
      * Products list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsVendorProduct>;
     };
 };
 
@@ -10375,15 +11241,11 @@ export type PostProcurementVendorsByIdProductsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdProductsError = PostProcurementVendorsByIdProductsErrors[keyof PostProcurementVendorsByIdProductsErrors];
@@ -10392,8 +11254,8 @@ export type PostProcurementVendorsByIdProductsResponses = {
     /**
      * Product added successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsVendorProduct;
     };
 };
 
@@ -10418,15 +11280,11 @@ export type PostProcurementVendorsByIdProductsBulkErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdProductsBulkError = PostProcurementVendorsByIdProductsBulkErrors[keyof PostProcurementVendorsByIdProductsBulkErrors];
@@ -10435,8 +11293,8 @@ export type PostProcurementVendorsByIdProductsBulkResponses = {
     /**
      * Products added successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: Array<ModelsVendorProduct>;
     };
 };
 
@@ -10462,15 +11320,11 @@ export type GetProcurementVendorsByIdProductsByProductIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Product not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProcurementVendorsByIdProductsByProductIdError = GetProcurementVendorsByIdProductsByProductIdErrors[keyof GetProcurementVendorsByIdProductsByProductIdErrors];
@@ -10479,8 +11333,8 @@ export type GetProcurementVendorsByIdProductsByProductIdResponses = {
     /**
      * Product details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorProduct;
     };
 };
 
@@ -10509,15 +11363,11 @@ export type PutProcurementVendorsByIdProductsByProductIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Product not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProcurementVendorsByIdProductsByProductIdError = PutProcurementVendorsByIdProductsByProductIdErrors[keyof PutProcurementVendorsByIdProductsByProductIdErrors];
@@ -10526,8 +11376,8 @@ export type PutProcurementVendorsByIdProductsByProductIdResponses = {
     /**
      * Product updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsVendorProduct;
     };
 };
 
@@ -10554,15 +11404,11 @@ export type PostProcurementVendorsByIdRemoveBlacklistErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdRemoveBlacklistError = PostProcurementVendorsByIdRemoveBlacklistErrors[keyof PostProcurementVendorsByIdRemoveBlacklistErrors];
@@ -10571,9 +11417,7 @@ export type PostProcurementVendorsByIdRemoveBlacklistResponses = {
     /**
      * Vendor removed from blacklist successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProcurementVendorsByIdRemoveBlacklistResponse = PostProcurementVendorsByIdRemoveBlacklistResponses[keyof PostProcurementVendorsByIdRemoveBlacklistResponses];
@@ -10635,8 +11479,8 @@ export type GetProductionAnalyticsDashboardResponses = {
     /**
      * Production dashboard data
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesProductionDashboard;
     };
 };
 
@@ -10699,8 +11543,8 @@ export type GetProductionAnalyticsMaterialVarianceResponses = {
     /**
      * Material variance report data
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesMaterialVarianceReport;
     };
 };
 
@@ -10763,8 +11607,8 @@ export type GetProductionAnalyticsOeeResponses = {
     /**
      * OEE metrics data
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesOeeMetrics;
     };
 };
 
@@ -10827,8 +11671,8 @@ export type GetProductionAnalyticsScrapResponses = {
     /**
      * Scrap analysis data
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesScrapAnalysis;
     };
 };
 
@@ -10866,9 +11710,7 @@ export type GetProductionArtifactMastersErrors = {
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionArtifactMastersError = GetProductionArtifactMastersErrors[keyof GetProductionArtifactMastersErrors];
@@ -10877,8 +11719,8 @@ export type GetProductionArtifactMastersResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsArtifactMaster>;
     };
 };
 
@@ -10898,21 +11740,15 @@ export type PostProductionArtifactMastersErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Conflict
      */
-    409: {
-        [key: string]: unknown;
-    };
+    409: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionArtifactMastersError = PostProductionArtifactMastersErrors[keyof PostProductionArtifactMastersErrors];
@@ -10921,7 +11757,9 @@ export type PostProductionArtifactMastersResponses = {
     /**
      * Created
      */
-    201: ModelsArtifactMaster;
+    201: ResponseResponse & {
+        data?: ModelsArtifactMaster;
+    };
 };
 
 export type PostProductionArtifactMastersResponse = PostProductionArtifactMastersResponses[keyof PostProductionArtifactMastersResponses];
@@ -10942,21 +11780,15 @@ export type GetProductionArtifactMastersByIdErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionArtifactMastersByIdError = GetProductionArtifactMastersByIdErrors[keyof GetProductionArtifactMastersByIdErrors];
@@ -10965,7 +11797,9 @@ export type GetProductionArtifactMastersByIdResponses = {
     /**
      * OK
      */
-    200: ModelsArtifactMaster;
+    200: ResponseResponse & {
+        data?: ModelsArtifactMaster;
+    };
 };
 
 export type GetProductionArtifactMastersByIdResponse = GetProductionArtifactMastersByIdResponses[keyof GetProductionArtifactMastersByIdResponses];
@@ -10989,27 +11823,19 @@ export type PutProductionArtifactMastersByIdErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Conflict
      */
-    409: {
-        [key: string]: unknown;
-    };
+    409: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PutProductionArtifactMastersByIdError = PutProductionArtifactMastersByIdErrors[keyof PutProductionArtifactMastersByIdErrors];
@@ -11018,7 +11844,9 @@ export type PutProductionArtifactMastersByIdResponses = {
     /**
      * OK
      */
-    200: ModelsArtifactMaster;
+    200: ResponseResponse & {
+        data?: ModelsArtifactMaster;
+    };
 };
 
 export type PutProductionArtifactMastersByIdResponse = PutProductionArtifactMastersByIdResponses[keyof PutProductionArtifactMastersByIdResponses];
@@ -11039,21 +11867,15 @@ export type PostProductionArtifactMastersByIdArchiveErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionArtifactMastersByIdArchiveError = PostProductionArtifactMastersByIdArchiveErrors[keyof PostProductionArtifactMastersByIdArchiveErrors];
@@ -11062,9 +11884,7 @@ export type PostProductionArtifactMastersByIdArchiveResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionArtifactMastersByIdArchiveResponse = PostProductionArtifactMastersByIdArchiveResponses[keyof PostProductionArtifactMastersByIdArchiveResponses];
@@ -11088,21 +11908,15 @@ export type PostProductionArtifactMastersByIdCapacityErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionArtifactMastersByIdCapacityError = PostProductionArtifactMastersByIdCapacityErrors[keyof PostProductionArtifactMastersByIdCapacityErrors];
@@ -11111,7 +11925,9 @@ export type PostProductionArtifactMastersByIdCapacityResponses = {
     /**
      * OK
      */
-    200: ServicesProductionCapacity;
+    200: ResponseResponse & {
+        data?: ServicesProductionCapacity;
+    };
 };
 
 export type PostProductionArtifactMastersByIdCapacityResponse = PostProductionArtifactMastersByIdCapacityResponses[keyof PostProductionArtifactMastersByIdCapacityResponses];
@@ -11132,21 +11948,15 @@ export type GetProductionArtifactMastersByIdMoldsErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionArtifactMastersByIdMoldsError = GetProductionArtifactMastersByIdMoldsErrors[keyof GetProductionArtifactMastersByIdMoldsErrors];
@@ -11155,8 +11965,8 @@ export type GetProductionArtifactMastersByIdMoldsResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsProductionMold>;
     };
 };
 
@@ -11757,9 +12567,7 @@ export type GetProductionCostAnalysisByArtifactErrors = {
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionCostAnalysisByArtifactError = GetProductionCostAnalysisByArtifactErrors[keyof GetProductionCostAnalysisByArtifactErrors];
@@ -11768,8 +12576,10 @@ export type GetProductionCostAnalysisByArtifactResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<{
+            [key: string]: unknown;
+        }>;
     };
 };
 
@@ -11786,9 +12596,7 @@ export type GetProductionCostAnalysisMoldUtilizationErrors = {
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionCostAnalysisMoldUtilizationError = GetProductionCostAnalysisMoldUtilizationErrors[keyof GetProductionCostAnalysisMoldUtilizationErrors];
@@ -11797,8 +12605,10 @@ export type GetProductionCostAnalysisMoldUtilizationResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<{
+            [key: string]: unknown;
+        }>;
     };
 };
 
@@ -11815,9 +12625,7 @@ export type GetProductionCostAnalysisStrandedCapacityErrors = {
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionCostAnalysisStrandedCapacityError = GetProductionCostAnalysisStrandedCapacityErrors[keyof GetProductionCostAnalysisStrandedCapacityErrors];
@@ -11826,8 +12634,10 @@ export type GetProductionCostAnalysisStrandedCapacityResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<{
+            [key: string]: unknown;
+        }>;
     };
 };
 
@@ -11875,21 +12685,19 @@ export type GetProductionDowntimeData = {
 
 export type GetProductionDowntimeErrors = {
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionDowntimeError = GetProductionDowntimeErrors[keyof GetProductionDowntimeErrors];
 
 export type GetProductionDowntimeResponses = {
     /**
-     * Downtime list
+     * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsEquipmentDowntimeLog>;
     };
 };
 
@@ -11904,21 +12712,19 @@ export type GetProductionDowntimeActiveData = {
 
 export type GetProductionDowntimeActiveErrors = {
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionDowntimeActiveError = GetProductionDowntimeActiveErrors[keyof GetProductionDowntimeActiveErrors];
 
 export type GetProductionDowntimeActiveResponses = {
     /**
-     * Active downtime list
+     * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsEquipmentDowntimeLog>;
     };
 };
 
@@ -11942,27 +12748,23 @@ export type GetProductionDowntimeByReasonData = {
 
 export type GetProductionDowntimeByReasonErrors = {
     /**
-     * Invalid request
+     * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionDowntimeByReasonError = GetProductionDowntimeByReasonErrors[keyof GetProductionDowntimeByReasonErrors];
 
 export type GetProductionDowntimeByReasonResponses = {
     /**
-     * Downtime by reason summary
+     * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ServicesDowntimeReasonSummary>;
     };
 };
 
@@ -11986,21 +12788,19 @@ export type GetProductionDowntimeRecurringIssuesData = {
 
 export type GetProductionDowntimeRecurringIssuesErrors = {
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionDowntimeRecurringIssuesError = GetProductionDowntimeRecurringIssuesErrors[keyof GetProductionDowntimeRecurringIssuesErrors];
 
 export type GetProductionDowntimeRecurringIssuesResponses = {
     /**
-     * Recurring issues list
+     * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ServicesRecurringIssue>;
     };
 };
 
@@ -12028,26 +12828,24 @@ export type GetProductionDowntimeStatisticsData = {
 
 export type GetProductionDowntimeStatisticsErrors = {
     /**
-     * Invalid request
+     * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionDowntimeStatisticsError = GetProductionDowntimeStatisticsErrors[keyof GetProductionDowntimeStatisticsErrors];
 
 export type GetProductionDowntimeStatisticsResponses = {
     /**
-     * Downtime statistics
+     * OK
      */
-    200: ServicesDowntimeStatistics;
+    200: ResponseResponse & {
+        data?: ServicesDowntimeStatistics;
+    };
 };
 
 export type GetProductionDowntimeStatisticsResponse = GetProductionDowntimeStatisticsResponses[keyof GetProductionDowntimeStatisticsResponses];
@@ -12066,32 +12864,28 @@ export type GetProductionDowntimeByIdData = {
 
 export type GetProductionDowntimeByIdErrors = {
     /**
-     * Invalid ID
+     * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
-     * Downtime not found
+     * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionDowntimeByIdError = GetProductionDowntimeByIdErrors[keyof GetProductionDowntimeByIdErrors];
 
 export type GetProductionDowntimeByIdResponses = {
     /**
-     * Downtime details
+     * OK
      */
-    200: ModelsEquipmentDowntimeLog;
+    200: ResponseResponse & {
+        data?: ModelsEquipmentDowntimeLog;
+    };
 };
 
 export type GetProductionDowntimeByIdResponse = GetProductionDowntimeByIdResponses[keyof GetProductionDowntimeByIdResponses];
@@ -12110,32 +12904,28 @@ export type GetProductionDowntimeByIdImpactData = {
 
 export type GetProductionDowntimeByIdImpactErrors = {
     /**
-     * Invalid ID
+     * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
-     * Downtime not found
+     * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionDowntimeByIdImpactError = GetProductionDowntimeByIdImpactErrors[keyof GetProductionDowntimeByIdImpactErrors];
 
 export type GetProductionDowntimeByIdImpactResponses = {
     /**
-     * Production impact analysis
+     * OK
      */
-    200: ServicesProductionImpact;
+    200: ResponseResponse & {
+        data?: ServicesProductionImpact;
+    };
 };
 
 export type GetProductionDowntimeByIdImpactResponse = GetProductionDowntimeByIdImpactResponses[keyof GetProductionDowntimeByIdImpactResponses];
@@ -12157,34 +12947,26 @@ export type PostProductionDowntimeByIdResolveData = {
 
 export type PostProductionDowntimeByIdResolveErrors = {
     /**
-     * Invalid request
+     * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
-     * Downtime not found
+     * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionDowntimeByIdResolveError = PostProductionDowntimeByIdResolveErrors[keyof PostProductionDowntimeByIdResolveErrors];
 
 export type PostProductionDowntimeByIdResolveResponses = {
     /**
-     * Downtime resolved
+     * OK
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionDowntimeByIdResolveResponse = PostProductionDowntimeByIdResolveResponses[keyof PostProductionDowntimeByIdResolveResponses];
@@ -12229,9 +13011,7 @@ export type GetProductionEquipmentErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionEquipmentError = GetProductionEquipmentErrors[keyof GetProductionEquipmentErrors];
@@ -12240,8 +13020,8 @@ export type GetProductionEquipmentResponses = {
     /**
      * Equipment list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsEquipment>;
     };
 };
 
@@ -12261,15 +13041,11 @@ export type PostProductionEquipmentErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionEquipmentError = PostProductionEquipmentErrors[keyof PostProductionEquipmentErrors];
@@ -12278,8 +13054,8 @@ export type PostProductionEquipmentResponses = {
     /**
      * Equipment created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsEquipment;
     };
 };
 
@@ -12313,9 +13089,7 @@ export type GetProductionEquipmentAvailableErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
 };
 
 export type GetProductionEquipmentAvailableError = GetProductionEquipmentAvailableErrors[keyof GetProductionEquipmentAvailableErrors];
@@ -12324,8 +13098,8 @@ export type GetProductionEquipmentAvailableResponses = {
     /**
      * Available equipment list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsEquipment>;
     };
 };
 
@@ -12355,15 +13129,11 @@ export type GetProductionEquipmentAvailableForSlotErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionEquipmentAvailableForSlotError = GetProductionEquipmentAvailableForSlotErrors[keyof GetProductionEquipmentAvailableForSlotErrors];
@@ -12372,8 +13142,8 @@ export type GetProductionEquipmentAvailableForSlotResponses = {
     /**
      * Available equipment list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsEquipment>;
     };
 };
 
@@ -12390,9 +13160,7 @@ export type GetProductionEquipmentDashboardErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionEquipmentDashboardError = GetProductionEquipmentDashboardErrors[keyof GetProductionEquipmentDashboardErrors];
@@ -12401,8 +13169,8 @@ export type GetProductionEquipmentDashboardResponses = {
     /**
      * Dashboard data
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesEquipmentDashboardData;
     };
 };
 
@@ -12424,15 +13192,11 @@ export type DeleteProductionEquipmentByIdErrors = {
     /**
      * Invalid ID or equipment in use
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Equipment not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type DeleteProductionEquipmentByIdError = DeleteProductionEquipmentByIdErrors[keyof DeleteProductionEquipmentByIdErrors];
@@ -12441,9 +13205,7 @@ export type DeleteProductionEquipmentByIdResponses = {
     /**
      * Equipment deleted successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProductionEquipmentByIdResponse = DeleteProductionEquipmentByIdResponses[keyof DeleteProductionEquipmentByIdResponses];
@@ -12464,15 +13226,11 @@ export type GetProductionEquipmentByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Equipment not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type GetProductionEquipmentByIdError = GetProductionEquipmentByIdErrors[keyof GetProductionEquipmentByIdErrors];
@@ -12481,8 +13239,8 @@ export type GetProductionEquipmentByIdResponses = {
     /**
      * Equipment details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsEquipment;
     };
 };
 
@@ -12507,15 +13265,11 @@ export type PutProductionEquipmentByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Equipment not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
 };
 
 export type PutProductionEquipmentByIdError = PutProductionEquipmentByIdErrors[keyof PutProductionEquipmentByIdErrors];
@@ -12524,8 +13278,8 @@ export type PutProductionEquipmentByIdResponses = {
     /**
      * Equipment updated successfully
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsEquipment;
     };
 };
 
@@ -12556,9 +13310,7 @@ export type GetProductionEquipmentByIdAvailabilityErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
 };
 
 export type GetProductionEquipmentByIdAvailabilityError = GetProductionEquipmentByIdAvailabilityErrors[keyof GetProductionEquipmentByIdAvailabilityErrors];
@@ -12567,8 +13319,10 @@ export type GetProductionEquipmentByIdAvailabilityResponses = {
     /**
      * Availability status
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -12591,27 +13345,23 @@ export type PostProductionEquipmentByIdDowntimeData = {
 
 export type PostProductionEquipmentByIdDowntimeErrors = {
     /**
-     * Invalid request
+     * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
-     * Internal server error
+     * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionEquipmentByIdDowntimeError = PostProductionEquipmentByIdDowntimeErrors[keyof PostProductionEquipmentByIdDowntimeErrors];
 
 export type PostProductionEquipmentByIdDowntimeResponses = {
     /**
-     * Downtime logged
+     * Created
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsEquipmentDowntimeLog;
     };
 };
 
@@ -12646,21 +13396,15 @@ export type GetProductionEquipmentByIdFindSlotErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * No available slot found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionEquipmentByIdFindSlotError = GetProductionEquipmentByIdFindSlotErrors[keyof GetProductionEquipmentByIdFindSlotErrors];
@@ -12669,7 +13413,9 @@ export type GetProductionEquipmentByIdFindSlotResponses = {
     /**
      * Available slot
      */
-    200: ServicesTimeSlot;
+    200: ResponseResponse & {
+        data?: ServicesTimeSlot;
+    };
 };
 
 export type GetProductionEquipmentByIdFindSlotResponse = GetProductionEquipmentByIdFindSlotResponses[keyof GetProductionEquipmentByIdFindSlotResponses];
@@ -12693,15 +13439,11 @@ export type PostProductionEquipmentByIdMaintenanceErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionEquipmentByIdMaintenanceError = PostProductionEquipmentByIdMaintenanceErrors[keyof PostProductionEquipmentByIdMaintenanceErrors];
@@ -12710,8 +13452,8 @@ export type PostProductionEquipmentByIdMaintenanceResponses = {
     /**
      * Maintenance scheduled
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsEquipmentMaintenanceLog;
     };
 };
 
@@ -12736,21 +13478,15 @@ export type PostProductionEquipmentByIdReservationsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Reservation conflict
      */
-    409: {
-        [key: string]: unknown;
-    };
+    409: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionEquipmentByIdReservationsError = PostProductionEquipmentByIdReservationsErrors[keyof PostProductionEquipmentByIdReservationsErrors];
@@ -12759,8 +13495,8 @@ export type PostProductionEquipmentByIdReservationsResponses = {
     /**
      * Reservation created
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsEquipmentReservation;
     };
 };
 
@@ -12791,15 +13527,11 @@ export type GetProductionEquipmentByIdScheduleErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionEquipmentByIdScheduleError = GetProductionEquipmentByIdScheduleErrors[keyof GetProductionEquipmentByIdScheduleErrors];
@@ -12808,7 +13540,9 @@ export type GetProductionEquipmentByIdScheduleResponses = {
     /**
      * Equipment schedule
      */
-    200: ServicesEquipmentSchedule;
+    200: ResponseResponse & {
+        data?: ServicesEquipmentSchedule;
+    };
 };
 
 export type GetProductionEquipmentByIdScheduleResponse = GetProductionEquipmentByIdScheduleResponses[keyof GetProductionEquipmentByIdScheduleResponses];
@@ -12838,9 +13572,7 @@ export type GetProductionEquipmentByIdUsageHistoryErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
 };
 
 export type GetProductionEquipmentByIdUsageHistoryError = GetProductionEquipmentByIdUsageHistoryErrors[keyof GetProductionEquipmentByIdUsageHistoryErrors];
@@ -12849,8 +13581,8 @@ export type GetProductionEquipmentByIdUsageHistoryResponses = {
     /**
      * Usage history
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsEquipmentUsageLog>;
     };
 };
 
@@ -12881,9 +13613,7 @@ export type GetProductionEquipmentByIdUtilizationErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
 };
 
 export type GetProductionEquipmentByIdUtilizationError = GetProductionEquipmentByIdUtilizationErrors[keyof GetProductionEquipmentByIdUtilizationErrors];
@@ -12892,8 +13622,8 @@ export type GetProductionEquipmentByIdUtilizationResponses = {
     /**
      * Utilization report
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesEquipmentUtilizationReport;
     };
 };
 
@@ -12945,11 +13675,13 @@ export type GetProductionMaintenanceData = {
 
 export type GetProductionMaintenanceErrors = {
     /**
+     * Invalid request
+     */
+    400: ResponseResponse;
+    /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMaintenanceError = GetProductionMaintenanceErrors[keyof GetProductionMaintenanceErrors];
@@ -12958,8 +13690,8 @@ export type GetProductionMaintenanceResponses = {
     /**
      * Maintenance list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsEquipmentMaintenanceLog>;
     };
 };
 
@@ -12976,9 +13708,7 @@ export type GetProductionMaintenanceActiveErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMaintenanceActiveError = GetProductionMaintenanceActiveErrors[keyof GetProductionMaintenanceActiveErrors];
@@ -12987,8 +13717,10 @@ export type GetProductionMaintenanceActiveResponses = {
     /**
      * Active maintenance list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -13014,15 +13746,11 @@ export type GetProductionMaintenanceCostsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMaintenanceCostsError = GetProductionMaintenanceCostsErrors[keyof GetProductionMaintenanceCostsErrors];
@@ -13031,8 +13759,10 @@ export type GetProductionMaintenanceCostsResponses = {
     /**
      * Maintenance costs by equipment
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -13049,9 +13779,7 @@ export type GetProductionMaintenanceOverdueErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMaintenanceOverdueError = GetProductionMaintenanceOverdueErrors[keyof GetProductionMaintenanceOverdueErrors];
@@ -13060,8 +13788,8 @@ export type GetProductionMaintenanceOverdueResponses = {
     /**
      * Overdue maintenance list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsEquipmentMaintenanceLog>;
     };
 };
 
@@ -13091,15 +13819,11 @@ export type GetProductionMaintenanceStatisticsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMaintenanceStatisticsError = GetProductionMaintenanceStatisticsErrors[keyof GetProductionMaintenanceStatisticsErrors];
@@ -13108,7 +13832,9 @@ export type GetProductionMaintenanceStatisticsResponses = {
     /**
      * Maintenance statistics
      */
-    200: ServicesMaintenanceStatistics;
+    200: ResponseResponse & {
+        data?: ServicesMaintenanceStatistics;
+    };
 };
 
 export type GetProductionMaintenanceStatisticsResponse = GetProductionMaintenanceStatisticsResponses[keyof GetProductionMaintenanceStatisticsResponses];
@@ -13129,9 +13855,7 @@ export type GetProductionMaintenanceUpcomingErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMaintenanceUpcomingError = GetProductionMaintenanceUpcomingErrors[keyof GetProductionMaintenanceUpcomingErrors];
@@ -13140,8 +13864,10 @@ export type GetProductionMaintenanceUpcomingResponses = {
     /**
      * Upcoming maintenance list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -13163,21 +13889,15 @@ export type GetProductionMaintenanceByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Maintenance not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMaintenanceByIdError = GetProductionMaintenanceByIdErrors[keyof GetProductionMaintenanceByIdErrors];
@@ -13186,7 +13906,9 @@ export type GetProductionMaintenanceByIdResponses = {
     /**
      * Maintenance details
      */
-    200: ModelsEquipmentMaintenanceLog;
+    200: ResponseResponse & {
+        data?: ModelsEquipmentMaintenanceLog;
+    };
 };
 
 export type GetProductionMaintenanceByIdResponse = GetProductionMaintenanceByIdResponses[keyof GetProductionMaintenanceByIdResponses];
@@ -13210,21 +13932,15 @@ export type PutProductionMaintenanceByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Maintenance not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PutProductionMaintenanceByIdError = PutProductionMaintenanceByIdErrors[keyof PutProductionMaintenanceByIdErrors];
@@ -13233,8 +13949,8 @@ export type PutProductionMaintenanceByIdResponses = {
     /**
      * Maintenance updated
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsEquipmentMaintenanceLog;
     };
 };
 
@@ -13259,21 +13975,15 @@ export type PostProductionMaintenanceByIdCompleteErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Maintenance not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionMaintenanceByIdCompleteError = PostProductionMaintenanceByIdCompleteErrors[keyof PostProductionMaintenanceByIdCompleteErrors];
@@ -13282,9 +13992,7 @@ export type PostProductionMaintenanceByIdCompleteResponses = {
     /**
      * Maintenance completed
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionMaintenanceByIdCompleteResponse = PostProductionMaintenanceByIdCompleteResponses[keyof PostProductionMaintenanceByIdCompleteResponses];
@@ -13305,21 +14013,15 @@ export type PostProductionMaintenanceByIdStartErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Maintenance not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionMaintenanceByIdStartError = PostProductionMaintenanceByIdStartErrors[keyof PostProductionMaintenanceByIdStartErrors];
@@ -13328,9 +14030,7 @@ export type PostProductionMaintenanceByIdStartResponses = {
     /**
      * Maintenance started
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionMaintenanceByIdStartResponse = PostProductionMaintenanceByIdStartResponses[keyof PostProductionMaintenanceByIdStartResponses];
@@ -13346,9 +14046,7 @@ export type GetProductionMoldPoolDashboardErrors = {
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMoldPoolDashboardError = GetProductionMoldPoolDashboardErrors[keyof GetProductionMoldPoolDashboardErrors];
@@ -13357,7 +14055,9 @@ export type GetProductionMoldPoolDashboardResponses = {
     /**
      * OK
      */
-    200: ServicesMoldPoolDashboard;
+    200: ResponseResponse & {
+        data?: ServicesMoldPoolDashboard;
+    };
 };
 
 export type GetProductionMoldPoolDashboardResponse = GetProductionMoldPoolDashboardResponses[keyof GetProductionMoldPoolDashboardResponses];
@@ -13402,9 +14102,7 @@ export type GetProductionMoldsErrors = {
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMoldsError = GetProductionMoldsErrors[keyof GetProductionMoldsErrors];
@@ -13413,8 +14111,8 @@ export type GetProductionMoldsResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsProductionMold>;
     };
 };
 
@@ -13434,21 +14132,15 @@ export type PostProductionMoldsErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Conflict
      */
-    409: {
-        [key: string]: unknown;
-    };
+    409: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionMoldsError = PostProductionMoldsErrors[keyof PostProductionMoldsErrors];
@@ -13457,7 +14149,9 @@ export type PostProductionMoldsResponses = {
     /**
      * Created
      */
-    201: ModelsProductionMold;
+    201: ResponseResponse & {
+        data?: ModelsProductionMold;
+    };
 };
 
 export type PostProductionMoldsResponse = PostProductionMoldsResponses[keyof PostProductionMoldsResponses];
@@ -13478,15 +14172,11 @@ export type GetProductionMoldsAvailableErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMoldsAvailableError = GetProductionMoldsAvailableErrors[keyof GetProductionMoldsAvailableErrors];
@@ -13495,8 +14185,8 @@ export type GetProductionMoldsAvailableResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsProductionMold>;
     };
 };
 
@@ -13518,21 +14208,15 @@ export type GetProductionMoldsByIdErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMoldsByIdError = GetProductionMoldsByIdErrors[keyof GetProductionMoldsByIdErrors];
@@ -13541,7 +14225,9 @@ export type GetProductionMoldsByIdResponses = {
     /**
      * OK
      */
-    200: ModelsProductionMold;
+    200: ResponseResponse & {
+        data?: ModelsProductionMold;
+    };
 };
 
 export type GetProductionMoldsByIdResponse = GetProductionMoldsByIdResponses[keyof GetProductionMoldsByIdResponses];
@@ -13565,21 +14251,15 @@ export type PutProductionMoldsByIdErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PutProductionMoldsByIdError = PutProductionMoldsByIdErrors[keyof PutProductionMoldsByIdErrors];
@@ -13588,7 +14268,9 @@ export type PutProductionMoldsByIdResponses = {
     /**
      * OK
      */
-    200: ModelsProductionMold;
+    200: ResponseResponse & {
+        data?: ModelsProductionMold;
+    };
 };
 
 export type PutProductionMoldsByIdResponse = PutProductionMoldsByIdResponses[keyof PutProductionMoldsByIdResponses];
@@ -13609,21 +14291,15 @@ export type PostProductionMoldsByIdActivateErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionMoldsByIdActivateError = PostProductionMoldsByIdActivateErrors[keyof PostProductionMoldsByIdActivateErrors];
@@ -13632,9 +14308,7 @@ export type PostProductionMoldsByIdActivateResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionMoldsByIdActivateResponse = PostProductionMoldsByIdActivateResponses[keyof PostProductionMoldsByIdActivateResponses];
@@ -13658,21 +14332,15 @@ export type PostProductionMoldsByIdLogUsageErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionMoldsByIdLogUsageError = PostProductionMoldsByIdLogUsageErrors[keyof PostProductionMoldsByIdLogUsageErrors];
@@ -13681,7 +14349,9 @@ export type PostProductionMoldsByIdLogUsageResponses = {
     /**
      * Created
      */
-    201: ModelsMoldUsageLog;
+    201: ResponseResponse & {
+        data?: ModelsMoldUsageLog;
+    };
 };
 
 export type PostProductionMoldsByIdLogUsageResponse = PostProductionMoldsByIdLogUsageResponses[keyof PostProductionMoldsByIdLogUsageResponses];
@@ -13705,21 +14375,15 @@ export type PostProductionMoldsByIdMaintenanceErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionMoldsByIdMaintenanceError = PostProductionMoldsByIdMaintenanceErrors[keyof PostProductionMoldsByIdMaintenanceErrors];
@@ -13728,9 +14392,7 @@ export type PostProductionMoldsByIdMaintenanceResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionMoldsByIdMaintenanceResponse = PostProductionMoldsByIdMaintenanceResponses[keyof PostProductionMoldsByIdMaintenanceResponses];
@@ -13754,21 +14416,15 @@ export type PostProductionMoldsByIdRetireErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionMoldsByIdRetireError = PostProductionMoldsByIdRetireErrors[keyof PostProductionMoldsByIdRetireErrors];
@@ -13777,9 +14433,7 @@ export type PostProductionMoldsByIdRetireResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionMoldsByIdRetireResponse = PostProductionMoldsByIdRetireResponses[keyof PostProductionMoldsByIdRetireResponses];
@@ -13803,21 +14457,15 @@ export type PutProductionMoldsByIdUpdateHealthErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PutProductionMoldsByIdUpdateHealthError = PutProductionMoldsByIdUpdateHealthErrors[keyof PutProductionMoldsByIdUpdateHealthErrors];
@@ -13826,7 +14474,9 @@ export type PutProductionMoldsByIdUpdateHealthResponses = {
     /**
      * OK
      */
-    200: ModelsProductionMold;
+    200: ResponseResponse & {
+        data?: ModelsProductionMold;
+    };
 };
 
 export type PutProductionMoldsByIdUpdateHealthResponse = PutProductionMoldsByIdUpdateHealthResponses[keyof PutProductionMoldsByIdUpdateHealthResponses];
@@ -13847,21 +14497,15 @@ export type GetProductionMoldsByIdUsageHistoryErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionMoldsByIdUsageHistoryError = GetProductionMoldsByIdUsageHistoryErrors[keyof GetProductionMoldsByIdUsageHistoryErrors];
@@ -13870,8 +14514,8 @@ export type GetProductionMoldsByIdUsageHistoryResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsMoldUsageLog>;
     };
 };
 
@@ -14412,15 +15056,11 @@ export type PostProductionQuoteCalculatorErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionQuoteCalculatorError = PostProductionQuoteCalculatorErrors[keyof PostProductionQuoteCalculatorErrors];
@@ -14429,8 +15069,10 @@ export type PostProductionQuoteCalculatorResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<{
+            [key: string]: unknown;
+        }>;
     };
 };
 
@@ -14480,9 +15122,7 @@ export type GetProductionReservationsErrors = {
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionReservationsError = GetProductionReservationsErrors[keyof GetProductionReservationsErrors];
@@ -14491,8 +15131,8 @@ export type GetProductionReservationsResponses = {
     /**
      * Reservations list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsEquipmentReservation>;
     };
 };
 
@@ -14526,15 +15166,11 @@ export type GetProductionReservationsCheckConflictsErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionReservationsCheckConflictsError = GetProductionReservationsCheckConflictsErrors[keyof GetProductionReservationsCheckConflictsErrors];
@@ -14543,8 +15179,10 @@ export type GetProductionReservationsCheckConflictsResponses = {
     /**
      * Conflict check result
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -14571,21 +15209,15 @@ export type DeleteProductionReservationsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Reservation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type DeleteProductionReservationsByIdError = DeleteProductionReservationsByIdErrors[keyof DeleteProductionReservationsByIdErrors];
@@ -14594,9 +15226,7 @@ export type DeleteProductionReservationsByIdResponses = {
     /**
      * Reservation cancelled
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type DeleteProductionReservationsByIdResponse = DeleteProductionReservationsByIdResponses[keyof DeleteProductionReservationsByIdResponses];
@@ -14617,21 +15247,15 @@ export type GetProductionReservationsByIdErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Reservation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionReservationsByIdError = GetProductionReservationsByIdErrors[keyof GetProductionReservationsByIdErrors];
@@ -14640,7 +15264,9 @@ export type GetProductionReservationsByIdResponses = {
     /**
      * Reservation details
      */
-    200: ModelsEquipmentReservation;
+    200: ResponseResponse & {
+        data?: ModelsEquipmentReservation;
+    };
 };
 
 export type GetProductionReservationsByIdResponse = GetProductionReservationsByIdResponses[keyof GetProductionReservationsByIdResponses];
@@ -14664,27 +15290,19 @@ export type PutProductionReservationsByIdErrors = {
     /**
      * Invalid request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Reservation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Reservation conflict
      */
-    409: {
-        [key: string]: unknown;
-    };
+    409: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PutProductionReservationsByIdError = PutProductionReservationsByIdErrors[keyof PutProductionReservationsByIdErrors];
@@ -14693,8 +15311,8 @@ export type PutProductionReservationsByIdResponses = {
     /**
      * Reservation updated
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsEquipmentReservation;
     };
 };
 
@@ -14716,21 +15334,15 @@ export type PostProductionReservationsByIdCompleteErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Reservation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionReservationsByIdCompleteError = PostProductionReservationsByIdCompleteErrors[keyof PostProductionReservationsByIdCompleteErrors];
@@ -14739,9 +15351,7 @@ export type PostProductionReservationsByIdCompleteResponses = {
     /**
      * Reservation completed
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionReservationsByIdCompleteResponse = PostProductionReservationsByIdCompleteResponses[keyof PostProductionReservationsByIdCompleteResponses];
@@ -14762,21 +15372,15 @@ export type PostProductionReservationsByIdStartErrors = {
     /**
      * Invalid ID
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Reservation not found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal server error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionReservationsByIdStartError = PostProductionReservationsByIdStartErrors[keyof PostProductionReservationsByIdStartErrors];
@@ -14785,9 +15389,7 @@ export type PostProductionReservationsByIdStartResponses = {
     /**
      * Reservation started
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostProductionReservationsByIdStartResponse = PostProductionReservationsByIdStartResponses[keyof PostProductionReservationsByIdStartResponses];
@@ -16012,15 +16614,11 @@ export type PostProductionWorkOrdersCalculateOptimalAllocationErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionWorkOrdersCalculateOptimalAllocationError = PostProductionWorkOrdersCalculateOptimalAllocationErrors[keyof PostProductionWorkOrdersCalculateOptimalAllocationErrors];
@@ -16029,7 +16627,9 @@ export type PostProductionWorkOrdersCalculateOptimalAllocationResponses = {
     /**
      * OK
      */
-    200: ServicesMoldAllocationPlan;
+    200: ResponseResponse & {
+        data?: ServicesMoldAllocationPlan;
+    };
 };
 
 export type PostProductionWorkOrdersCalculateOptimalAllocationResponse = PostProductionWorkOrdersCalculateOptimalAllocationResponses[keyof PostProductionWorkOrdersCalculateOptimalAllocationResponses];
@@ -16268,21 +16868,15 @@ export type PostProductionWorkOrdersByIdAllocateMoldsErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type PostProductionWorkOrdersByIdAllocateMoldsError = PostProductionWorkOrdersByIdAllocateMoldsErrors[keyof PostProductionWorkOrdersByIdAllocateMoldsErrors];
@@ -16291,8 +16885,8 @@ export type PostProductionWorkOrdersByIdAllocateMoldsResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ServicesMoldAllocationPlan;
     };
 };
 
@@ -16507,21 +17101,15 @@ export type GetProductionWorkOrdersByIdCostBreakdownErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionWorkOrdersByIdCostBreakdownError = GetProductionWorkOrdersByIdCostBreakdownErrors[keyof GetProductionWorkOrdersByIdCostBreakdownErrors];
@@ -16530,7 +17118,9 @@ export type GetProductionWorkOrdersByIdCostBreakdownResponses = {
     /**
      * OK
      */
-    200: ServicesCostBreakdown;
+    200: ResponseResponse & {
+        data?: ServicesCostBreakdown;
+    };
 };
 
 export type GetProductionWorkOrdersByIdCostBreakdownResponse = GetProductionWorkOrdersByIdCostBreakdownResponses[keyof GetProductionWorkOrdersByIdCostBreakdownResponses];
@@ -16642,21 +17232,15 @@ export type GetProductionWorkOrdersByIdMoldAllocationsErrors = {
     /**
      * Bad Request
      */
-    400: {
-        [key: string]: unknown;
-    };
+    400: ResponseResponse;
     /**
      * Not Found
      */
-    404: {
-        [key: string]: unknown;
-    };
+    404: ResponseResponse;
     /**
      * Internal Server Error
      */
-    500: {
-        [key: string]: unknown;
-    };
+    500: ResponseResponse;
 };
 
 export type GetProductionWorkOrdersByIdMoldAllocationsError = GetProductionWorkOrdersByIdMoldAllocationsErrors[keyof GetProductionWorkOrdersByIdMoldAllocationsErrors];
@@ -16665,8 +17249,8 @@ export type GetProductionWorkOrdersByIdMoldAllocationsResponses = {
     /**
      * OK
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: Array<ModelsWorkOrderMoldAllocation>;
     };
 };
 
@@ -18650,10 +19234,12 @@ export type GetQualityAnalyticsDefectsError = GetQualityAnalyticsDefectsErrors[k
 
 export type GetQualityAnalyticsDefectsResponses = {
     /**
-     * OK
+     * Defect analysis
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -18698,10 +19284,12 @@ export type GetQualityAnalyticsMetricsError = GetQualityAnalyticsMetricsErrors[k
 
 export type GetQualityAnalyticsMetricsResponses = {
     /**
-     * OK
+     * Quality metrics
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: {
+            [key: string]: unknown;
+        };
     };
 };
 
@@ -18754,10 +19342,10 @@ export type GetQualityInspectionPlansError = GetQualityInspectionPlansErrors[key
 
 export type GetQualityInspectionPlansResponses = {
     /**
-     * OK
+     * Inspection plans list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsInspectionPlan>;
     };
 };
 
@@ -18796,10 +19384,10 @@ export type PostQualityInspectionPlansError = PostQualityInspectionPlansErrors[k
 
 export type PostQualityInspectionPlansResponses = {
     /**
-     * Created
+     * Inspection plan created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsInspectionPlan;
     };
 };
 
@@ -18840,10 +19428,10 @@ export type GetQualityInspectionPlansByIdError = GetQualityInspectionPlansByIdEr
 
 export type GetQualityInspectionPlansByIdResponses = {
     /**
-     * OK
+     * Inspection plan details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsInspectionPlan;
     };
 };
 
@@ -18893,11 +19481,9 @@ export type PutQualityInspectionPlansByIdError = PutQualityInspectionPlansByIdEr
 
 export type PutQualityInspectionPlansByIdResponses = {
     /**
-     * OK
+     * Inspection plan updated successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PutQualityInspectionPlansByIdResponse = PutQualityInspectionPlansByIdResponses[keyof PutQualityInspectionPlansByIdResponses];
@@ -18940,10 +19526,10 @@ export type PostQualityInspectionPlansByIdCheckpointsError = PostQualityInspecti
 
 export type PostQualityInspectionPlansByIdCheckpointsResponses = {
     /**
-     * Created
+     * Checkpoint added successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsInspectionCheckPoint;
     };
 };
 
@@ -19000,10 +19586,10 @@ export type GetQualityInspectionsError = GetQualityInspectionsErrors[keyof GetQu
 
 export type GetQualityInspectionsResponses = {
     /**
-     * OK
+     * Inspections list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsQualityInspection>;
     };
 };
 
@@ -19042,10 +19628,10 @@ export type PostQualityInspectionsError = PostQualityInspectionsErrors[keyof Pos
 
 export type PostQualityInspectionsResponses = {
     /**
-     * Created
+     * Inspection created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsQualityInspection;
     };
 };
 
@@ -19086,10 +19672,10 @@ export type GetQualityInspectionsByIdError = GetQualityInspectionsByIdErrors[key
 
 export type GetQualityInspectionsByIdResponses = {
     /**
-     * OK
+     * Inspection details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsQualityInspection;
     };
 };
 
@@ -19130,11 +19716,9 @@ export type PostQualityInspectionsByIdCompleteError = PostQualityInspectionsById
 
 export type PostQualityInspectionsByIdCompleteResponses = {
     /**
-     * OK
+     * Inspection completed successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostQualityInspectionsByIdCompleteResponse = PostQualityInspectionsByIdCompleteResponses[keyof PostQualityInspectionsByIdCompleteResponses];
@@ -19179,11 +19763,9 @@ export type PostQualityInspectionsByIdFailError = PostQualityInspectionsByIdFail
 
 export type PostQualityInspectionsByIdFailResponses = {
     /**
-     * OK
+     * Inspection failed
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostQualityInspectionsByIdFailResponse = PostQualityInspectionsByIdFailResponses[keyof PostQualityInspectionsByIdFailResponses];
@@ -19226,11 +19808,9 @@ export type PostQualityInspectionsByIdResultsError = PostQualityInspectionsByIdR
 
 export type PostQualityInspectionsByIdResultsResponses = {
     /**
-     * OK
+     * Results recorded successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostQualityInspectionsByIdResultsResponse = PostQualityInspectionsByIdResultsResponses[keyof PostQualityInspectionsByIdResultsResponses];
@@ -19270,11 +19850,9 @@ export type PostQualityInspectionsByIdStartError = PostQualityInspectionsByIdSta
 
 export type PostQualityInspectionsByIdStartResponses = {
     /**
-     * OK
+     * Inspection started successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostQualityInspectionsByIdStartResponse = PostQualityInspectionsByIdStartResponses[keyof PostQualityInspectionsByIdStartResponses];
@@ -19330,10 +19908,10 @@ export type GetQualityNcrError = GetQualityNcrErrors[keyof GetQualityNcrErrors];
 
 export type GetQualityNcrResponses = {
     /**
-     * OK
+     * NCRs list
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponsePaginatedResponse & {
+        data?: Array<ModelsNonConformanceRecord>;
     };
 };
 
@@ -19372,10 +19950,10 @@ export type PostQualityNcrError = PostQualityNcrErrors[keyof PostQualityNcrError
 
 export type PostQualityNcrResponses = {
     /**
-     * Created
+     * NCR created successfully
      */
-    201: {
-        [key: string]: unknown;
+    201: ResponseResponse & {
+        data?: ModelsNonConformanceRecord;
     };
 };
 
@@ -19416,10 +19994,10 @@ export type GetQualityNcrByIdError = GetQualityNcrByIdErrors[keyof GetQualityNcr
 
 export type GetQualityNcrByIdResponses = {
     /**
-     * OK
+     * NCR details
      */
-    200: {
-        [key: string]: unknown;
+    200: ResponseResponse & {
+        data?: ModelsNonConformanceRecord;
     };
 };
 
@@ -19469,11 +20047,9 @@ export type PutQualityNcrByIdError = PutQualityNcrByIdErrors[keyof PutQualityNcr
 
 export type PutQualityNcrByIdResponses = {
     /**
-     * OK
+     * NCR updated successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PutQualityNcrByIdResponse = PutQualityNcrByIdResponses[keyof PutQualityNcrByIdResponses];
@@ -19518,11 +20094,9 @@ export type PostQualityNcrByIdAssignError = PostQualityNcrByIdAssignErrors[keyof
 
 export type PostQualityNcrByIdAssignResponses = {
     /**
-     * OK
+     * NCR assigned successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostQualityNcrByIdAssignResponse = PostQualityNcrByIdAssignResponses[keyof PostQualityNcrByIdAssignResponses];
@@ -19567,11 +20141,9 @@ export type PostQualityNcrByIdCloseError = PostQualityNcrByIdCloseErrors[keyof P
 
 export type PostQualityNcrByIdCloseResponses = {
     /**
-     * OK
+     * NCR closed successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostQualityNcrByIdCloseResponse = PostQualityNcrByIdCloseResponses[keyof PostQualityNcrByIdCloseResponses];
@@ -19616,11 +20188,9 @@ export type PostQualityNcrByIdDispositionError = PostQualityNcrByIdDispositionEr
 
 export type PostQualityNcrByIdDispositionResponses = {
     /**
-     * OK
+     * NCR disposition updated successfully
      */
-    200: {
-        [key: string]: unknown;
-    };
+    200: ResponseResponse;
 };
 
 export type PostQualityNcrByIdDispositionResponse = PostQualityNcrByIdDispositionResponses[keyof PostQualityNcrByIdDispositionResponses];

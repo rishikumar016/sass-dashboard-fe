@@ -1373,6 +1373,14 @@ export const zServicesDependencyCheckResult = z.object({
     ready_quantity: z.optional(z.number())
 });
 
+export const zServicesDowntimeReasonSummary = z.object({
+    downtime_category: z.optional(zModelsDowntimeCategory),
+    downtime_reason: z.optional(zModelsDowntimeReason),
+    event_count: z.optional(z.int()),
+    percentage: z.optional(z.number()),
+    total_hours: z.optional(z.number())
+});
+
 export const zServicesDowntimeResolutionData = z.object({
     corrective_action: z.optional(z.string()),
     downtime_end: z.optional(z.string()),
@@ -1394,6 +1402,25 @@ export const zServicesDowntimeStatistics = z.object({
     total_downtime_hours: z.optional(z.number()),
     total_production_loss_units: z.optional(z.number()),
     unplanned_downtime_hours: z.optional(z.number())
+});
+
+export const zServicesEquipmentUtilizationReport = z.object({
+    availability_percentage: z.optional(z.number()),
+    defect_rate: z.optional(z.number()),
+    defective_units: z.optional(z.number()),
+    end_date: z.optional(z.string()),
+    equipment_code: z.optional(z.string()),
+    equipment_id: z.optional(z.string()),
+    equipment_name: z.optional(z.string()),
+    good_units: z.optional(z.number()),
+    operating_cost: z.optional(z.number()),
+    start_date: z.optional(z.string()),
+    total_available_hours: z.optional(z.number()),
+    total_downtime_hours: z.optional(z.number()),
+    total_maintenance_hours: z.optional(z.number()),
+    total_operating_hours: z.optional(z.number()),
+    units_produced: z.optional(z.number()),
+    utilization_percentage: z.optional(z.number())
 });
 
 export const zServicesGenerateReorderAlertsRequest = z.object({
@@ -1445,6 +1472,31 @@ export const zServicesLowStockItem = z.object({
     sku: z.optional(z.string())
 });
 
+export const zServicesMaintenanceAlert = z.object({
+    alert_type: z.optional(z.string()),
+    current_condition_score: z.optional(z.int()),
+    days_overdue: z.optional(z.int()),
+    equipment_code: z.optional(z.string()),
+    equipment_id: z.optional(z.string()),
+    equipment_name: z.optional(z.string()),
+    message: z.optional(z.string()),
+    next_maintenance_due_date: z.optional(z.string())
+});
+
+export const zServicesEquipmentDashboardData = z.object({
+    available_count: z.optional(z.int()),
+    broken_count: z.optional(z.int()),
+    equipment_by_type: z.optional(z.record(z.string(), z.int())),
+    idle_count: z.optional(z.int()),
+    in_use_count: z.optional(z.int()),
+    low_health_equipment: z.optional(z.array(zModelsEquipment)),
+    maintenance_alerts: z.optional(z.array(zServicesMaintenanceAlert)),
+    overall_utilization: z.optional(z.number()),
+    reserved_count: z.optional(z.int()),
+    total_equipment: z.optional(z.int()),
+    under_maintenance_count: z.optional(z.int())
+});
+
 export const zServicesMaintenanceCompletionData = z.object({
     actual_end_date: z.optional(z.string()),
     condition_after: z.optional(z.int()),
@@ -1488,6 +1540,19 @@ export const zServicesMaterialRequirement = z.object({
     unit_of_measure: z.optional(z.string())
 });
 
+export const zServicesMaterialVariance = z.object({
+    actual_cost: z.optional(z.number()),
+    consumed_quantity: z.optional(z.number()),
+    cost_variance: z.optional(z.number()),
+    material_id: z.optional(z.string()),
+    material_name: z.optional(z.string()),
+    material_sku: z.optional(z.string()),
+    planned_cost: z.optional(z.number()),
+    planned_quantity: z.optional(z.number()),
+    quantity_variance: z.optional(z.number()),
+    variance_percent: z.optional(z.number())
+});
+
 export const zServicesMoldCapacityDetail = z.object({
     health_score: z.optional(z.number()),
     max_capacity: z.optional(z.int()),
@@ -1522,6 +1587,28 @@ export const zServicesMoldPoolDashboard = z.object({
     total_value_locked: z.optional(z.number())
 });
 
+export const zServicesOeeMetrics = z.object({
+    actual_output: z.optional(z.number()),
+    actual_time_hours: z.optional(z.number()),
+    availability: z.optional(z.number()),
+    downtime_hours: z.optional(z.number()),
+    good_output: z.optional(z.number()),
+    oee: z.optional(z.number()),
+    performance: z.optional(z.number()),
+    period_end: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    period_start: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    planned_output: z.optional(z.number()),
+    planned_time_hours: z.optional(z.number()),
+    quality: z.optional(z.number()),
+    rejected_output: z.optional(z.number())
+});
+
 export const zServicesOperationSequenceDto = z.object({
     operation_id: z.string(),
     sequence: z.int().gte(1)
@@ -1543,6 +1630,35 @@ export const zServicesProductionCapacity = z.object({
     total_capacity: z.optional(z.int())
 });
 
+export const zServicesProductionDashboard = z.object({
+    active_work_orders: z.optional(z.int()),
+    average_cycle_time_days: z.optional(z.number()),
+    completed_work_orders: z.optional(z.int()),
+    completion_rate: z.optional(z.number()),
+    cost_variance: z.optional(z.number()),
+    cost_variance_percent: z.optional(z.number()),
+    period_end: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    period_start: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    production_efficiency: z.optional(z.number()),
+    quality_rate: z.optional(z.number()),
+    scrap_rate: z.optional(z.number()),
+    status_breakdown: z.optional(z.record(z.string(), z.coerce.bigint())),
+    total_actual_cost: z.optional(z.number()),
+    total_estimated_cost: z.optional(z.number()),
+    total_labor_hours: z.optional(z.number()),
+    total_production_entries: z.optional(z.int()),
+    total_scrap_quantity: z.optional(z.number()),
+    total_units_planned: z.optional(z.number()),
+    total_units_produced: z.optional(z.number()),
+    total_work_orders: z.optional(z.int())
+});
+
 export const zServicesProductionImpact = z.object({
     affected_job_assignments: z.optional(z.int()),
     affected_work_orders: z.optional(z.int()),
@@ -1553,6 +1669,21 @@ export const zServicesProductionImpact = z.object({
     equipment_id: z.optional(z.string()),
     estimated_revenue_loss: z.optional(z.number()),
     production_loss_units: z.optional(z.number())
+});
+
+export const zServicesPurchaseOrderDashboardStats = z.object({
+    approved_pos: z.optional(z.int()),
+    cancelled_pos: z.optional(z.int()),
+    closed_pos: z.optional(z.int()),
+    draft_pos: z.optional(z.int()),
+    issued_pos: z.optional(z.int()),
+    overdue_deliveries: z.optional(z.int()),
+    partially_received_pos: z.optional(z.int()),
+    pending_approval_pos: z.optional(z.int()),
+    pending_deliveries: z.optional(z.int()),
+    received_pos: z.optional(z.int()),
+    total_pos: z.optional(z.int()),
+    total_value: z.optional(z.number())
 });
 
 export const zServicesRecordInspectionDto = z.object({
@@ -1594,6 +1725,17 @@ export const zServicesRecordProductionDto = z.object({
     work_order_id: z.string()
 });
 
+export const zServicesRecurringIssue = z.object({
+    average_interval_days: z.optional(z.number()),
+    downtime_reason: z.optional(zModelsDowntimeReason),
+    equipment_code: z.optional(z.string()),
+    equipment_id: z.optional(z.string()),
+    equipment_name: z.optional(z.string()),
+    last_occurrence: z.optional(z.string()),
+    occurrence_count: z.optional(z.int()),
+    total_downtime_hours: z.optional(z.number())
+});
+
 export const zServicesRegisterRequest = z.object({
     department_id: z.optional(z.string()),
     email: z.string(),
@@ -1628,6 +1770,49 @@ export const zServicesRoleInfo = z.object({
     id: z.optional(z.string()),
     name: z.optional(z.string()),
     permissions: z.optional(z.array(z.string()))
+});
+
+export const zServicesScrapByProduct = z.object({
+    product_id: z.optional(z.string()),
+    product_name: z.optional(z.string()),
+    product_sku: z.optional(z.string()),
+    scrap_quantity: z.optional(z.number()),
+    scrap_rate_percent: z.optional(z.number()),
+    total_produced: z.optional(z.number())
+});
+
+export const zServicesScrapByWorkOrder = z.object({
+    actual_quantity: z.optional(z.number()),
+    product_name: z.optional(z.string()),
+    scrap_quantity: z.optional(z.number()),
+    scrap_rate_percent: z.optional(z.number()),
+    work_order_id: z.optional(z.string()),
+    work_order_number: z.optional(z.string())
+});
+
+export const zServicesScrapTrendPoint = z.object({
+    date: z.optional(z.string()),
+    scrap_quantity: z.optional(z.number()),
+    scrap_rate_percent: z.optional(z.number()),
+    total_produced: z.optional(z.number())
+});
+
+export const zServicesScrapAnalysis = z.object({
+    estimated_scrap_cost: z.optional(z.number()),
+    period_end: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    period_start: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    scrap_by_product: z.optional(z.array(zServicesScrapByProduct)),
+    scrap_by_work_order: z.optional(z.array(zServicesScrapByWorkOrder)),
+    scrap_rate_percent: z.optional(z.number()),
+    scrap_trend: z.optional(z.array(zServicesScrapTrendPoint)),
+    total_produced: z.optional(z.number()),
+    total_scrap_quantity: z.optional(z.number())
 });
 
 export const zServicesSelectedMold = z.object({
@@ -2123,6 +2308,53 @@ export const zServicesAuthResponse = z.object({
     user: z.optional(zServicesUserResponse)
 });
 
+export const zServicesVendorComplianceReport = z.object({
+    compliance_issues_open: z.optional(z.int()),
+    days_overdue: z.optional(z.int()),
+    issue_description: z.optional(z.string()),
+    issue_type: z.optional(z.string()),
+    next_audit_due_date: z.optional(z.string()),
+    severity: z.optional(z.string()),
+    vendor_code: z.optional(z.string()),
+    vendor_id: z.optional(z.string()),
+    vendor_name: z.optional(z.string())
+});
+
+export const zServicesVendorPerformanceStat = z.object({
+    acceptance_rate: z.optional(z.number()),
+    on_time_delivery: z.optional(z.int()),
+    total_deliveries: z.optional(z.int()),
+    total_grns: z.optional(z.int()),
+    vendor_id: z.optional(z.string()),
+    vendor_name: z.optional(z.string())
+});
+
+export const zServicesGrnDashboardStats = z.object({
+    average_acceptance_rate: z.optional(z.number()),
+    completed_today: z.optional(z.int()),
+    inspection_in_progress: z.optional(z.int()),
+    pending_inspection: z.optional(z.int()),
+    pending_stock_update: z.optional(z.int()),
+    total_grns: z.optional(z.int()),
+    total_received_value: z.optional(z.number()),
+    vendor_performance_stats: z.optional(z.array(zServicesVendorPerformanceStat))
+});
+
+export const zServicesVendorSpendReport = z.object({
+    avg_order_value: z.optional(z.number()),
+    last_purchase_date: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    performance_grade: z.optional(z.string()),
+    performance_score: z.optional(z.number()),
+    total_orders: z.optional(z.int()),
+    total_spend: z.optional(z.number()),
+    vendor_code: z.optional(z.string()),
+    vendor_id: z.optional(z.string()),
+    vendor_name: z.optional(z.string())
+});
+
 export const zServicesWorkCenterCapacity = z.object({
     available_hours_per_day: z.optional(z.number()),
     capacity_per_shift: z.optional(z.number()),
@@ -2174,6 +2406,33 @@ export const zServicesWorkOrderSummary = z.object({
     total_production: z.optional(z.number()),
     total_scrap: z.optional(z.number()),
     total_work_orders: z.optional(z.int())
+});
+
+export const zServicesWorkOrderVariance = z.object({
+    actual_material_cost: z.optional(z.number()),
+    estimated_material_cost: z.optional(z.number()),
+    product_name: z.optional(z.string()),
+    variance: z.optional(z.number()),
+    variance_percent: z.optional(z.number()),
+    work_order_id: z.optional(z.string()),
+    work_order_number: z.optional(z.string())
+});
+
+export const zServicesMaterialVarianceReport = z.object({
+    period_end: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    period_start: z.optional(z.union([
+        z.string(),
+        z.null()
+    ])),
+    total_actual_cost: z.optional(z.number()),
+    total_planned_cost: z.optional(z.number()),
+    total_variance: z.optional(z.number()),
+    variance_by_material: z.optional(z.array(zServicesMaterialVariance)),
+    variance_by_work_order: z.optional(z.array(zServicesWorkOrderVariance)),
+    variance_percent: z.optional(z.number())
 });
 
 export const zHandlersCheckpointResponse = z.object({
@@ -2467,6 +2726,222 @@ export const zModelsEquipmentReservation = z.object({
         return z.optional(z.lazy((): any => zModelsWorkOrderOperation));
     },
     work_order_operation_id: z.optional(z.string())
+});
+
+export const zModelsEquipmentUsageLog = z.object({
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    defective_units: z.optional(z.number()),
+    deleted_at: z.optional(z.string()),
+    efficiency_percentage: z.optional(z.number()),
+    equipment: z.optional(zModelsEquipment),
+    equipment_id: z.string(),
+    good_units: z.optional(z.number()),
+    id: z.optional(z.string()),
+    get job_assignment() {
+        return z.optional(z.lazy((): any => zModelsJobAssignment));
+    },
+    job_assignment_id: z.optional(z.string()),
+    notes: z.optional(z.string()),
+    operating_cost: z.optional(z.number()),
+    operating_hours: z.optional(z.number()),
+    get operator() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    operator_id: z.optional(z.string()),
+    units_produced: z.optional(z.number()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string()),
+    usage_end: z.optional(z.string()),
+    usage_start: z.string(),
+    utilization_percentage: z.optional(z.number()),
+    get work_order_operation() {
+        return z.optional(z.lazy((): any => zModelsWorkOrderOperation));
+    },
+    work_order_operation_id: z.optional(z.string())
+});
+
+export const zModelsGrnLineItem = z.object({
+    accepted_quantity: z.optional(z.string()),
+    batch_number: z.optional(z.string()),
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    defect_description: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    expiry_date: z.optional(z.string()),
+    get goods_receipt_note() {
+        return z.optional(z.lazy((): any => zModelsGoodsReceiptNote));
+    },
+    grn_id: z.optional(z.string()),
+    id: z.optional(z.string()),
+    inspection_notes: z.optional(z.string()),
+    inspection_status: z.optional(z.string()),
+    get item() {
+        return z.optional(z.lazy((): any => zModelsItem));
+    },
+    item_description: z.optional(z.string()),
+    item_id: z.optional(z.string()),
+    line_number: z.optional(z.int()),
+    line_total: z.optional(z.string()),
+    get ncr() {
+        return z.optional(z.lazy((): any => zModelsNonConformanceRecord));
+    },
+    ncr_id: z.optional(z.string()),
+    notes: z.optional(z.string()),
+    ordered_quantity: z.optional(z.string()),
+    po_line_id: z.optional(z.string()),
+    get purchase_order_line() {
+        return z.optional(z.lazy((): any => zModelsPurchaseOrderLine));
+    },
+    received_quantity: z.string(),
+    rejected_quantity: z.optional(z.string()),
+    rejection_reason: z.optional(z.string()),
+    serial_number: z.optional(z.string()),
+    shortage_quantity: z.optional(z.string()),
+    stock_updated: z.optional(z.boolean()),
+    stocked_quantity: z.optional(z.string()),
+    unit_of_measure: z.optional(z.string()),
+    unit_price: z.optional(z.string()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string())
+});
+
+export const zModelsGrnQualityInspection = z.object({
+    completed_at: z.optional(z.string()),
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    decision: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    failed_units: z.optional(z.int()),
+    get goods_receipt_note() {
+        return z.optional(z.lazy((): any => zModelsGoodsReceiptNote));
+    },
+    grn_id: z.optional(z.string()),
+    grn_line_item: z.optional(zModelsGrnLineItem),
+    grn_line_item_id: z.optional(z.string()),
+    id: z.optional(z.string()),
+    inspection_date: z.optional(z.string()),
+    get inspection_plan() {
+        return z.optional(z.lazy((): any => zModelsInspectionPlan));
+    },
+    inspection_plan_id: z.optional(z.string()),
+    inspector_id: z.optional(z.string()),
+    get inspector_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    internal_notes: z.optional(z.string()),
+    notes: z.optional(z.string()),
+    passed_units: z.optional(z.int()),
+    get quality_inspection() {
+        return z.optional(z.lazy((): any => zModelsQualityInspection));
+    },
+    quality_inspection_id: z.optional(z.string()),
+    sample_size: z.optional(z.int()),
+    status: z.optional(z.string()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string())
+});
+
+export const zModelsGrnStockMovement = z.object({
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    get created_by_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    deleted_at: z.optional(z.string()),
+    get goods_receipt_note() {
+        return z.optional(z.lazy((): any => zModelsGoodsReceiptNote));
+    },
+    grn_id: z.optional(z.string()),
+    grn_line_item: z.optional(zModelsGrnLineItem),
+    grn_line_item_id: z.optional(z.string()),
+    id: z.optional(z.string()),
+    get item() {
+        return z.optional(z.lazy((): any => zModelsItem));
+    },
+    item_id: z.optional(z.string()),
+    location: z.optional(zModelsLocation),
+    location_id: z.optional(z.string()),
+    quantity: z.optional(z.string()),
+    get stock_ledger() {
+        return z.optional(z.lazy((): any => zModelsStockLedger));
+    },
+    stock_ledger_id: z.optional(z.string()),
+    total_cost: z.optional(z.string()),
+    transaction_date: z.optional(z.string()),
+    unit_cost: z.optional(z.string()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string())
+});
+
+export const zModelsGoodsReceiptNote = z.object({
+    acceptance_rate: z.optional(z.string()),
+    approved_at: z.optional(z.string()),
+    approved_by: z.optional(z.string()),
+    get approver_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    attachments: z.optional(z.string()),
+    closed_at: z.optional(z.string()),
+    closed_by: z.optional(z.string()),
+    get closer_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    delivery_note_number: z.optional(z.string()),
+    eway_bill_number: z.optional(z.string()),
+    grn_date: z.string(),
+    grn_number: z.optional(z.string()),
+    id: z.optional(z.string()),
+    inspection_completed_at: z.optional(z.string()),
+    inspection_required: z.optional(z.boolean()),
+    inspector_id: z.optional(z.string()),
+    get inspector_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    internal_notes: z.optional(z.string()),
+    invoice_date: z.optional(z.string()),
+    invoice_number: z.optional(z.string()),
+    lines: z.optional(z.array(zModelsGrnLineItem)),
+    notes: z.optional(z.string()),
+    get purchase_order() {
+        return z.optional(z.lazy((): any => zModelsPurchaseOrder));
+    },
+    purchase_order_id: z.optional(z.string()),
+    quality_inspections: z.optional(z.array(zModelsGrnQualityInspection)),
+    received_at_location: z.optional(zModelsLocation),
+    received_at_location_id: z.optional(z.string()),
+    received_by: z.optional(z.string()),
+    get receiver_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    rejected_at: z.optional(z.string()),
+    rejected_by: z.optional(z.string()),
+    rejection_reason: z.optional(z.string()),
+    get rejector_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    status: z.optional(z.string()),
+    stock_movements: z.optional(z.array(zModelsGrnStockMovement)),
+    stock_updated: z.optional(z.boolean()),
+    stock_updated_at: z.optional(z.string()),
+    stock_updated_by: z.optional(z.string()),
+    get stock_updater_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    total_accepted_qty: z.optional(z.string()),
+    total_received_qty: z.optional(z.string()),
+    total_rejected_qty: z.optional(z.string()),
+    transporter_name: z.optional(z.string()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string()),
+    vehicle_number: z.optional(z.string()),
+    get vendor() {
+        return z.optional(z.lazy((): any => zModelsVendor));
+    },
+    vendor_id: z.optional(z.string())
 });
 
 export const zModelsInspectionCheckPoint = z.object({
@@ -2953,6 +3428,110 @@ export const zModelsProductionTransaction = z.object({
     work_order_operation_id: z.optional(z.string())
 });
 
+export const zModelsPurchaseOrder = z.object({
+    advance_payment: z.optional(z.number()),
+    advance_percentage: z.optional(z.number()),
+    approval_notes: z.optional(z.string()),
+    approved_at: z.optional(z.string()),
+    approved_by: z.optional(z.string()),
+    get approver_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    attachments: z.optional(z.string()),
+    cancellation_reason: z.optional(z.string()),
+    cancelled_at: z.optional(z.string()),
+    cancelled_by: z.optional(z.string()),
+    get canceller_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    closed_at: z.optional(z.string()),
+    closed_by: z.optional(z.string()),
+    get closer_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    currency: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    delivery_address: z.optional(z.string()),
+    delivery_date: z.string(),
+    delivery_location: z.optional(zModelsLocation),
+    delivery_location_id: z.optional(z.string()),
+    delivery_terms: z.optional(z.string()),
+    freight_charges: z.optional(z.number()),
+    id: z.optional(z.string()),
+    internal_notes: z.optional(z.string()),
+    issued_at: z.optional(z.string()),
+    issued_by: z.optional(z.string()),
+    get issuer_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    get lines() {
+        return z.optional(z.array(z.lazy((): any => zModelsPurchaseOrderLine)));
+    },
+    material_request: z.optional(zModelsMaterialRequest),
+    material_request_id: z.optional(z.string()),
+    notes: z.optional(z.string()),
+    other_charges: z.optional(z.number()),
+    payment_due_date: z.optional(z.string()),
+    payment_terms: z.optional(z.string()),
+    po_date: z.string(),
+    po_number: z.optional(z.string()),
+    rejected_at: z.optional(z.string()),
+    rejected_by: z.optional(z.string()),
+    rejection_reason: z.optional(z.string()),
+    get rejector_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    status: z.optional(z.string()),
+    submitted_at: z.optional(z.string()),
+    submitted_by: z.optional(z.string()),
+    get submitter_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    subtotal_amount: z.optional(z.number()),
+    tax_amount: z.optional(z.number()),
+    terms_and_conditions: z.optional(z.string()),
+    total_amount: z.optional(z.number()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string()),
+    get vendor() {
+        return z.optional(z.lazy((): any => zModelsVendor));
+    },
+    vendor_id: z.optional(z.string()),
+    get vendor_quotation() {
+        return z.optional(z.lazy((): any => zModelsVendorQuotation));
+    },
+    vendor_quotation_id: z.optional(z.string())
+});
+
+export const zModelsPurchaseOrderLine = z.object({
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    discount_percentage: z.optional(z.number()),
+    id: z.optional(z.string()),
+    item: z.optional(zModelsItem),
+    item_description: z.optional(z.string()),
+    item_id: z.optional(z.string()),
+    line_number: z.optional(z.int()),
+    line_total: z.optional(z.number()),
+    notes: z.optional(z.string()),
+    ordered_quantity: z.string(),
+    promised_delivery_date: z.optional(z.string()),
+    purchase_order: z.optional(zModelsPurchaseOrder),
+    purchase_order_id: z.optional(z.string()),
+    received_quantity: z.optional(z.string()),
+    remaining_quantity: z.optional(z.string()),
+    requested_delivery_date: z.optional(z.string()),
+    tax_rate: z.optional(z.number()),
+    unit_of_measure: z.optional(z.string()),
+    unit_price: z.number().gte(0),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string()),
+    vendor_item_code: z.optional(z.string())
+});
+
 export const zModelsQualityCheckpoint = z.object({
     blocks_production: z.optional(z.boolean()),
     checkpoint_sequence: z.optional(z.int()),
@@ -3025,6 +3604,132 @@ export const zModelsQualityInspection = z.object({
         return z.optional(z.lazy((): any => zModelsWorkOrder));
     },
     work_order_id: z.optional(z.string())
+});
+
+export const zModelsQuotationItem = z.object({
+    alternate_reason: z.optional(z.string()),
+    brand_name: z.optional(z.string()),
+    certifications: z.optional(z.string()),
+    created_at: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    discount_amount: z.optional(z.string()),
+    discount_percent: z.optional(z.string()),
+    id: z.optional(z.string()),
+    is_alternate: z.optional(z.boolean()),
+    item: z.optional(zModelsItem),
+    item_description: z.string(),
+    item_id: z.optional(z.string()),
+    lead_time_days: z.optional(z.int()),
+    line_number: z.optional(z.int()),
+    manufacturer_name: z.optional(z.string()),
+    minimum_order_qty: z.optional(z.number()),
+    model_number: z.optional(z.string()),
+    net_price: z.optional(z.string()),
+    notes: z.optional(z.string()),
+    origin_country: z.optional(z.string()),
+    part_number: z.optional(z.string()),
+    quality_certificates: z.optional(z.string()),
+    get quotation() {
+        return z.optional(z.lazy((): any => zModelsVendorQuotation));
+    },
+    quotation_id: z.optional(z.string()),
+    quoted_quantity: z.number(),
+    get rfq_item() {
+        return z.optional(z.lazy((): any => zModelsRfqItem));
+    },
+    rfq_item_id: z.optional(z.string()),
+    tax_percent: z.optional(z.string()),
+    technical_specs: z.optional(z.string()),
+    total_price: z.optional(z.string()),
+    unit_of_measure: z.string(),
+    unit_price: z.string(),
+    updated_at: z.optional(z.string()),
+    vendor_notes: z.optional(z.string())
+});
+
+export const zModelsRfq = z.object({
+    award_reason: z.optional(z.string()),
+    awarded_at: z.optional(z.string()),
+    awarded_quotation_id: z.optional(z.string()),
+    get awarded_vendor() {
+        return z.optional(z.lazy((): any => zModelsVendor));
+    },
+    awarded_vendor_id: z.optional(z.string()),
+    cancellation_reason: z.optional(z.string()),
+    closed_at: z.optional(z.string()),
+    closed_by: z.optional(z.string()),
+    cost_center: z.optional(z.string()),
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    get created_by_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    created_by_user_id: z.optional(z.string()),
+    currency: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    delivery_terms: z.optional(z.string()),
+    department: z.optional(zModelsDepartment),
+    department_id: z.optional(z.string()),
+    description: z.optional(z.string()),
+    estimated_budget: z.optional(z.string()),
+    evaluated_at: z.optional(z.string()),
+    evaluated_by: z.optional(z.string()),
+    evaluation_criteria: z.optional(zModelsEvaluationCriteria),
+    evaluation_deadline: z.optional(z.string()),
+    get evaluator_user() {
+        return z.optional(z.lazy((): any => zModelsUser));
+    },
+    id: z.optional(z.string()),
+    internal_notes: z.optional(z.string()),
+    invited_vendor_count: z.optional(z.int()),
+    get items() {
+        return z.optional(z.array(z.lazy((): any => zModelsRfqItem)));
+    },
+    material_request: z.optional(zModelsMaterialRequest),
+    material_request_id: z.optional(z.string()),
+    packing_instructions: z.optional(z.string()),
+    payment_terms: z.optional(z.string()),
+    priority: z.optional(z.string()),
+    project_code: z.optional(z.string()),
+    published_at: z.optional(z.string()),
+    quality_standards: z.optional(z.string()),
+    quotation_deadline: z.string(),
+    get quotations() {
+        return z.optional(z.array(z.lazy((): any => zModelsVendorQuotation)));
+    },
+    quotations_received_count: z.optional(z.int()),
+    remarks: z.optional(z.string()),
+    required_delivery_date: z.string(),
+    rfq_number: z.optional(z.string()),
+    status: z.optional(z.string()),
+    terms_and_conditions: z.optional(z.string()),
+    title: z.string(),
+    type: z.optional(z.string()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string()),
+    vendor_instructions: z.optional(z.string()),
+    warranty_requirements: z.optional(z.string())
+});
+
+export const zModelsRfqItem = z.object({
+    created_at: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    delivery_schedule: z.optional(z.string()),
+    id: z.optional(z.string()),
+    item: z.optional(zModelsItem),
+    item_description: z.string(),
+    item_id: z.optional(z.string()),
+    line_number: z.optional(z.int()),
+    max_budget_price: z.optional(z.string()),
+    notes: z.optional(z.string()),
+    quality_requirements: z.optional(z.string()),
+    quantity: z.number(),
+    rfq: z.optional(zModelsRfq),
+    rfq_id: z.optional(z.string()),
+    target_unit_price: z.optional(z.string()),
+    technical_specs: z.optional(z.string()),
+    unit_of_measure: z.string(),
+    updated_at: z.optional(z.string())
 });
 
 export const zModelsReorderAlert = z.object({
@@ -3359,6 +4064,64 @@ export const zModelsVendorProduct = z.object({
     vendor_id: z.string(),
     vendor_product_name: z.optional(z.string()),
     vendor_sku: z.optional(z.string())
+});
+
+export const zModelsVendorQuotation = z.object({
+    acceptance_reason: z.optional(z.string()),
+    accepted_at: z.optional(z.string()),
+    accepted_by: z.optional(z.string()),
+    attachment_urls: z.optional(z.array(z.string())),
+    compliance_documents: z.optional(z.string()),
+    created_at: z.optional(z.string()),
+    created_by: z.optional(z.string()),
+    currency: z.optional(z.string()),
+    deleted_at: z.optional(z.string()),
+    delivery_lead_time: z.optional(z.int()),
+    delivery_score: z.optional(z.string()),
+    delivery_terms: z.optional(z.string()),
+    freight_charges: z.optional(z.string()),
+    grand_total: z.optional(z.string()),
+    id: z.optional(z.string()),
+    insurance_charges: z.optional(z.string()),
+    internal_notes: z.optional(z.string()),
+    items: z.optional(z.array(zModelsQuotationItem)),
+    other_charges: z.optional(z.string()),
+    packing_charges: z.optional(z.string()),
+    partial_delivery: z.optional(z.boolean()),
+    payment_terms: z.optional(z.string()),
+    price_score: z.optional(z.string()),
+    quality_certificates: z.optional(z.string()),
+    quality_score: z.optional(z.string()),
+    quotation_number: z.optional(z.string()),
+    rank: z.optional(z.int()),
+    rejected_at: z.optional(z.string()),
+    rejected_by: z.optional(z.string()),
+    rejection_reason: z.optional(z.string()),
+    remarks: z.optional(z.string()),
+    review_notes: z.optional(z.string()),
+    reviewed_at: z.optional(z.string()),
+    reviewed_by: z.optional(z.string()),
+    reviewer_user: z.optional(zModelsUser),
+    rfq: z.optional(zModelsRfq),
+    rfq_id: z.optional(z.string()),
+    status: z.optional(z.string()),
+    submitted_at: z.optional(z.string()),
+    submitted_by: z.optional(z.string()),
+    submitter_email: z.optional(z.string()),
+    submitter_phone: z.optional(z.string()),
+    tax_amount: z.optional(z.string()),
+    total_amount: z.optional(z.string()),
+    total_score: z.optional(z.string()),
+    updated_at: z.optional(z.string()),
+    updated_by: z.optional(z.string()),
+    valid_from: z.string(),
+    valid_until: z.string(),
+    vendor: z.optional(zModelsVendor),
+    vendor_id: z.optional(z.string()),
+    vendor_notes: z.optional(z.string()),
+    vendor_rating_score: z.optional(z.string()),
+    warranty_period: z.optional(z.int()),
+    warranty_terms: z.optional(z.string())
 });
 
 export const zModelsWorkOrder = z.object({
@@ -3722,6 +4485,23 @@ export const zServicesUserResponseWithDetails = z.object({
     status: z.optional(z.string()),
     two_factor_enabled: z.optional(z.boolean()),
     updated_at: z.optional(z.string())
+});
+
+export const zServicesVendorDashboardData = z.object({
+    active_vendors: z.optional(z.int()),
+    avg_on_time_delivery_rate: z.optional(z.number()),
+    avg_performance_score: z.optional(z.number()),
+    avg_quality_accept_rate: z.optional(z.number()),
+    blacklisted_vendors: z.optional(z.int()),
+    compliance_alerts: z.optional(z.array(zServicesVendorComplianceReport)),
+    low_performing_vendors: z.optional(z.array(zModelsVendor)),
+    preferred_vendors: z.optional(z.int()),
+    top_vendors_by_spend: z.optional(z.array(zServicesVendorSpendReport)),
+    total_vendors: z.optional(z.int()),
+    vendors_by_grade: z.optional(z.record(z.string(), z.int())),
+    vendors_by_risk_level: z.optional(z.record(z.string(), z.int())),
+    vendors_by_type: z.optional(z.record(z.string(), z.int())),
+    vendors_under_review: z.optional(z.int())
 });
 
 export const zPostAuthChangePasswordData = z.object({
@@ -4155,42 +4935,6 @@ export const zGetInventoryStockTotalResponse = zResponseResponse.and(z.object({
     data: z.optional(z.record(z.string(), z.int()))
 }));
 
-export const zGetProcurementGrnsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        status: z.optional(z.string()),
-        purchase_order_id: z.optional(z.string()),
-        vendor_id: z.optional(z.string()),
-        location_id: z.optional(z.string()),
-        from_date: z.optional(z.string()),
-        to_date: z.optional(z.string()),
-        invoice_number: z.optional(z.string()),
-        search: z.optional(z.string()),
-        stock_updated: z.optional(z.boolean()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20),
-        sort_by: z.optional(z.string()).default('created_at'),
-        sort_order: z.optional(z.string()).default('DESC')
-    }))
-});
-
-/**
- * GRNs list with pagination
- */
-export const zGetProcurementGrnsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementGrnsData = z.object({
-    body: zServicesCreateGrndto,
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * GRN created successfully
- */
-export const zPostProcurementGrnsResponse = z.record(z.string(), z.unknown());
-
 export const zGetProcurementGrnsDashboardData = z.object({
     body: z.optional(z.never()),
     path: z.optional(z.never()),
@@ -4200,180 +4944,9 @@ export const zGetProcurementGrnsDashboardData = z.object({
 /**
  * Dashboard statistics
  */
-export const zGetProcurementGrnsDashboardResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementGrnsNumberByGrnNumberData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        grn_number: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * GRN details
- */
-export const zGetProcurementGrnsNumberByGrnNumberResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementGrnsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * GRN details
- */
-export const zGetProcurementGrnsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementGrnsByIdData = z.object({
-    body: zServicesUpdateGrndto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * GRN updated successfully
- */
-export const zPutProcurementGrnsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementGrnsByIdApproveData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * GRN approved and stock updated
- */
-export const zPostProcurementGrnsByIdApproveResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementGrnsByIdCloseData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * GRN closed successfully
- */
-export const zPostProcurementGrnsByIdCloseResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementGrnsByIdInspectData = z.object({
-    body: zServicesRecordInspectionDto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Inspection recorded successfully
- */
-export const zPostProcurementGrnsByIdInspectResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementGrnsByIdRejectData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * GRN rejected successfully
- */
-export const zPostProcurementGrnsByIdRejectResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementGrnsByIdStockImpactData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Stock movements list
- */
-export const zGetProcurementGrnsByIdStockImpactResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementItemsByItemIdVendorsData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        item_id: z.string()
-    }),
-    query: z.optional(z.object({
-        active_only: z.optional(z.boolean()).default(false)
-    }))
-});
-
-/**
- * Vendors list
- */
-export const zGetProcurementItemsByItemIdVendorsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementMaterialRequestsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        status: z.optional(z.enum([
-            'DRAFT',
-            'PENDING',
-            'APPROVED',
-            'REJECTED',
-            'PARTIALLY_FULFILLED',
-            'FULFILLED',
-            'CANCELLED'
-        ])),
-        priority: z.optional(z.enum([
-            'CRITICAL',
-            'HIGH',
-            'MEDIUM',
-            'LOW'
-        ])),
-        type: z.optional(z.enum([
-            'PRODUCTION',
-            'MAINTENANCE',
-            'CONSUMPTION',
-            'PROJECT',
-            'STOCK_REPLENISHMENT'
-        ])),
-        department_id: z.optional(z.string()),
-        user_id: z.optional(z.string()),
-        is_urgent: z.optional(z.boolean()),
-        is_overdue: z.optional(z.boolean()),
-        search: z.optional(z.string()),
-        from_date: z.optional(z.string()),
-        to_date: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * List of requests
- */
-export const zGetProcurementMaterialRequestsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementMaterialRequestsData = z.object({
-    body: zServicesCreateMaterialRequestDto,
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Request created successfully
- */
-export const zPostProcurementMaterialRequestsResponse = z.record(z.string(), z.unknown());
+export const zGetProcurementGrnsDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesGrnDashboardStats)
+}));
 
 export const zGetProcurementMaterialRequestsAnalyticsFulfillmentData = z.object({
     body: z.optional(z.never()),
@@ -4384,7 +4957,9 @@ export const zGetProcurementMaterialRequestsAnalyticsFulfillmentData = z.object(
 /**
  * Fulfillment statistics
  */
-export const zGetProcurementMaterialRequestsAnalyticsFulfillmentResponse = z.record(z.string(), z.unknown());
+export const zGetProcurementMaterialRequestsAnalyticsFulfillmentResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zGetProcurementMaterialRequestsDashboardData = z.object({
     body: z.optional(z.never()),
@@ -4395,53 +4970,9 @@ export const zGetProcurementMaterialRequestsDashboardData = z.object({
 /**
  * Dashboard data
  */
-export const zGetProcurementMaterialRequestsDashboardResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementMaterialRequestsMyRequestsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.object({
-        user_id: z.string()
-    })
-});
-
-/**
- * List of user's requests
- */
-export const zGetProcurementMaterialRequestsMyRequestsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementMaterialRequestsOverdueData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * List of overdue requests
- */
-export const zGetProcurementMaterialRequestsOverdueResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementMaterialRequestsPendingData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * List of pending requests
- */
-export const zGetProcurementMaterialRequestsPendingResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementMaterialRequestsUrgentData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * List of urgent requests
- */
-export const zGetProcurementMaterialRequestsUrgentResponse = z.record(z.string(), z.unknown());
+export const zGetProcurementMaterialRequestsDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zDeleteProcurementMaterialRequestsByIdData = z.object({
     body: z.optional(z.never()),
@@ -4454,33 +4985,7 @@ export const zDeleteProcurementMaterialRequestsByIdData = z.object({
 /**
  * Request deleted successfully
  */
-export const zDeleteProcurementMaterialRequestsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementMaterialRequestsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Request details
- */
-export const zGetProcurementMaterialRequestsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementMaterialRequestsByIdData = z.object({
-    body: zServicesUpdateMaterialRequestDto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Request updated successfully
- */
-export const zPutProcurementMaterialRequestsByIdResponse = z.record(z.string(), z.unknown());
+export const zDeleteProcurementMaterialRequestsByIdResponse = zResponseResponse;
 
 export const zPostProcurementMaterialRequestsByIdApproveData = z.object({
     body: z.optional(z.record(z.string(), z.string())),
@@ -4493,7 +4998,7 @@ export const zPostProcurementMaterialRequestsByIdApproveData = z.object({
 /**
  * Request approved successfully
  */
-export const zPostProcurementMaterialRequestsByIdApproveResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementMaterialRequestsByIdApproveResponse = zResponseResponse;
 
 export const zPostProcurementMaterialRequestsByIdCancelData = z.object({
     body: z.record(z.string(), z.string()),
@@ -4506,7 +5011,7 @@ export const zPostProcurementMaterialRequestsByIdCancelData = z.object({
 /**
  * Request cancelled successfully
  */
-export const zPostProcurementMaterialRequestsByIdCancelResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementMaterialRequestsByIdCancelResponse = zResponseResponse;
 
 export const zDeleteProcurementMaterialRequestsByIdItemsByItemIdData = z.object({
     body: z.optional(z.never()),
@@ -4520,7 +5025,7 @@ export const zDeleteProcurementMaterialRequestsByIdItemsByItemIdData = z.object(
 /**
  * Item removed successfully
  */
-export const zDeleteProcurementMaterialRequestsByIdItemsByItemIdResponse = z.record(z.string(), z.unknown());
+export const zDeleteProcurementMaterialRequestsByIdItemsByItemIdResponse = zResponseResponse;
 
 export const zPostProcurementMaterialRequestsByIdItemsByItemIdIssueData = z.object({
     body: z.record(z.string(), z.unknown()),
@@ -4534,7 +5039,7 @@ export const zPostProcurementMaterialRequestsByIdItemsByItemIdIssueData = z.obje
 /**
  * Quantity issued successfully
  */
-export const zPostProcurementMaterialRequestsByIdItemsByItemIdIssueResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementMaterialRequestsByIdItemsByItemIdIssueResponse = zResponseResponse;
 
 export const zPostProcurementMaterialRequestsByIdRejectData = z.object({
     body: z.record(z.string(), z.string()),
@@ -4547,7 +5052,7 @@ export const zPostProcurementMaterialRequestsByIdRejectData = z.object({
 /**
  * Request rejected successfully
  */
-export const zPostProcurementMaterialRequestsByIdRejectResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementMaterialRequestsByIdRejectResponse = zResponseResponse;
 
 export const zPostProcurementMaterialRequestsByIdSubmitData = z.object({
     body: z.optional(z.record(z.string(), z.string())),
@@ -4560,43 +5065,7 @@ export const zPostProcurementMaterialRequestsByIdSubmitData = z.object({
 /**
  * Request submitted successfully
  */
-export const zPostProcurementMaterialRequestsByIdSubmitResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementPurchaseOrdersData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        status: z.optional(z.string()),
-        vendor_id: z.optional(z.string()),
-        from_date: z.optional(z.string()),
-        to_date: z.optional(z.string()),
-        min_amount: z.optional(z.number()),
-        max_amount: z.optional(z.number()),
-        delivery_from_date: z.optional(z.string()),
-        delivery_to_date: z.optional(z.string()),
-        search: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20),
-        sort_by: z.optional(z.string()).default('created_at'),
-        sort_order: z.optional(z.string()).default('DESC')
-    }))
-});
-
-/**
- * Purchase orders list
- */
-export const zGetProcurementPurchaseOrdersResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersData = z.object({
-    body: zServicesCreatePurchaseOrderDto,
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order created successfully
- */
-export const zPostProcurementPurchaseOrdersResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementMaterialRequestsByIdSubmitResponse = zResponseResponse;
 
 export const zGetProcurementPurchaseOrdersDashboardData = z.object({
     body: z.optional(z.never()),
@@ -4607,18 +5076,9 @@ export const zGetProcurementPurchaseOrdersDashboardData = z.object({
 /**
  * Dashboard statistics
  */
-export const zGetProcurementPurchaseOrdersDashboardResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersFromQuotationData = z.object({
-    body: z.record(z.string(), z.unknown()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order created from quotation
- */
-export const zPostProcurementPurchaseOrdersFromQuotationResponse = z.record(z.string(), z.unknown());
+export const zGetProcurementPurchaseOrdersDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesPurchaseOrderDashboardStats)
+}));
 
 export const zDeleteProcurementPurchaseOrdersByIdData = z.object({
     body: z.optional(z.never()),
@@ -4631,252 +5091,7 @@ export const zDeleteProcurementPurchaseOrdersByIdData = z.object({
 /**
  * Purchase order deleted successfully
  */
-export const zDeleteProcurementPurchaseOrdersByIdResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementPurchaseOrdersByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order details
- */
-export const zGetProcurementPurchaseOrdersByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementPurchaseOrdersByIdData = z.object({
-    body: zServicesUpdatePurchaseOrderDto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order updated successfully
- */
-export const zPutProcurementPurchaseOrdersByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdApproveData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order approved
- */
-export const zPostProcurementPurchaseOrdersByIdApproveResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdCancelData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order cancelled
- */
-export const zPostProcurementPurchaseOrdersByIdCancelResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdCloseData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order closed
- */
-export const zPostProcurementPurchaseOrdersByIdCloseResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdIssueData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order issued
- */
-export const zPostProcurementPurchaseOrdersByIdIssueResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdLinesData = z.object({
-    body: zServicesCreatePurchaseOrderLineDto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Line item added successfully
- */
-export const zPostProcurementPurchaseOrdersByIdLinesResponse = z.record(z.string(), z.unknown());
-
-export const zDeleteProcurementPurchaseOrdersByIdLinesByLineIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string(),
-        line_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Line item deleted successfully
- */
-export const zDeleteProcurementPurchaseOrdersByIdLinesByLineIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementPurchaseOrdersByIdLinesByLineIdData = z.object({
-    body: zServicesCreatePurchaseOrderLineDto,
-    path: z.object({
-        id: z.string(),
-        line_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Line item updated successfully
- */
-export const zPutProcurementPurchaseOrdersByIdLinesByLineIdResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdRejectData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order rejected
- */
-export const zPostProcurementPurchaseOrdersByIdRejectResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdReopenData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order reopened
- */
-export const zPostProcurementPurchaseOrdersByIdReopenResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdSubmitData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Purchase order submitted successfully
- */
-export const zPostProcurementPurchaseOrdersByIdSubmitResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementPurchaseOrdersByIdUpdateReceiptData = z.object({
-    body: z.array(zServicesUpdateReceiptQuantityDto),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Receipt quantities updated
- */
-export const zPostProcurementPurchaseOrdersByIdUpdateReceiptResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementPurchaseOrdersByPoIdGrnsData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        po_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * List of GRNs
- */
-export const zGetProcurementPurchaseOrdersByPoIdGrnsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementQuotationsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        rfq_id: z.optional(z.string()),
-        vendor_id: z.optional(z.string()),
-        status: z.optional(z.string()),
-        valid_from: z.optional(z.string()),
-        valid_to: z.optional(z.string()),
-        min_total: z.optional(z.number()),
-        max_total: z.optional(z.number()),
-        search: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20),
-        sort_by: z.optional(z.string()).default('created_at'),
-        sort_order: z.optional(z.string()).default('DESC')
-    }))
-});
-
-/**
- * Quotations list
- */
-export const zGetProcurementQuotationsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementQuotationsData = z.object({
-    body: zServicesCreateQuotationDto,
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation created successfully
- */
-export const zPostProcurementQuotationsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementQuotationsByNumberByQuotationNumberData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        quotation_number: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation details
- */
-export const zGetProcurementQuotationsByNumberByQuotationNumberResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementQuotationsCompareByRfqIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        rfq_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotations comparison
- */
-export const zGetProcurementQuotationsCompareByRfqIdResponse = z.record(z.string(), z.unknown());
+export const zDeleteProcurementPurchaseOrdersByIdResponse = zResponseResponse;
 
 export const zGetProcurementQuotationsStatsData = z.object({
     body: z.optional(z.never()),
@@ -4889,7 +5104,9 @@ export const zGetProcurementQuotationsStatsData = z.object({
 /**
  * Statistics
  */
-export const zGetProcurementQuotationsStatsResponse = z.record(z.string(), z.unknown());
+export const zGetProcurementQuotationsStatsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zDeleteProcurementQuotationsByIdData = z.object({
     body: z.optional(z.never()),
@@ -4902,111 +5119,7 @@ export const zDeleteProcurementQuotationsByIdData = z.object({
 /**
  * Quotation deleted successfully
  */
-export const zDeleteProcurementQuotationsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementQuotationsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation details
- */
-export const zGetProcurementQuotationsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementQuotationsByIdData = z.object({
-    body: zServicesUpdateQuotationDto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation updated successfully
- */
-export const zPutProcurementQuotationsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementQuotationsByIdAcceptData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation accepted
- */
-export const zPostProcurementQuotationsByIdAcceptResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementQuotationsByIdEvaluateData = z.object({
-    body: z.record(z.string(), z.number()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation evaluated
- */
-export const zPostProcurementQuotationsByIdEvaluateResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementQuotationsByIdItemsData = z.object({
-    body: zServicesCreateQuotationItemDto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Item added successfully
- */
-export const zPostProcurementQuotationsByIdItemsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementQuotationsByIdRejectData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation rejected
- */
-export const zPostProcurementQuotationsByIdRejectResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementQuotationsByIdReviewData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation marked under review
- */
-export const zPostProcurementQuotationsByIdReviewResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementQuotationsByIdSubmitData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Quotation submitted successfully
- */
-export const zPostProcurementQuotationsByIdSubmitResponse = z.record(z.string(), z.unknown());
+export const zDeleteProcurementQuotationsByIdResponse = zResponseResponse;
 
 export const zDeleteProcurementRfqItemsByItemIdData = z.object({
     body: z.optional(z.never()),
@@ -5019,72 +5132,7 @@ export const zDeleteProcurementRfqItemsByItemIdData = z.object({
 /**
  * Item deleted successfully
  */
-export const zDeleteProcurementRfqItemsByItemIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementRfqItemsByItemIdData = z.object({
-    body: zServicesCreateRfqItemDto,
-    path: z.object({
-        item_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Item updated successfully
- */
-export const zPutProcurementRfqItemsByItemIdResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementRfqsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        status: z.optional(z.string()),
-        type: z.optional(z.string()),
-        priority: z.optional(z.string()),
-        department_id: z.optional(z.string()),
-        created_by_user_id: z.optional(z.string()),
-        material_request_id: z.optional(z.string()),
-        awarded_vendor_id: z.optional(z.string()),
-        deadline_from: z.optional(z.string()),
-        deadline_to: z.optional(z.string()),
-        published_from: z.optional(z.string()),
-        published_to: z.optional(z.string()),
-        search: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20),
-        sort_by: z.optional(z.string()).default('created_at'),
-        sort_order: z.optional(z.string()).default('DESC')
-    }))
-});
-
-/**
- * RFQs list
- */
-export const zGetProcurementRfqsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsData = z.object({
-    body: zServicesCreateRfqdto,
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ created successfully
- */
-export const zPostProcurementRfqsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementRfqsByNumberByRfqNumberData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        rfq_number: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ details
- */
-export const zGetProcurementRfqsByNumberByRfqNumberResponse = z.record(z.string(), z.unknown());
+export const zDeleteProcurementRfqItemsByItemIdResponse = zResponseResponse;
 
 export const zGetProcurementRfqsDashboardStatsData = z.object({
     body: z.optional(z.never()),
@@ -5095,7 +5143,9 @@ export const zGetProcurementRfqsDashboardStatsData = z.object({
 /**
  * Dashboard statistics
  */
-export const zGetProcurementRfqsDashboardStatsResponse = z.record(z.string(), z.unknown());
+export const zGetProcurementRfqsDashboardStatsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zDeleteProcurementRfqsByIdData = z.object({
     body: z.optional(z.never()),
@@ -5108,182 +5158,7 @@ export const zDeleteProcurementRfqsByIdData = z.object({
 /**
  * RFQ deleted successfully
  */
-export const zDeleteProcurementRfqsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementRfqsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ details
- */
-export const zGetProcurementRfqsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementRfqsByIdData = z.object({
-    body: zServicesUpdateRfqdto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ updated successfully
- */
-export const zPutProcurementRfqsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdAwardData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ awarded
- */
-export const zPostProcurementRfqsByIdAwardResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdCancelData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ cancelled
- */
-export const zPostProcurementRfqsByIdCancelResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdCloseData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ closed
- */
-export const zPostProcurementRfqsByIdCloseResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdCompleteEvaluationData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Evaluation completed
- */
-export const zPostProcurementRfqsByIdCompleteEvaluationResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdEvaluateData = z.object({
-    body: z.record(z.string(), z.string()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Evaluation started
- */
-export const zPostProcurementRfqsByIdEvaluateResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdItemsData = z.object({
-    body: zServicesCreateRfqItemDto,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Item added successfully
- */
-export const zPostProcurementRfqsByIdItemsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdPublishData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * RFQ published successfully
- */
-export const zPostProcurementRfqsByIdPublishResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementRfqsByIdQuotationsReceivedData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Status updated successfully
- */
-export const zPostProcurementRfqsByIdQuotationsReceivedResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        status: z.optional(z.enum([
-            'ACTIVE',
-            'INACTIVE',
-            'BLACKLISTED',
-            'UNDER_REVIEW',
-            'PROSPECTIVE'
-        ])),
-        type: z.optional(z.enum([
-            'RAW_MATERIAL',
-            'CHEMICAL',
-            'EQUIPMENT',
-            'SERVICE',
-            'LOGISTICS',
-            'CONSUMABLE',
-            'PACKAGING',
-            'TOOLING'
-        ])),
-        is_preferred: z.optional(z.boolean()),
-        min_rating: z.optional(z.number()),
-        search: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * Vendor list
- */
-export const zGetProcurementVendorsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsActiveData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Active vendors list
- */
-export const zGetProcurementVendorsActiveResponse = z.record(z.string(), z.unknown());
+export const zDeleteProcurementRfqsByIdResponse = zResponseResponse;
 
 export const zGetProcurementVendorsAnalyticsComplianceData = z.object({
     body: z.optional(z.never()),
@@ -5294,66 +5169,9 @@ export const zGetProcurementVendorsAnalyticsComplianceData = z.object({
 /**
  * Compliance report
  */
-export const zGetProcurementVendorsAnalyticsComplianceResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsAnalyticsTopSpendData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        limit: z.optional(z.int()).default(10)
-    }))
-});
-
-/**
- * Top vendors list
- */
-export const zGetProcurementVendorsAnalyticsTopSpendResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsCodeByCodeData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        code: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Vendor details
- */
-export const zGetProcurementVendorsCodeByCodeResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsDashboardData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Dashboard data
- */
-export const zGetProcurementVendorsDashboardResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsPreferredData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Preferred vendors list
- */
-export const zGetProcurementVendorsPreferredResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsReviewNeededData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Vendors needing review
- */
-export const zGetProcurementVendorsReviewNeededResponse = z.record(z.string(), z.unknown());
+export const zGetProcurementVendorsAnalyticsComplianceResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesVendorComplianceReport)
+}));
 
 export const zDeleteProcurementVendorsByIdData = z.object({
     body: z.optional(z.never()),
@@ -5366,20 +5184,7 @@ export const zDeleteProcurementVendorsByIdData = z.object({
 /**
  * Vendor deleted successfully
  */
-export const zDeleteProcurementVendorsByIdResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Vendor details
- */
-export const zGetProcurementVendorsByIdResponse = z.record(z.string(), z.unknown());
+export const zDeleteProcurementVendorsByIdResponse = zResponseResponse;
 
 export const zPostProcurementVendorsByIdActivateData = z.object({
     body: z.optional(z.never()),
@@ -5392,7 +5197,7 @@ export const zPostProcurementVendorsByIdActivateData = z.object({
 /**
  * Vendor activated successfully
  */
-export const zPostProcurementVendorsByIdActivateResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementVendorsByIdActivateResponse = zResponseResponse;
 
 export const zPostProcurementVendorsByIdBlacklistData = z.object({
     body: z.record(z.string(), z.unknown()),
@@ -5405,7 +5210,7 @@ export const zPostProcurementVendorsByIdBlacklistData = z.object({
 /**
  * Vendor blacklisted successfully
  */
-export const zPostProcurementVendorsByIdBlacklistResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementVendorsByIdBlacklistResponse = zResponseResponse;
 
 export const zPostProcurementVendorsByIdDeactivateData = z.object({
     body: z.record(z.string(), z.string()),
@@ -5418,20 +5223,7 @@ export const zPostProcurementVendorsByIdDeactivateData = z.object({
 /**
  * Vendor deactivated successfully
  */
-export const zPostProcurementVendorsByIdDeactivateResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsByIdPerformanceData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Performance metrics
- */
-export const zGetProcurementVendorsByIdPerformanceResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementVendorsByIdDeactivateResponse = zResponseResponse;
 
 export const zPostProcurementVendorsByIdPerformanceDeliveryData = z.object({
     body: z.record(z.string(), z.boolean()),
@@ -5444,7 +5236,7 @@ export const zPostProcurementVendorsByIdPerformanceDeliveryData = z.object({
 /**
  * Performance updated successfully
  */
-export const zPostProcurementVendorsByIdPerformanceDeliveryResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementVendorsByIdPerformanceDeliveryResponse = zResponseResponse;
 
 export const zPostProcurementVendorsByIdPerformanceQualityData = z.object({
     body: z.record(z.string(), z.unknown()),
@@ -5457,76 +5249,7 @@ export const zPostProcurementVendorsByIdPerformanceQualityData = z.object({
 /**
  * Performance updated successfully
  */
-export const zPostProcurementVendorsByIdPerformanceQualityResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsByIdProductsData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.object({
-        active_only: z.optional(z.boolean()).default(false)
-    }))
-});
-
-/**
- * Products list
- */
-export const zGetProcurementVendorsByIdProductsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementVendorsByIdProductsData = z.object({
-    body: zHandlersAddVendorProductRequest,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Product added successfully
- */
-export const zPostProcurementVendorsByIdProductsResponse = z.record(z.string(), z.unknown());
-
-export const zPostProcurementVendorsByIdProductsBulkData = z.object({
-    body: zHandlersBulkAddVendorProductRequest,
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Products added successfully
- */
-export const zPostProcurementVendorsByIdProductsBulkResponse = z.record(z.string(), z.unknown());
-
-export const zGetProcurementVendorsByIdProductsByProductIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string(),
-        product_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Product details
- */
-export const zGetProcurementVendorsByIdProductsByProductIdResponse = z.record(z.string(), z.unknown());
-
-export const zPutProcurementVendorsByIdProductsByProductIdData = z.object({
-    body: zHandlersUpdateVendorProductRequest,
-    path: z.object({
-        id: z.string(),
-        product_id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * Product updated successfully
- */
-export const zPutProcurementVendorsByIdProductsByProductIdResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementVendorsByIdPerformanceQualityResponse = zResponseResponse;
 
 export const zPostProcurementVendorsByIdRemoveBlacklistData = z.object({
     body: z.record(z.string(), z.string()),
@@ -5539,7 +5262,7 @@ export const zPostProcurementVendorsByIdRemoveBlacklistData = z.object({
 /**
  * Vendor removed from blacklist successfully
  */
-export const zPostProcurementVendorsByIdRemoveBlacklistResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementVendorsByIdRemoveBlacklistResponse = zResponseResponse;
 
 export const zGetProductionAnalyticsDashboardData = z.object({
     body: z.optional(z.never()),
@@ -5557,7 +5280,9 @@ export const zGetProductionAnalyticsDashboardData = z.object({
 /**
  * Production dashboard data
  */
-export const zGetProductionAnalyticsDashboardResponse = z.record(z.string(), z.unknown());
+export const zGetProductionAnalyticsDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesProductionDashboard)
+}));
 
 export const zGetProductionAnalyticsMaterialVarianceData = z.object({
     body: z.optional(z.never()),
@@ -5575,7 +5300,9 @@ export const zGetProductionAnalyticsMaterialVarianceData = z.object({
 /**
  * Material variance report data
  */
-export const zGetProductionAnalyticsMaterialVarianceResponse = z.record(z.string(), z.unknown());
+export const zGetProductionAnalyticsMaterialVarianceResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesMaterialVarianceReport)
+}));
 
 export const zGetProductionAnalyticsOeeData = z.object({
     body: z.optional(z.never()),
@@ -5593,7 +5320,9 @@ export const zGetProductionAnalyticsOeeData = z.object({
 /**
  * OEE metrics data
  */
-export const zGetProductionAnalyticsOeeResponse = z.record(z.string(), z.unknown());
+export const zGetProductionAnalyticsOeeResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesOeeMetrics)
+}));
 
 export const zGetProductionAnalyticsScrapData = z.object({
     body: z.optional(z.never()),
@@ -5611,24 +5340,9 @@ export const zGetProductionAnalyticsScrapData = z.object({
 /**
  * Scrap analysis data
  */
-export const zGetProductionAnalyticsScrapResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionArtifactMastersData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        category: z.optional(z.string()),
-        is_active: z.optional(z.boolean()),
-        search: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(10)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetProductionArtifactMastersResponse = z.record(z.string(), z.unknown());
+export const zGetProductionAnalyticsScrapResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesScrapAnalysis)
+}));
 
 export const zPostProductionArtifactMastersByIdArchiveData = z.object({
     body: z.optional(z.never()),
@@ -5641,7 +5355,7 @@ export const zPostProductionArtifactMastersByIdArchiveData = z.object({
 /**
  * OK
  */
-export const zPostProductionArtifactMastersByIdArchiveResponse = z.record(z.string(), z.unknown());
+export const zPostProductionArtifactMastersByIdArchiveResponse = zResponseResponse;
 
 export const zPostProductionArtifactMastersByIdCapacityData = z.object({
     body: zHandlersCheckCapacityDto,
@@ -5654,20 +5368,9 @@ export const zPostProductionArtifactMastersByIdCapacityData = z.object({
 /**
  * OK
  */
-export const zPostProductionArtifactMastersByIdCapacityResponse = zServicesProductionCapacity;
-
-export const zGetProductionArtifactMastersByIdMoldsData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetProductionArtifactMastersByIdMoldsResponse = z.record(z.string(), z.unknown());
+export const zPostProductionArtifactMastersByIdCapacityResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesProductionCapacity)
+}));
 
 export const zDeleteProductionBomsByIdData = z.object({
     body: z.optional(z.never()),
@@ -5743,7 +5446,9 @@ export const zGetProductionCostAnalysisByArtifactData = z.object({
 /**
  * OK
  */
-export const zGetProductionCostAnalysisByArtifactResponse = z.record(z.string(), z.unknown());
+export const zGetProductionCostAnalysisByArtifactResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(z.record(z.string(), z.unknown())))
+}));
 
 export const zGetProductionCostAnalysisMoldUtilizationData = z.object({
     body: z.optional(z.never()),
@@ -5754,7 +5459,9 @@ export const zGetProductionCostAnalysisMoldUtilizationData = z.object({
 /**
  * OK
  */
-export const zGetProductionCostAnalysisMoldUtilizationResponse = z.record(z.string(), z.unknown());
+export const zGetProductionCostAnalysisMoldUtilizationResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(z.record(z.string(), z.unknown())))
+}));
 
 export const zGetProductionCostAnalysisStrandedCapacityData = z.object({
     body: z.optional(z.never()),
@@ -5765,48 +5472,9 @@ export const zGetProductionCostAnalysisStrandedCapacityData = z.object({
 /**
  * OK
  */
-export const zGetProductionCostAnalysisStrandedCapacityResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionDowntimeData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        equipment_id: z.optional(z.string()),
-        downtime_reason: z.optional(z.enum([
-            'MACHINE_FAILURE',
-            'TOOL_CHANGE',
-            'MATERIAL_SHORTAGE',
-            'QUALITY_ISSUE',
-            'OPERATOR_ABSENCE',
-            'POWER_OUTAGE',
-            'PREVENTIVE_MAINTENANCE',
-            'SETUP_CHANGEOVER',
-            'CLEANING'
-        ])),
-        downtime_category: z.optional(z.enum(['PLANNED', 'UNPLANNED'])),
-        is_resolved: z.optional(z.boolean()),
-        start_date: z.optional(z.string()),
-        end_date: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * Downtime list
- */
-export const zGetProductionDowntimeResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionDowntimeActiveData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Active downtime list
- */
-export const zGetProductionDowntimeActiveResponse = z.record(z.string(), z.unknown());
+export const zGetProductionCostAnalysisStrandedCapacityResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(z.record(z.string(), z.unknown())))
+}));
 
 export const zGetProductionDowntimeByReasonData = z.object({
     body: z.optional(z.never()),
@@ -5818,9 +5486,11 @@ export const zGetProductionDowntimeByReasonData = z.object({
 });
 
 /**
- * Downtime by reason summary
+ * OK
  */
-export const zGetProductionDowntimeByReasonResponse = z.record(z.string(), z.unknown());
+export const zGetProductionDowntimeByReasonResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zServicesDowntimeReasonSummary))
+}));
 
 export const zGetProductionDowntimeRecurringIssuesData = z.object({
     body: z.optional(z.never()),
@@ -5832,9 +5502,11 @@ export const zGetProductionDowntimeRecurringIssuesData = z.object({
 });
 
 /**
- * Recurring issues list
+ * OK
  */
-export const zGetProductionDowntimeRecurringIssuesResponse = z.record(z.string(), z.unknown());
+export const zGetProductionDowntimeRecurringIssuesResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zServicesRecurringIssue))
+}));
 
 export const zGetProductionDowntimeStatisticsData = z.object({
     body: z.optional(z.never()),
@@ -5847,9 +5519,11 @@ export const zGetProductionDowntimeStatisticsData = z.object({
 });
 
 /**
- * Downtime statistics
+ * OK
  */
-export const zGetProductionDowntimeStatisticsResponse = zServicesDowntimeStatistics;
+export const zGetProductionDowntimeStatisticsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesDowntimeStatistics)
+}));
 
 export const zGetProductionDowntimeByIdImpactData = z.object({
     body: z.optional(z.never()),
@@ -5860,9 +5534,11 @@ export const zGetProductionDowntimeByIdImpactData = z.object({
 });
 
 /**
- * Production impact analysis
+ * OK
  */
-export const zGetProductionDowntimeByIdImpactResponse = zServicesProductionImpact;
+export const zGetProductionDowntimeByIdImpactResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesProductionImpact)
+}));
 
 export const zPostProductionDowntimeByIdResolveData = z.object({
     body: zServicesDowntimeResolutionData,
@@ -5873,9 +5549,9 @@ export const zPostProductionDowntimeByIdResolveData = z.object({
 });
 
 /**
- * Downtime resolved
+ * OK
  */
-export const zPostProductionDowntimeByIdResolveResponse = z.record(z.string(), z.unknown());
+export const zPostProductionDowntimeByIdResolveResponse = zResponseResponse;
 
 export const zGetProductionEquipmentData = z.object({
     body: z.optional(z.never()),
@@ -5910,7 +5586,9 @@ export const zGetProductionEquipmentData = z.object({
 /**
  * Equipment list
  */
-export const zGetProductionEquipmentResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipment))
+}));
 
 export const zPostProductionEquipmentData = z.object({
     body: zModelsEquipment,
@@ -5921,7 +5599,9 @@ export const zPostProductionEquipmentData = z.object({
 /**
  * Equipment created successfully
  */
-export const zPostProductionEquipmentResponse = z.record(z.string(), z.unknown());
+export const zPostProductionEquipmentResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipment)
+}));
 
 export const zGetProductionEquipmentAvailableData = z.object({
     body: z.optional(z.never()),
@@ -5946,7 +5626,9 @@ export const zGetProductionEquipmentAvailableData = z.object({
 /**
  * Available equipment list
  */
-export const zGetProductionEquipmentAvailableResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentAvailableResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipment))
+}));
 
 export const zGetProductionEquipmentAvailableForSlotData = z.object({
     body: z.optional(z.never()),
@@ -5970,7 +5652,9 @@ export const zGetProductionEquipmentAvailableForSlotData = z.object({
 /**
  * Available equipment list
  */
-export const zGetProductionEquipmentAvailableForSlotResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentAvailableForSlotResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipment))
+}));
 
 export const zGetProductionEquipmentDashboardData = z.object({
     body: z.optional(z.never()),
@@ -5981,7 +5665,9 @@ export const zGetProductionEquipmentDashboardData = z.object({
 /**
  * Dashboard data
  */
-export const zGetProductionEquipmentDashboardResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesEquipmentDashboardData)
+}));
 
 export const zDeleteProductionEquipmentByIdData = z.object({
     body: z.optional(z.never()),
@@ -5994,7 +5680,7 @@ export const zDeleteProductionEquipmentByIdData = z.object({
 /**
  * Equipment deleted successfully
  */
-export const zDeleteProductionEquipmentByIdResponse = z.record(z.string(), z.unknown());
+export const zDeleteProductionEquipmentByIdResponse = zResponseResponse;
 
 export const zGetProductionEquipmentByIdData = z.object({
     body: z.optional(z.never()),
@@ -6007,7 +5693,9 @@ export const zGetProductionEquipmentByIdData = z.object({
 /**
  * Equipment details
  */
-export const zGetProductionEquipmentByIdResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipment)
+}));
 
 export const zPutProductionEquipmentByIdData = z.object({
     body: zModelsEquipment,
@@ -6020,7 +5708,9 @@ export const zPutProductionEquipmentByIdData = z.object({
 /**
  * Equipment updated successfully
  */
-export const zPutProductionEquipmentByIdResponse = z.record(z.string(), z.unknown());
+export const zPutProductionEquipmentByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipment)
+}));
 
 export const zGetProductionEquipmentByIdAvailabilityData = z.object({
     body: z.optional(z.never()),
@@ -6036,7 +5726,9 @@ export const zGetProductionEquipmentByIdAvailabilityData = z.object({
 /**
  * Availability status
  */
-export const zGetProductionEquipmentByIdAvailabilityResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentByIdAvailabilityResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zGetProductionEquipmentByIdFindSlotData = z.object({
     body: z.optional(z.never()),
@@ -6053,23 +5745,9 @@ export const zGetProductionEquipmentByIdFindSlotData = z.object({
 /**
  * Available slot
  */
-export const zGetProductionEquipmentByIdFindSlotResponse = zServicesTimeSlot;
-
-export const zGetProductionEquipmentByIdUsageHistoryData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.object({
-        start_date: z.optional(z.iso.datetime()),
-        end_date: z.optional(z.iso.datetime())
-    }))
-});
-
-/**
- * Usage history
- */
-export const zGetProductionEquipmentByIdUsageHistoryResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentByIdFindSlotResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesTimeSlot)
+}));
 
 export const zGetProductionEquipmentByIdUtilizationData = z.object({
     body: z.optional(z.never()),
@@ -6085,39 +5763,9 @@ export const zGetProductionEquipmentByIdUtilizationData = z.object({
 /**
  * Utilization report
  */
-export const zGetProductionEquipmentByIdUtilizationResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionMaintenanceData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        equipment_id: z.optional(z.string()),
-        maintenance_type: z.optional(z.enum([
-            'PREVENTIVE',
-            'CORRECTIVE',
-            'CALIBRATION',
-            'INSPECTION'
-        ])),
-        status: z.optional(z.enum([
-            'SCHEDULED',
-            'IN_PROGRESS',
-            'COMPLETED',
-            'CANCELLED',
-            'OVERDUE'
-        ])),
-        technician_id: z.optional(z.string()),
-        scheduled_from: z.optional(z.string()),
-        scheduled_to: z.optional(z.string()),
-        search: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * Maintenance list
- */
-export const zGetProductionMaintenanceResponse = z.record(z.string(), z.unknown());
+export const zGetProductionEquipmentByIdUtilizationResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesEquipmentUtilizationReport)
+}));
 
 export const zGetProductionMaintenanceActiveData = z.object({
     body: z.optional(z.never()),
@@ -6128,7 +5776,9 @@ export const zGetProductionMaintenanceActiveData = z.object({
 /**
  * Active maintenance list
  */
-export const zGetProductionMaintenanceActiveResponse = z.record(z.string(), z.unknown());
+export const zGetProductionMaintenanceActiveResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zGetProductionMaintenanceCostsData = z.object({
     body: z.optional(z.never()),
@@ -6142,18 +5792,9 @@ export const zGetProductionMaintenanceCostsData = z.object({
 /**
  * Maintenance costs by equipment
  */
-export const zGetProductionMaintenanceCostsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionMaintenanceOverdueData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.never())
-});
-
-/**
- * Overdue maintenance list
- */
-export const zGetProductionMaintenanceOverdueResponse = z.record(z.string(), z.unknown());
+export const zGetProductionMaintenanceCostsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zGetProductionMaintenanceStatisticsData = z.object({
     body: z.optional(z.never()),
@@ -6168,7 +5809,9 @@ export const zGetProductionMaintenanceStatisticsData = z.object({
 /**
  * Maintenance statistics
  */
-export const zGetProductionMaintenanceStatisticsResponse = zServicesMaintenanceStatistics;
+export const zGetProductionMaintenanceStatisticsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesMaintenanceStatistics)
+}));
 
 export const zGetProductionMaintenanceUpcomingData = z.object({
     body: z.optional(z.never()),
@@ -6181,7 +5824,9 @@ export const zGetProductionMaintenanceUpcomingData = z.object({
 /**
  * Upcoming maintenance list
  */
-export const zGetProductionMaintenanceUpcomingResponse = z.record(z.string(), z.unknown());
+export const zGetProductionMaintenanceUpcomingResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zPostProductionMaintenanceByIdCompleteData = z.object({
     body: zServicesMaintenanceCompletionData,
@@ -6194,7 +5839,7 @@ export const zPostProductionMaintenanceByIdCompleteData = z.object({
 /**
  * Maintenance completed
  */
-export const zPostProductionMaintenanceByIdCompleteResponse = z.record(z.string(), z.unknown());
+export const zPostProductionMaintenanceByIdCompleteResponse = zResponseResponse;
 
 export const zPostProductionMaintenanceByIdStartData = z.object({
     body: z.optional(z.never()),
@@ -6207,7 +5852,7 @@ export const zPostProductionMaintenanceByIdStartData = z.object({
 /**
  * Maintenance started
  */
-export const zPostProductionMaintenanceByIdStartResponse = z.record(z.string(), z.unknown());
+export const zPostProductionMaintenanceByIdStartResponse = zResponseResponse;
 
 export const zGetProductionMoldPoolDashboardData = z.object({
     body: z.optional(z.never()),
@@ -6218,39 +5863,9 @@ export const zGetProductionMoldPoolDashboardData = z.object({
 /**
  * OK
  */
-export const zGetProductionMoldPoolDashboardResponse = zServicesMoldPoolDashboard;
-
-export const zGetProductionMoldsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        artifact_master_id: z.optional(z.string()),
-        status: z.optional(z.string()),
-        is_active: z.optional(z.boolean()),
-        min_health: z.optional(z.number()),
-        search: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(10)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetProductionMoldsResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionMoldsAvailableData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.object({
-        artifact_master_id: z.string()
-    })
-});
-
-/**
- * OK
- */
-export const zGetProductionMoldsAvailableResponse = z.record(z.string(), z.unknown());
+export const zGetProductionMoldPoolDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesMoldPoolDashboard)
+}));
 
 export const zPostProductionMoldsByIdActivateData = z.object({
     body: z.optional(z.never()),
@@ -6263,7 +5878,7 @@ export const zPostProductionMoldsByIdActivateData = z.object({
 /**
  * OK
  */
-export const zPostProductionMoldsByIdActivateResponse = z.record(z.string(), z.unknown());
+export const zPostProductionMoldsByIdActivateResponse = zResponseResponse;
 
 export const zPostProductionMoldsByIdMaintenanceData = z.object({
     body: zHandlersScheduleMaintenanceDto,
@@ -6276,7 +5891,7 @@ export const zPostProductionMoldsByIdMaintenanceData = z.object({
 /**
  * OK
  */
-export const zPostProductionMoldsByIdMaintenanceResponse = z.record(z.string(), z.unknown());
+export const zPostProductionMoldsByIdMaintenanceResponse = zResponseResponse;
 
 export const zPostProductionMoldsByIdRetireData = z.object({
     body: zHandlersRetireMoldDto,
@@ -6289,20 +5904,7 @@ export const zPostProductionMoldsByIdRetireData = z.object({
 /**
  * OK
  */
-export const zPostProductionMoldsByIdRetireResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionMoldsByIdUsageHistoryData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetProductionMoldsByIdUsageHistoryResponse = z.record(z.string(), z.unknown());
+export const zPostProductionMoldsByIdRetireResponse = zResponseResponse;
 
 export const zGetProductionProcessesData = z.object({
     body: z.optional(z.never()),
@@ -6540,32 +6142,9 @@ export const zPostProductionQuoteCalculatorData = z.object({
 /**
  * OK
  */
-export const zPostProductionQuoteCalculatorResponse = z.record(z.string(), z.unknown());
-
-export const zGetProductionReservationsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        equipment_id: z.optional(z.string()),
-        work_order_id: z.optional(z.string()),
-        status: z.optional(z.enum([
-            'RESERVED',
-            'IN_USE',
-            'COMPLETED',
-            'CANCELLED'
-        ])),
-        reserved_by: z.optional(z.string()),
-        start_date: z.optional(z.string()),
-        end_date: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        page_size: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * Reservations list
- */
-export const zGetProductionReservationsResponse = z.record(z.string(), z.unknown());
+export const zPostProductionQuoteCalculatorResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(z.record(z.string(), z.unknown())))
+}));
 
 export const zGetProductionReservationsCheckConflictsData = z.object({
     body: z.optional(z.never()),
@@ -6581,7 +6160,9 @@ export const zGetProductionReservationsCheckConflictsData = z.object({
 /**
  * Conflict check result
  */
-export const zGetProductionReservationsCheckConflictsResponse = z.record(z.string(), z.unknown());
+export const zGetProductionReservationsCheckConflictsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zDeleteProductionReservationsByIdData = z.object({
     body: z.record(z.string(), z.string()),
@@ -6594,7 +6175,7 @@ export const zDeleteProductionReservationsByIdData = z.object({
 /**
  * Reservation cancelled
  */
-export const zDeleteProductionReservationsByIdResponse = z.record(z.string(), z.unknown());
+export const zDeleteProductionReservationsByIdResponse = zResponseResponse;
 
 export const zPostProductionReservationsByIdCompleteData = z.object({
     body: z.optional(z.never()),
@@ -6607,7 +6188,7 @@ export const zPostProductionReservationsByIdCompleteData = z.object({
 /**
  * Reservation completed
  */
-export const zPostProductionReservationsByIdCompleteResponse = z.record(z.string(), z.unknown());
+export const zPostProductionReservationsByIdCompleteResponse = zResponseResponse;
 
 export const zPostProductionReservationsByIdStartData = z.object({
     body: z.optional(z.never()),
@@ -6620,7 +6201,7 @@ export const zPostProductionReservationsByIdStartData = z.object({
 /**
  * Reservation started
  */
-export const zPostProductionReservationsByIdStartResponse = z.record(z.string(), z.unknown());
+export const zPostProductionReservationsByIdStartResponse = zResponseResponse;
 
 export const zGetProductionRoutingsDependencyTypesData = z.object({
     body: z.optional(z.never()),
@@ -7014,7 +6595,9 @@ export const zPostProductionWorkOrdersCalculateOptimalAllocationData = z.object(
 /**
  * OK
  */
-export const zPostProductionWorkOrdersCalculateOptimalAllocationResponse = zServicesMoldAllocationPlan;
+export const zPostProductionWorkOrdersCalculateOptimalAllocationResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesMoldAllocationPlan)
+}));
 
 export const zGetProductionWorkOrdersSummaryData = z.object({
     body: z.optional(z.never()),
@@ -7056,7 +6639,9 @@ export const zPostProductionWorkOrdersByIdAllocateMoldsData = z.object({
 /**
  * OK
  */
-export const zPostProductionWorkOrdersByIdAllocateMoldsResponse = z.record(z.string(), z.unknown());
+export const zPostProductionWorkOrdersByIdAllocateMoldsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesMoldAllocationPlan)
+}));
 
 export const zGetProductionWorkOrdersByIdCheckMaterialsData = z.object({
     body: z.optional(z.never()),
@@ -7084,20 +6669,9 @@ export const zGetProductionWorkOrdersByIdCostBreakdownData = z.object({
 /**
  * OK
  */
-export const zGetProductionWorkOrdersByIdCostBreakdownResponse = zServicesCostBreakdown;
-
-export const zGetProductionWorkOrdersByIdMoldAllocationsData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetProductionWorkOrdersByIdMoldAllocationsResponse = z.record(z.string(), z.unknown());
+export const zGetProductionWorkOrdersByIdCostBreakdownResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesCostBreakdown)
+}));
 
 export const zGetProductionWorkshopCheckpointsStatisticsData = z.object({
     body: z.optional(z.never()),
@@ -7318,9 +6892,11 @@ export const zGetQualityAnalyticsDefectsData = z.object({
 });
 
 /**
- * OK
+ * Defect analysis
  */
-export const zGetQualityAnalyticsDefectsResponse = z.record(z.string(), z.unknown());
+export const zGetQualityAnalyticsDefectsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zGetQualityAnalyticsMetricsData = z.object({
     body: z.optional(z.never()),
@@ -7332,39 +6908,11 @@ export const zGetQualityAnalyticsMetricsData = z.object({
 });
 
 /**
- * OK
+ * Quality metrics
  */
-export const zGetQualityAnalyticsMetricsResponse = z.record(z.string(), z.unknown());
-
-export const zGetQualityInspectionPlansData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        inspection_type: z.optional(z.string()),
-        item_id: z.optional(z.string()),
-        is_active: z.optional(z.boolean()),
-        page: z.optional(z.int()).default(1),
-        limit: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetQualityInspectionPlansResponse = z.record(z.string(), z.unknown());
-
-export const zGetQualityInspectionPlansByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetQualityInspectionPlansByIdResponse = z.record(z.string(), z.unknown());
+export const zGetQualityAnalyticsMetricsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.record(z.string(), z.unknown()))
+}));
 
 export const zPutQualityInspectionPlansByIdData = z.object({
     body: z.record(z.string(), z.unknown()),
@@ -7375,40 +6923,9 @@ export const zPutQualityInspectionPlansByIdData = z.object({
 });
 
 /**
- * OK
+ * Inspection plan updated successfully
  */
-export const zPutQualityInspectionPlansByIdResponse = z.record(z.string(), z.unknown());
-
-export const zGetQualityInspectionsData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        inspection_type: z.optional(z.string()),
-        status: z.optional(z.string()),
-        item_id: z.optional(z.string()),
-        work_order_id: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        limit: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetQualityInspectionsResponse = z.record(z.string(), z.unknown());
-
-export const zGetQualityInspectionsByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetQualityInspectionsByIdResponse = z.record(z.string(), z.unknown());
+export const zPutQualityInspectionPlansByIdResponse = zResponseResponse;
 
 export const zPostQualityInspectionsByIdCompleteData = z.object({
     body: z.optional(z.never()),
@@ -7419,9 +6936,9 @@ export const zPostQualityInspectionsByIdCompleteData = z.object({
 });
 
 /**
- * OK
+ * Inspection completed successfully
  */
-export const zPostQualityInspectionsByIdCompleteResponse = z.record(z.string(), z.unknown());
+export const zPostQualityInspectionsByIdCompleteResponse = zResponseResponse;
 
 export const zPostQualityInspectionsByIdFailData = z.object({
     body: z.record(z.string(), z.string()),
@@ -7432,9 +6949,9 @@ export const zPostQualityInspectionsByIdFailData = z.object({
 });
 
 /**
- * OK
+ * Inspection failed
  */
-export const zPostQualityInspectionsByIdFailResponse = z.record(z.string(), z.unknown());
+export const zPostQualityInspectionsByIdFailResponse = zResponseResponse;
 
 export const zPostQualityInspectionsByIdStartData = z.object({
     body: z.optional(z.never()),
@@ -7445,40 +6962,9 @@ export const zPostQualityInspectionsByIdStartData = z.object({
 });
 
 /**
- * OK
+ * Inspection started successfully
  */
-export const zPostQualityInspectionsByIdStartResponse = z.record(z.string(), z.unknown());
-
-export const zGetQualityNcrData = z.object({
-    body: z.optional(z.never()),
-    path: z.optional(z.never()),
-    query: z.optional(z.object({
-        status: z.optional(z.string()),
-        severity: z.optional(z.string()),
-        item_id: z.optional(z.string()),
-        work_order_id: z.optional(z.string()),
-        page: z.optional(z.int()).default(1),
-        limit: z.optional(z.int()).default(20)
-    }))
-});
-
-/**
- * OK
- */
-export const zGetQualityNcrResponse = z.record(z.string(), z.unknown());
-
-export const zGetQualityNcrByIdData = z.object({
-    body: z.optional(z.never()),
-    path: z.object({
-        id: z.string()
-    }),
-    query: z.optional(z.never())
-});
-
-/**
- * OK
- */
-export const zGetQualityNcrByIdResponse = z.record(z.string(), z.unknown());
+export const zPostQualityInspectionsByIdStartResponse = zResponseResponse;
 
 export const zPutQualityNcrByIdData = z.object({
     body: z.record(z.string(), z.unknown()),
@@ -7489,9 +6975,9 @@ export const zPutQualityNcrByIdData = z.object({
 });
 
 /**
- * OK
+ * NCR updated successfully
  */
-export const zPutQualityNcrByIdResponse = z.record(z.string(), z.unknown());
+export const zPutQualityNcrByIdResponse = zResponseResponse;
 
 export const zPostQualityNcrByIdAssignData = z.object({
     body: z.record(z.string(), z.string()),
@@ -7502,9 +6988,9 @@ export const zPostQualityNcrByIdAssignData = z.object({
 });
 
 /**
- * OK
+ * NCR assigned successfully
  */
-export const zPostQualityNcrByIdAssignResponse = z.record(z.string(), z.unknown());
+export const zPostQualityNcrByIdAssignResponse = zResponseResponse;
 
 export const zPostQualityNcrByIdCloseData = z.object({
     body: z.record(z.string(), z.unknown()),
@@ -7515,9 +7001,9 @@ export const zPostQualityNcrByIdCloseData = z.object({
 });
 
 /**
- * OK
+ * NCR closed successfully
  */
-export const zPostQualityNcrByIdCloseResponse = z.record(z.string(), z.unknown());
+export const zPostQualityNcrByIdCloseResponse = zResponseResponse;
 
 export const zPostQualityNcrByIdDispositionData = z.object({
     body: z.record(z.string(), z.unknown()),
@@ -7528,9 +7014,9 @@ export const zPostQualityNcrByIdDispositionData = z.object({
 });
 
 /**
- * OK
+ * NCR disposition updated successfully
  */
-export const zPostQualityNcrByIdDispositionResponse = z.record(z.string(), z.unknown());
+export const zPostQualityNcrByIdDispositionResponse = zResponseResponse;
 
 export const zDeleteUsersByIdData = z.object({
     body: z.optional(z.never()),
@@ -7830,6 +7316,325 @@ export const zPostInventoryStockTransferResponse = zResponseResponse.and(z.objec
     data: z.optional(zServicesTransferStockResponse)
 }));
 
+export const zGetProcurementGrnsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        status: z.optional(z.string()),
+        purchase_order_id: z.optional(z.string()),
+        vendor_id: z.optional(z.string()),
+        location_id: z.optional(z.string()),
+        from_date: z.optional(z.string()),
+        to_date: z.optional(z.string()),
+        invoice_number: z.optional(z.string()),
+        search: z.optional(z.string()),
+        stock_updated: z.optional(z.boolean()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20),
+        sort_by: z.optional(z.string()).default('created_at'),
+        sort_order: z.optional(z.string()).default('DESC')
+    }))
+});
+
+/**
+ * GRNs list with pagination
+ */
+export const zGetProcurementGrnsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsGoodsReceiptNote))
+}));
+
+export const zPostProcurementGrnsData = z.object({
+    body: zServicesCreateGrndto,
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * GRN created successfully
+ */
+export const zPostProcurementGrnsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zGetProcurementGrnsNumberByGrnNumberData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        grn_number: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * GRN details
+ */
+export const zGetProcurementGrnsNumberByGrnNumberResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zGetProcurementGrnsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * GRN details
+ */
+export const zGetProcurementGrnsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zPutProcurementGrnsByIdData = z.object({
+    body: zServicesUpdateGrndto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * GRN updated successfully
+ */
+export const zPutProcurementGrnsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zPostProcurementGrnsByIdApproveData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * GRN approved and stock updated
+ */
+export const zPostProcurementGrnsByIdApproveResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zPostProcurementGrnsByIdCloseData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * GRN closed successfully
+ */
+export const zPostProcurementGrnsByIdCloseResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zPostProcurementGrnsByIdInspectData = z.object({
+    body: zServicesRecordInspectionDto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Inspection recorded successfully
+ */
+export const zPostProcurementGrnsByIdInspectResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zPostProcurementGrnsByIdRejectData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * GRN rejected successfully
+ */
+export const zPostProcurementGrnsByIdRejectResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsGoodsReceiptNote)
+}));
+
+export const zGetProcurementGrnsByIdStockImpactData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Stock movements list
+ */
+export const zGetProcurementGrnsByIdStockImpactResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsGrnStockMovement))
+}));
+
+export const zGetProcurementItemsByItemIdVendorsData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        item_id: z.string()
+    }),
+    query: z.optional(z.object({
+        active_only: z.optional(z.boolean()).default(false)
+    }))
+});
+
+/**
+ * Vendors list
+ */
+export const zGetProcurementItemsByItemIdVendorsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendorProduct))
+}));
+
+export const zGetProcurementMaterialRequestsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        status: z.optional(z.enum([
+            'DRAFT',
+            'PENDING',
+            'APPROVED',
+            'REJECTED',
+            'PARTIALLY_FULFILLED',
+            'FULFILLED',
+            'CANCELLED'
+        ])),
+        priority: z.optional(z.enum([
+            'CRITICAL',
+            'HIGH',
+            'MEDIUM',
+            'LOW'
+        ])),
+        type: z.optional(z.enum([
+            'PRODUCTION',
+            'MAINTENANCE',
+            'CONSUMPTION',
+            'PROJECT',
+            'STOCK_REPLENISHMENT'
+        ])),
+        department_id: z.optional(z.string()),
+        user_id: z.optional(z.string()),
+        is_urgent: z.optional(z.boolean()),
+        is_overdue: z.optional(z.boolean()),
+        search: z.optional(z.string()),
+        from_date: z.optional(z.string()),
+        to_date: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * List of requests
+ */
+export const zGetProcurementMaterialRequestsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsMaterialRequest))
+}));
+
+export const zPostProcurementMaterialRequestsData = z.object({
+    body: zServicesCreateMaterialRequestDto,
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Request created successfully
+ */
+export const zPostProcurementMaterialRequestsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsMaterialRequest)
+}));
+
+export const zGetProcurementMaterialRequestsMyRequestsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.object({
+        user_id: z.string()
+    })
+});
+
+/**
+ * List of user's requests
+ */
+export const zGetProcurementMaterialRequestsMyRequestsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsMaterialRequest))
+}));
+
+export const zGetProcurementMaterialRequestsOverdueData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * List of overdue requests
+ */
+export const zGetProcurementMaterialRequestsOverdueResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsMaterialRequest))
+}));
+
+export const zGetProcurementMaterialRequestsPendingData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * List of pending requests
+ */
+export const zGetProcurementMaterialRequestsPendingResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsMaterialRequest))
+}));
+
+export const zGetProcurementMaterialRequestsUrgentData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * List of urgent requests
+ */
+export const zGetProcurementMaterialRequestsUrgentResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsMaterialRequest))
+}));
+
+export const zGetProcurementMaterialRequestsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Request details
+ */
+export const zGetProcurementMaterialRequestsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsMaterialRequest)
+}));
+
+export const zPutProcurementMaterialRequestsByIdData = z.object({
+    body: zServicesUpdateMaterialRequestDto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Request updated successfully
+ */
+export const zPutProcurementMaterialRequestsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsMaterialRequest)
+}));
+
 export const zPostProcurementMaterialRequestsByIdItemsData = z.object({
     body: zModelsMaterialRequestItem,
     path: z.object({
@@ -7841,7 +7646,9 @@ export const zPostProcurementMaterialRequestsByIdItemsData = z.object({
 /**
  * Item added successfully
  */
-export const zPostProcurementMaterialRequestsByIdItemsResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementMaterialRequestsByIdItemsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsMaterialRequestItem)
+}));
 
 export const zPutProcurementMaterialRequestsByIdItemsByItemIdData = z.object({
     body: zModelsMaterialRequestItem,
@@ -7855,7 +7662,722 @@ export const zPutProcurementMaterialRequestsByIdItemsByItemIdData = z.object({
 /**
  * Item updated successfully
  */
-export const zPutProcurementMaterialRequestsByIdItemsByItemIdResponse = z.record(z.string(), z.unknown());
+export const zPutProcurementMaterialRequestsByIdItemsByItemIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsMaterialRequestItem)
+}));
+
+export const zGetProcurementPurchaseOrdersData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        status: z.optional(z.string()),
+        vendor_id: z.optional(z.string()),
+        from_date: z.optional(z.string()),
+        to_date: z.optional(z.string()),
+        min_amount: z.optional(z.number()),
+        max_amount: z.optional(z.number()),
+        delivery_from_date: z.optional(z.string()),
+        delivery_to_date: z.optional(z.string()),
+        search: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20),
+        sort_by: z.optional(z.string()).default('created_at'),
+        sort_order: z.optional(z.string()).default('DESC')
+    }))
+});
+
+/**
+ * Purchase orders list
+ */
+export const zGetProcurementPurchaseOrdersResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsPurchaseOrder))
+}));
+
+export const zPostProcurementPurchaseOrdersData = z.object({
+    body: zServicesCreatePurchaseOrderDto,
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order created successfully
+ */
+export const zPostProcurementPurchaseOrdersResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersFromQuotationData = z.object({
+    body: z.record(z.string(), z.unknown()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order created from quotation
+ */
+export const zPostProcurementPurchaseOrdersFromQuotationResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zGetProcurementPurchaseOrdersByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order details
+ */
+export const zGetProcurementPurchaseOrdersByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPutProcurementPurchaseOrdersByIdData = z.object({
+    body: zServicesUpdatePurchaseOrderDto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order updated successfully
+ */
+export const zPutProcurementPurchaseOrdersByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdApproveData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order approved
+ */
+export const zPostProcurementPurchaseOrdersByIdApproveResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdCancelData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order cancelled
+ */
+export const zPostProcurementPurchaseOrdersByIdCancelResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdCloseData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order closed
+ */
+export const zPostProcurementPurchaseOrdersByIdCloseResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdIssueData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order issued
+ */
+export const zPostProcurementPurchaseOrdersByIdIssueResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdLinesData = z.object({
+    body: zServicesCreatePurchaseOrderLineDto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Line item added successfully
+ */
+export const zPostProcurementPurchaseOrdersByIdLinesResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zDeleteProcurementPurchaseOrdersByIdLinesByLineIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string(),
+        line_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Line item deleted successfully
+ */
+export const zDeleteProcurementPurchaseOrdersByIdLinesByLineIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPutProcurementPurchaseOrdersByIdLinesByLineIdData = z.object({
+    body: zServicesCreatePurchaseOrderLineDto,
+    path: z.object({
+        id: z.string(),
+        line_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Line item updated successfully
+ */
+export const zPutProcurementPurchaseOrdersByIdLinesByLineIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdRejectData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order rejected
+ */
+export const zPostProcurementPurchaseOrdersByIdRejectResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdReopenData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order reopened
+ */
+export const zPostProcurementPurchaseOrdersByIdReopenResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdSubmitData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Purchase order submitted successfully
+ */
+export const zPostProcurementPurchaseOrdersByIdSubmitResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zPostProcurementPurchaseOrdersByIdUpdateReceiptData = z.object({
+    body: z.array(zServicesUpdateReceiptQuantityDto),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Receipt quantities updated
+ */
+export const zPostProcurementPurchaseOrdersByIdUpdateReceiptResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsPurchaseOrder)
+}));
+
+export const zGetProcurementPurchaseOrdersByPoIdGrnsData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        po_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * List of GRNs
+ */
+export const zGetProcurementPurchaseOrdersByPoIdGrnsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsGoodsReceiptNote))
+}));
+
+export const zGetProcurementQuotationsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        rfq_id: z.optional(z.string()),
+        vendor_id: z.optional(z.string()),
+        status: z.optional(z.string()),
+        valid_from: z.optional(z.string()),
+        valid_to: z.optional(z.string()),
+        min_total: z.optional(z.number()),
+        max_total: z.optional(z.number()),
+        search: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20),
+        sort_by: z.optional(z.string()).default('created_at'),
+        sort_order: z.optional(z.string()).default('DESC')
+    }))
+});
+
+/**
+ * Quotations list
+ */
+export const zGetProcurementQuotationsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendorQuotation))
+}));
+
+export const zPostProcurementQuotationsData = z.object({
+    body: zServicesCreateQuotationDto,
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation created successfully
+ */
+export const zPostProcurementQuotationsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zGetProcurementQuotationsByNumberByQuotationNumberData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        quotation_number: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation details
+ */
+export const zGetProcurementQuotationsByNumberByQuotationNumberResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zGetProcurementQuotationsCompareByRfqIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        rfq_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotations comparison
+ */
+export const zGetProcurementQuotationsCompareByRfqIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendorQuotation))
+}));
+
+export const zGetProcurementQuotationsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation details
+ */
+export const zGetProcurementQuotationsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zPutProcurementQuotationsByIdData = z.object({
+    body: zServicesUpdateQuotationDto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation updated successfully
+ */
+export const zPutProcurementQuotationsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zPostProcurementQuotationsByIdAcceptData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation accepted
+ */
+export const zPostProcurementQuotationsByIdAcceptResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zPostProcurementQuotationsByIdEvaluateData = z.object({
+    body: z.record(z.string(), z.number()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation evaluated
+ */
+export const zPostProcurementQuotationsByIdEvaluateResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zPostProcurementQuotationsByIdItemsData = z.object({
+    body: zServicesCreateQuotationItemDto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Item added successfully
+ */
+export const zPostProcurementQuotationsByIdItemsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsQuotationItem)
+}));
+
+export const zPostProcurementQuotationsByIdRejectData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation rejected
+ */
+export const zPostProcurementQuotationsByIdRejectResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zPostProcurementQuotationsByIdReviewData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation marked under review
+ */
+export const zPostProcurementQuotationsByIdReviewResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zPostProcurementQuotationsByIdSubmitData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Quotation submitted successfully
+ */
+export const zPostProcurementQuotationsByIdSubmitResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorQuotation)
+}));
+
+export const zPutProcurementRfqItemsByItemIdData = z.object({
+    body: zServicesCreateRfqItemDto,
+    path: z.object({
+        item_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Item updated successfully
+ */
+export const zPutProcurementRfqItemsByItemIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfqItem)
+}));
+
+export const zGetProcurementRfqsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        status: z.optional(z.string()),
+        type: z.optional(z.string()),
+        priority: z.optional(z.string()),
+        department_id: z.optional(z.string()),
+        created_by_user_id: z.optional(z.string()),
+        material_request_id: z.optional(z.string()),
+        awarded_vendor_id: z.optional(z.string()),
+        deadline_from: z.optional(z.string()),
+        deadline_to: z.optional(z.string()),
+        published_from: z.optional(z.string()),
+        published_to: z.optional(z.string()),
+        search: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20),
+        sort_by: z.optional(z.string()).default('created_at'),
+        sort_order: z.optional(z.string()).default('DESC')
+    }))
+});
+
+/**
+ * RFQs list
+ */
+export const zGetProcurementRfqsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsRfq))
+}));
+
+export const zPostProcurementRfqsData = z.object({
+    body: zServicesCreateRfqdto,
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ created successfully
+ */
+export const zPostProcurementRfqsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zGetProcurementRfqsByNumberByRfqNumberData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        rfq_number: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ details
+ */
+export const zGetProcurementRfqsByNumberByRfqNumberResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zGetProcurementRfqsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ details
+ */
+export const zGetProcurementRfqsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPutProcurementRfqsByIdData = z.object({
+    body: zServicesUpdateRfqdto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ updated successfully
+ */
+export const zPutProcurementRfqsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPostProcurementRfqsByIdAwardData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ awarded
+ */
+export const zPostProcurementRfqsByIdAwardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPostProcurementRfqsByIdCancelData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ cancelled
+ */
+export const zPostProcurementRfqsByIdCancelResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPostProcurementRfqsByIdCloseData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ closed
+ */
+export const zPostProcurementRfqsByIdCloseResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPostProcurementRfqsByIdCompleteEvaluationData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Evaluation completed
+ */
+export const zPostProcurementRfqsByIdCompleteEvaluationResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPostProcurementRfqsByIdEvaluateData = z.object({
+    body: z.record(z.string(), z.string()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Evaluation started
+ */
+export const zPostProcurementRfqsByIdEvaluateResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPostProcurementRfqsByIdItemsData = z.object({
+    body: zServicesCreateRfqItemDto,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Item added successfully
+ */
+export const zPostProcurementRfqsByIdItemsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfqItem)
+}));
+
+export const zPostProcurementRfqsByIdPublishData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * RFQ published successfully
+ */
+export const zPostProcurementRfqsByIdPublishResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zPostProcurementRfqsByIdQuotationsReceivedData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Status updated successfully
+ */
+export const zPostProcurementRfqsByIdQuotationsReceivedResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsRfq)
+}));
+
+export const zGetProcurementVendorsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        status: z.optional(z.enum([
+            'ACTIVE',
+            'INACTIVE',
+            'BLACKLISTED',
+            'UNDER_REVIEW',
+            'PROSPECTIVE'
+        ])),
+        type: z.optional(z.enum([
+            'RAW_MATERIAL',
+            'CHEMICAL',
+            'EQUIPMENT',
+            'SERVICE',
+            'LOGISTICS',
+            'CONSUMABLE',
+            'PACKAGING',
+            'TOOLING'
+        ])),
+        is_preferred: z.optional(z.boolean()),
+        min_rating: z.optional(z.number()),
+        search: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * Vendor list
+ */
+export const zGetProcurementVendorsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendor))
+}));
 
 export const zPostProcurementVendorsData = z.object({
     body: zModelsVendor,
@@ -7866,7 +8388,106 @@ export const zPostProcurementVendorsData = z.object({
 /**
  * Vendor created successfully
  */
-export const zPostProcurementVendorsResponse = z.record(z.string(), z.unknown());
+export const zPostProcurementVendorsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendor)
+}));
+
+export const zGetProcurementVendorsActiveData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Active vendors list
+ */
+export const zGetProcurementVendorsActiveResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendor))
+}));
+
+export const zGetProcurementVendorsAnalyticsTopSpendData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        limit: z.optional(z.int()).default(10)
+    }))
+});
+
+/**
+ * Top vendors list
+ */
+export const zGetProcurementVendorsAnalyticsTopSpendResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendor))
+}));
+
+export const zGetProcurementVendorsCodeByCodeData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        code: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Vendor details
+ */
+export const zGetProcurementVendorsCodeByCodeResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendor)
+}));
+
+export const zGetProcurementVendorsDashboardData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Dashboard data
+ */
+export const zGetProcurementVendorsDashboardResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesVendorDashboardData)
+}));
+
+export const zGetProcurementVendorsPreferredData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Preferred vendors list
+ */
+export const zGetProcurementVendorsPreferredResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendor))
+}));
+
+export const zGetProcurementVendorsReviewNeededData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Vendors needing review
+ */
+export const zGetProcurementVendorsReviewNeededResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendor))
+}));
+
+export const zGetProcurementVendorsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Vendor details
+ */
+export const zGetProcurementVendorsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendor)
+}));
 
 export const zPutProcurementVendorsByIdData = z.object({
     body: zModelsVendor,
@@ -7879,7 +8500,122 @@ export const zPutProcurementVendorsByIdData = z.object({
 /**
  * Vendor updated successfully
  */
-export const zPutProcurementVendorsByIdResponse = z.record(z.string(), z.unknown());
+export const zPutProcurementVendorsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendor)
+}));
+
+export const zGetProcurementVendorsByIdPerformanceData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Performance metrics
+ */
+export const zGetProcurementVendorsByIdPerformanceResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorPerformance)
+}));
+
+export const zGetProcurementVendorsByIdProductsData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.object({
+        active_only: z.optional(z.boolean()).default(false)
+    }))
+});
+
+/**
+ * Products list
+ */
+export const zGetProcurementVendorsByIdProductsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendorProduct))
+}));
+
+export const zPostProcurementVendorsByIdProductsData = z.object({
+    body: zHandlersAddVendorProductRequest,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Product added successfully
+ */
+export const zPostProcurementVendorsByIdProductsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorProduct)
+}));
+
+export const zPostProcurementVendorsByIdProductsBulkData = z.object({
+    body: zHandlersBulkAddVendorProductRequest,
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Products added successfully
+ */
+export const zPostProcurementVendorsByIdProductsBulkResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsVendorProduct))
+}));
+
+export const zGetProcurementVendorsByIdProductsByProductIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string(),
+        product_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Product details
+ */
+export const zGetProcurementVendorsByIdProductsByProductIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorProduct)
+}));
+
+export const zPutProcurementVendorsByIdProductsByProductIdData = z.object({
+    body: zHandlersUpdateVendorProductRequest,
+    path: z.object({
+        id: z.string(),
+        product_id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Product updated successfully
+ */
+export const zPutProcurementVendorsByIdProductsByProductIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsVendorProduct)
+}));
+
+export const zGetProductionArtifactMastersData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        category: z.optional(z.string()),
+        is_active: z.optional(z.boolean()),
+        search: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(10)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionArtifactMastersResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsArtifactMaster))
+}));
 
 export const zPostProductionArtifactMastersData = z.object({
     body: zHandlersCreateArtifactMasterDto,
@@ -7890,7 +8626,9 @@ export const zPostProductionArtifactMastersData = z.object({
 /**
  * Created
  */
-export const zPostProductionArtifactMastersResponse = zModelsArtifactMaster;
+export const zPostProductionArtifactMastersResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsArtifactMaster)
+}));
 
 export const zGetProductionArtifactMastersByIdData = z.object({
     body: z.optional(z.never()),
@@ -7903,7 +8641,9 @@ export const zGetProductionArtifactMastersByIdData = z.object({
 /**
  * OK
  */
-export const zGetProductionArtifactMastersByIdResponse = zModelsArtifactMaster;
+export const zGetProductionArtifactMastersByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsArtifactMaster)
+}));
 
 export const zPutProductionArtifactMastersByIdData = z.object({
     body: zHandlersUpdateArtifactMasterDto,
@@ -7916,7 +8656,24 @@ export const zPutProductionArtifactMastersByIdData = z.object({
 /**
  * OK
  */
-export const zPutProductionArtifactMastersByIdResponse = zModelsArtifactMaster;
+export const zPutProductionArtifactMastersByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsArtifactMaster)
+}));
+
+export const zGetProductionArtifactMastersByIdMoldsData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionArtifactMastersByIdMoldsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsProductionMold))
+}));
 
 export const zGetProductionBomsData = z.object({
     body: z.optional(z.never()),
@@ -8098,6 +8855,51 @@ export const zPostProductionBomsByIdSubmitResponse = zResponseResponse.and(z.obj
     data: z.optional(zModelsBom)
 }));
 
+export const zGetProductionDowntimeData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        equipment_id: z.optional(z.string()),
+        downtime_reason: z.optional(z.enum([
+            'MACHINE_FAILURE',
+            'TOOL_CHANGE',
+            'MATERIAL_SHORTAGE',
+            'QUALITY_ISSUE',
+            'OPERATOR_ABSENCE',
+            'POWER_OUTAGE',
+            'PREVENTIVE_MAINTENANCE',
+            'SETUP_CHANGEOVER',
+            'CLEANING'
+        ])),
+        downtime_category: z.optional(z.enum(['PLANNED', 'UNPLANNED'])),
+        is_resolved: z.optional(z.boolean()),
+        start_date: z.optional(z.string()),
+        end_date: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionDowntimeResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipmentDowntimeLog))
+}));
+
+export const zGetProductionDowntimeActiveData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionDowntimeActiveResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipmentDowntimeLog))
+}));
+
 export const zGetProductionDowntimeByIdData = z.object({
     body: z.optional(z.never()),
     path: z.object({
@@ -8107,9 +8909,11 @@ export const zGetProductionDowntimeByIdData = z.object({
 });
 
 /**
- * Downtime details
+ * OK
  */
-export const zGetProductionDowntimeByIdResponse = zModelsEquipmentDowntimeLog;
+export const zGetProductionDowntimeByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentDowntimeLog)
+}));
 
 export const zPostProductionEquipmentByIdDowntimeData = z.object({
     body: zModelsEquipmentDowntimeLog,
@@ -8120,9 +8924,11 @@ export const zPostProductionEquipmentByIdDowntimeData = z.object({
 });
 
 /**
- * Downtime logged
+ * Created
  */
-export const zPostProductionEquipmentByIdDowntimeResponse = z.record(z.string(), z.unknown());
+export const zPostProductionEquipmentByIdDowntimeResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentDowntimeLog)
+}));
 
 export const zPostProductionEquipmentByIdMaintenanceData = z.object({
     body: zModelsEquipmentMaintenanceLog,
@@ -8135,7 +8941,9 @@ export const zPostProductionEquipmentByIdMaintenanceData = z.object({
 /**
  * Maintenance scheduled
  */
-export const zPostProductionEquipmentByIdMaintenanceResponse = z.record(z.string(), z.unknown());
+export const zPostProductionEquipmentByIdMaintenanceResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentMaintenanceLog)
+}));
 
 export const zPostProductionEquipmentByIdReservationsData = z.object({
     body: zModelsEquipmentReservation,
@@ -8148,7 +8956,9 @@ export const zPostProductionEquipmentByIdReservationsData = z.object({
 /**
  * Reservation created
  */
-export const zPostProductionEquipmentByIdReservationsResponse = z.record(z.string(), z.unknown());
+export const zPostProductionEquipmentByIdReservationsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentReservation)
+}));
 
 export const zGetProductionEquipmentByIdScheduleData = z.object({
     body: z.optional(z.never()),
@@ -8164,7 +8974,74 @@ export const zGetProductionEquipmentByIdScheduleData = z.object({
 /**
  * Equipment schedule
  */
-export const zGetProductionEquipmentByIdScheduleResponse = zServicesEquipmentSchedule;
+export const zGetProductionEquipmentByIdScheduleResponse = zResponseResponse.and(z.object({
+    data: z.optional(zServicesEquipmentSchedule)
+}));
+
+export const zGetProductionEquipmentByIdUsageHistoryData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.object({
+        start_date: z.optional(z.iso.datetime()),
+        end_date: z.optional(z.iso.datetime())
+    }))
+});
+
+/**
+ * Usage history
+ */
+export const zGetProductionEquipmentByIdUsageHistoryResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipmentUsageLog))
+}));
+
+export const zGetProductionMaintenanceData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        equipment_id: z.optional(z.string()),
+        maintenance_type: z.optional(z.enum([
+            'PREVENTIVE',
+            'CORRECTIVE',
+            'CALIBRATION',
+            'INSPECTION'
+        ])),
+        status: z.optional(z.enum([
+            'SCHEDULED',
+            'IN_PROGRESS',
+            'COMPLETED',
+            'CANCELLED',
+            'OVERDUE'
+        ])),
+        technician_id: z.optional(z.string()),
+        scheduled_from: z.optional(z.string()),
+        scheduled_to: z.optional(z.string()),
+        search: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * Maintenance list
+ */
+export const zGetProductionMaintenanceResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipmentMaintenanceLog))
+}));
+
+export const zGetProductionMaintenanceOverdueData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.never())
+});
+
+/**
+ * Overdue maintenance list
+ */
+export const zGetProductionMaintenanceOverdueResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipmentMaintenanceLog))
+}));
 
 export const zGetProductionMaintenanceByIdData = z.object({
     body: z.optional(z.never()),
@@ -8177,7 +9054,9 @@ export const zGetProductionMaintenanceByIdData = z.object({
 /**
  * Maintenance details
  */
-export const zGetProductionMaintenanceByIdResponse = zModelsEquipmentMaintenanceLog;
+export const zGetProductionMaintenanceByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentMaintenanceLog)
+}));
 
 export const zPutProductionMaintenanceByIdData = z.object({
     body: zModelsEquipmentMaintenanceLog,
@@ -8190,7 +9069,30 @@ export const zPutProductionMaintenanceByIdData = z.object({
 /**
  * Maintenance updated
  */
-export const zPutProductionMaintenanceByIdResponse = z.record(z.string(), z.unknown());
+export const zPutProductionMaintenanceByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentMaintenanceLog)
+}));
+
+export const zGetProductionMoldsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        artifact_master_id: z.optional(z.string()),
+        status: z.optional(z.string()),
+        is_active: z.optional(z.boolean()),
+        min_health: z.optional(z.number()),
+        search: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(10)
+    }))
+});
+
+/**
+ * OK
+ */
+export const zGetProductionMoldsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsProductionMold))
+}));
 
 export const zPostProductionMoldsData = z.object({
     body: zHandlersCreateMoldDto,
@@ -8201,7 +9103,24 @@ export const zPostProductionMoldsData = z.object({
 /**
  * Created
  */
-export const zPostProductionMoldsResponse = zModelsProductionMold;
+export const zPostProductionMoldsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsProductionMold)
+}));
+
+export const zGetProductionMoldsAvailableData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.object({
+        artifact_master_id: z.string()
+    })
+});
+
+/**
+ * OK
+ */
+export const zGetProductionMoldsAvailableResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsProductionMold))
+}));
 
 export const zGetProductionMoldsByIdData = z.object({
     body: z.optional(z.never()),
@@ -8214,7 +9133,9 @@ export const zGetProductionMoldsByIdData = z.object({
 /**
  * OK
  */
-export const zGetProductionMoldsByIdResponse = zModelsProductionMold;
+export const zGetProductionMoldsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsProductionMold)
+}));
 
 export const zPutProductionMoldsByIdData = z.object({
     body: zHandlersUpdateMoldDto,
@@ -8227,7 +9148,9 @@ export const zPutProductionMoldsByIdData = z.object({
 /**
  * OK
  */
-export const zPutProductionMoldsByIdResponse = zModelsProductionMold;
+export const zPutProductionMoldsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsProductionMold)
+}));
 
 export const zPostProductionMoldsByIdLogUsageData = z.object({
     body: zHandlersLogMoldUsageDto,
@@ -8240,7 +9163,9 @@ export const zPostProductionMoldsByIdLogUsageData = z.object({
 /**
  * Created
  */
-export const zPostProductionMoldsByIdLogUsageResponse = zModelsMoldUsageLog;
+export const zPostProductionMoldsByIdLogUsageResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsMoldUsageLog)
+}));
 
 export const zPutProductionMoldsByIdUpdateHealthData = z.object({
     body: zHandlersUpdateHealthDto,
@@ -8253,7 +9178,24 @@ export const zPutProductionMoldsByIdUpdateHealthData = z.object({
 /**
  * OK
  */
-export const zPutProductionMoldsByIdUpdateHealthResponse = zModelsProductionMold;
+export const zPutProductionMoldsByIdUpdateHealthResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsProductionMold)
+}));
+
+export const zGetProductionMoldsByIdUsageHistoryData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionMoldsByIdUsageHistoryResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsMoldUsageLog))
+}));
 
 export const zGetProductionProductsByProductIdBomActiveData = z.object({
     body: z.optional(z.never()),
@@ -8285,6 +9227,33 @@ export const zGetProductionProductsByProductIdRoutingResponse = zResponseRespons
     data: z.optional(zModelsRouting)
 }));
 
+export const zGetProductionReservationsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        equipment_id: z.optional(z.string()),
+        work_order_id: z.optional(z.string()),
+        status: z.optional(z.enum([
+            'RESERVED',
+            'IN_USE',
+            'COMPLETED',
+            'CANCELLED'
+        ])),
+        reserved_by: z.optional(z.string()),
+        start_date: z.optional(z.string()),
+        end_date: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        page_size: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * Reservations list
+ */
+export const zGetProductionReservationsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsEquipmentReservation))
+}));
+
 export const zGetProductionReservationsByIdData = z.object({
     body: z.optional(z.never()),
     path: z.object({
@@ -8296,7 +9265,9 @@ export const zGetProductionReservationsByIdData = z.object({
 /**
  * Reservation details
  */
-export const zGetProductionReservationsByIdResponse = zModelsEquipmentReservation;
+export const zGetProductionReservationsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentReservation)
+}));
 
 export const zPutProductionReservationsByIdData = z.object({
     body: zModelsEquipmentReservation,
@@ -8309,7 +9280,9 @@ export const zPutProductionReservationsByIdData = z.object({
 /**
  * Reservation updated
  */
-export const zPutProductionReservationsByIdResponse = z.record(z.string(), z.unknown());
+export const zPutProductionReservationsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsEquipmentReservation)
+}));
 
 export const zGetProductionRoutingsData = z.object({
     body: z.optional(z.never()),
@@ -8578,6 +9551,21 @@ export const zGetProductionWorkOrdersByIdMaterialAllocationsData = z.object({
  */
 export const zGetProductionWorkOrdersByIdMaterialAllocationsResponse = zResponseResponse.and(z.object({
     data: z.optional(z.array(zModelsMaterialAllocation))
+}));
+
+export const zGetProductionWorkOrdersByIdMoldAllocationsData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * OK
+ */
+export const zGetProductionWorkOrdersByIdMoldAllocationsResponse = zResponseResponse.and(z.object({
+    data: z.optional(z.array(zModelsWorkOrderMoldAllocation))
 }));
 
 export const zGetProductionWorkOrdersByIdProductionEntriesData = z.object({
@@ -9074,6 +10062,25 @@ export const zGetProductionWorkshopWorkOrdersByWorkOrderIdOperationsReadyRespons
     data: z.optional(z.array(zModelsWorkOrderOperation))
 }));
 
+export const zGetQualityInspectionPlansData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        inspection_type: z.optional(z.string()),
+        item_id: z.optional(z.string()),
+        is_active: z.optional(z.boolean()),
+        page: z.optional(z.int()).default(1),
+        limit: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * Inspection plans list
+ */
+export const zGetQualityInspectionPlansResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsInspectionPlan))
+}));
+
 export const zPostQualityInspectionPlansData = z.object({
     body: zModelsInspectionPlan,
     path: z.optional(z.never()),
@@ -9081,9 +10088,26 @@ export const zPostQualityInspectionPlansData = z.object({
 });
 
 /**
- * Created
+ * Inspection plan created successfully
  */
-export const zPostQualityInspectionPlansResponse = z.record(z.string(), z.unknown());
+export const zPostQualityInspectionPlansResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsInspectionPlan)
+}));
+
+export const zGetQualityInspectionPlansByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Inspection plan details
+ */
+export const zGetQualityInspectionPlansByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsInspectionPlan)
+}));
 
 export const zPostQualityInspectionPlansByIdCheckpointsData = z.object({
     body: zModelsInspectionCheckPoint,
@@ -9094,9 +10118,31 @@ export const zPostQualityInspectionPlansByIdCheckpointsData = z.object({
 });
 
 /**
- * Created
+ * Checkpoint added successfully
  */
-export const zPostQualityInspectionPlansByIdCheckpointsResponse = z.record(z.string(), z.unknown());
+export const zPostQualityInspectionPlansByIdCheckpointsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsInspectionCheckPoint)
+}));
+
+export const zGetQualityInspectionsData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        inspection_type: z.optional(z.string()),
+        status: z.optional(z.string()),
+        item_id: z.optional(z.string()),
+        work_order_id: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        limit: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * Inspections list
+ */
+export const zGetQualityInspectionsResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsQualityInspection))
+}));
 
 export const zPostQualityInspectionsData = z.object({
     body: zModelsQualityInspection,
@@ -9105,9 +10151,26 @@ export const zPostQualityInspectionsData = z.object({
 });
 
 /**
- * Created
+ * Inspection created successfully
  */
-export const zPostQualityInspectionsResponse = z.record(z.string(), z.unknown());
+export const zPostQualityInspectionsResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsQualityInspection)
+}));
+
+export const zGetQualityInspectionsByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * Inspection details
+ */
+export const zGetQualityInspectionsByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsQualityInspection)
+}));
 
 export const zPostQualityInspectionsByIdResultsData = z.object({
     body: z.array(zModelsInspectionResult),
@@ -9118,9 +10181,29 @@ export const zPostQualityInspectionsByIdResultsData = z.object({
 });
 
 /**
- * OK
+ * Results recorded successfully
  */
-export const zPostQualityInspectionsByIdResultsResponse = z.record(z.string(), z.unknown());
+export const zPostQualityInspectionsByIdResultsResponse = zResponseResponse;
+
+export const zGetQualityNcrData = z.object({
+    body: z.optional(z.never()),
+    path: z.optional(z.never()),
+    query: z.optional(z.object({
+        status: z.optional(z.string()),
+        severity: z.optional(z.string()),
+        item_id: z.optional(z.string()),
+        work_order_id: z.optional(z.string()),
+        page: z.optional(z.int()).default(1),
+        limit: z.optional(z.int()).default(20)
+    }))
+});
+
+/**
+ * NCRs list
+ */
+export const zGetQualityNcrResponse = zResponsePaginatedResponse.and(z.object({
+    data: z.optional(z.array(zModelsNonConformanceRecord))
+}));
 
 export const zPostQualityNcrData = z.object({
     body: zModelsNonConformanceRecord,
@@ -9129,9 +10212,26 @@ export const zPostQualityNcrData = z.object({
 });
 
 /**
- * Created
+ * NCR created successfully
  */
-export const zPostQualityNcrResponse = z.record(z.string(), z.unknown());
+export const zPostQualityNcrResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsNonConformanceRecord)
+}));
+
+export const zGetQualityNcrByIdData = z.object({
+    body: z.optional(z.never()),
+    path: z.object({
+        id: z.string()
+    }),
+    query: z.optional(z.never())
+});
+
+/**
+ * NCR details
+ */
+export const zGetQualityNcrByIdResponse = zResponseResponse.and(z.object({
+    data: z.optional(zModelsNonConformanceRecord)
+}));
 
 export const zGetRolesData = z.object({
     body: z.optional(z.never()),
