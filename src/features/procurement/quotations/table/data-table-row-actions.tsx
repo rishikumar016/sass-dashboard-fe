@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { Link, useRouter } from '@tanstack/react-router'
 import { Row } from '@tanstack/react-table'
-import { useApi } from '@/api'
+import { ModelsVendorQuotation } from 'client'
 import {
   zPostProcurementQuotationsData,
   zPostProcurementRfqsData,
@@ -23,8 +23,6 @@ import {
   XCircle,
 } from 'lucide-react'
 
-import { useAuthStore } from '@/stores/auth-store'
-import { useDialog } from '@/context/dialog-context'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -36,46 +34,21 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Can } from '@/components/auth/can'
 
-type ModelsQuotation = z.infer<
-  typeof zPostProcurementQuotationsData
->['body'] & {
-  id: string
-  status?: string
-  rfq_number?: string
-  items?: Array<{ id: string }>
-  quotations_received_count?: number
-  quotation_deadline?: string
-}
-
 interface DataTableRowActionsProps {
-  row: Row<ModelsQuotation>
+  row: Row<ModelsVendorQuotation>
 }
 
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const rfq = row.original
   const router = useRouter()
-  const { openDialog } = useDialog()
-  const user = useAuthStore((state) => state.auth.user)
+  // const { openDialog } = useDialog()
 
-  const {
-    useDeleteQuotation,
-    useSubmitQuotation,
-    useAcceptQuotation,
-    useRejectQuotation,
-    useAwardQuotation,
-    useRequestClarification,
-  } = useApi()
+  // API hooks removed/commented out for UI-only mode as requested
+  const isSubmitting = false
 
-  const { mutateAsync: deleteQuotation } = useDeleteQuotation()
-  const { mutateAsync: submitQuotation, isPending: isSubmitting } =
-    useSubmitQuotation()
-  const { mutateAsync: acceptQuotation } = useAcceptQuotation()
-  const { mutateAsync: rejectQuotation } = useRejectQuotation()
-  const { mutateAsync: awardQuotation } = useAwardQuotation()
-  const { mutateAsync: requestClarification } = useRequestClarification()
+  const STATUS = rfq.status as ModelsVendorQuotation['status']
 
-  const status = rfq.status || 'DRAFT'
-  const itemsCount = rfq.items?.length || 0
+  console.log('STATUS', STATUS)
 
   //   Based on status:
   // DRAFT: View, Edit, Submit, Delete
@@ -86,38 +59,28 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   // AWARDED: View (read-only)
 
   const handleSubmit = async () => {
-    await submitQuotation({
-      path: { id: rfq.id ?? '' },
-      body: undefined,
-    })
+    // Mock submit
+    console.log('Submit quotation:', rfq.id)
   }
 
   const handleAccept = async () => {
-    await acceptQuotation({
-      path: { id: rfq.id ?? '' },
-      body: undefined,
-    })
+    // Mock accept
+    console.log('Accept quotation:', rfq.id)
   }
 
   const handleReject = () => {
-    openDialog('quotationReject', {
-      quotationId: rfq.id ?? '',
-      quotationNumber: rfq.quotation_number,
-    })
+    // Mock reject
+    console.log('Reject quotation:', rfq.id)
   }
 
   const handleAward = () => {
-    openDialog('quotationAward', {
-      quotationId: rfq.id ?? '',
-      quotationNumber: rfq.quotation_number,
-    })
+    // Mock award
+    console.log('Award quotation:', rfq.id)
   }
 
   const handleRequestClarification = () => {
-    openDialog('quotationClarification', {
-      quotationId: rfq.id ?? '',
-      quotationNumber: rfq.quotation_number,
-    })
+    // Mock request clarification
+    console.log('Request clarification for quotation:', rfq.id)
   }
 
   const handleDownloadPDF = () => {
@@ -126,10 +89,8 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   }
 
   const handleDelete = async () => {
-    if (status !== 'DRAFT') return
-    await deleteQuotation({
-      path: { id: rfq.id ?? '' },
-    })
+    if (STATUS !== 'DRAFT') return
+    console.log('Delete quotation:', rfq.id)
   }
 
   // Get available actions based on status
@@ -160,7 +121,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
     })
 
     // Status-specific actions
-    switch (status) {
+    switch (STATUS) {
       case 'DRAFT':
         // DRAFT: View, Edit, Submit, Delete
         AVAILABLE_ACTIONS.push({
@@ -180,7 +141,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           onClick: handleSubmit,
           permission: 'quotation:submit',
           disabled: isSubmitting,
-          className: 'text-blue-600',
+          className: 'text-green-600 focus:text-green-600',
           separator: true,
         })
         AVAILABLE_ACTIONS.push({
@@ -189,7 +150,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           onClick: handleDelete,
           permission: 'quotation:delete',
           variant: 'destructive',
-          className: 'text-red-600',
+          className: 'text-red-600 focus:text-red-600',
         })
         break
 
@@ -200,14 +161,14 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           icon: <CheckCircle className='mr-2 h-4 w-4' />,
           onClick: handleAccept,
           permission: 'quotation:accept',
-          className: 'text-green-600',
+          className: 'text-green-600 focus:text-green-600',
         })
         AVAILABLE_ACTIONS.push({
           label: 'Reject',
           icon: <XCircle className='mr-2 h-4 w-4' />,
           onClick: handleReject,
           permission: 'quotation:reject',
-          className: 'text-red-600',
+          className: 'text-red-600 focus:text-red-600',
           separator: true,
         })
         AVAILABLE_ACTIONS.push({
@@ -225,21 +186,21 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           icon: <CheckCircle className='mr-2 h-4 w-4' />,
           onClick: handleAccept,
           permission: 'quotation:accept',
-          className: 'text-green-600',
+          className: 'text-green-600 focus:text-green-600',
         })
         AVAILABLE_ACTIONS.push({
           label: 'Reject',
           icon: <XCircle className='mr-2 h-4 w-4' />,
           onClick: handleReject,
           permission: 'quotation:reject',
-          className: 'text-red-600',
+          className: 'text-red-600 focus:text-red-600',
         })
         AVAILABLE_ACTIONS.push({
           label: 'Request Clarification',
           icon: <MessageSquare className='mr-2 h-4 w-4' />,
           onClick: handleRequestClarification,
           permission: 'quotation:clarification',
-          className: 'text-amber-600',
+          className: 'text-amber-600 focus:text-amber-600',
         })
         break
 
@@ -250,7 +211,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           icon: <Award className='mr-2 h-4 w-4' />,
           onClick: handleAward,
           permission: 'quotation:award',
-          className: 'text-emerald-600',
+          className: 'text-emerald-600 focus:text-emerald-600',
           separator: true,
         })
         AVAILABLE_ACTIONS.push({
@@ -258,7 +219,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           icon: <XCircle className='mr-2 h-4 w-4' />,
           onClick: handleReject,
           permission: 'quotation:reject',
-          className: 'text-red-600',
+          className: 'text-red-600 focus:text-red-600',
         })
         break
 

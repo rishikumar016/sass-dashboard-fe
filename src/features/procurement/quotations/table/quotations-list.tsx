@@ -1,7 +1,6 @@
-import { z } from 'zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { zPostProcurementQuotationsData } from 'client/zod.gen'
+import { ModelsVendorQuotation } from 'client'
 
 import { ErrorScreen } from '@/components/error-screen'
 import { Main } from '@/components/layout/main'
@@ -23,13 +22,10 @@ export function QuotationsList() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  // create the type from the zod schema
-  type Quotation = z.infer<typeof zPostProcurementQuotationsData>['body'] & {
-    id: string
-  }
-
-  const quotations: Quotation[] = Array.isArray(quotationsData?.data)
-    ? (quotationsData.data as Quotation[])
+  const quotations: ModelsVendorQuotation[] = Array.isArray(
+    quotationsData?.data
+  )
+    ? (quotationsData.data as ModelsVendorQuotation[])
     : []
 
   console.log(quotations)

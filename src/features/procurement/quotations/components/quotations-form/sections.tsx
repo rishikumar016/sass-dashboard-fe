@@ -1,20 +1,18 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { useState } from 'react'
 import { useFieldArray, UseFormReturn } from 'react-hook-form'
 import { useApi } from '@/api'
-import { ModelsDepartment, ModelsItem } from 'client'
-import { zModelsRfqPriority, zModelsRfqType } from 'client/zod.gen'
 import { Plus, Trash2 } from 'lucide-react'
 
 import {
-  Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   FormControl,
   FormField,
@@ -32,35 +30,50 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 
-import { RfqFormValues } from './rfq-form'
+import { QuotationFormValues } from './quotations-form'
 
 type SectionProps = {
-  form: UseFormReturn<RfqFormValues>
+  form: UseFormReturn<QuotationFormValues>
 }
 
-type BasicSectionProps = SectionProps & {
-  isEdit?: boolean
-}
+export function BasicInformationSection({ form }: SectionProps) {
+  const { useGetAllRfqs, useGetAllVendors } = useApi()
 
-export function BasicInformationSection({ form }: BasicSectionProps) {
+  const { data: rfqs } = useGetAllRfqs()
+  const { data: vendors } = useGetAllVendors()
+
   return (
     <AccordionItem value='basic-information'>
-      <AccordionTrigger className='text-lg'>RFQ Details</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Basic Information</AccordionTrigger>
       <AccordionContent>
         <div className='space-y-4 py-4'>
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
+          <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
             <FormField
               control={form.control}
-              name='title'
+              name='rfq_id'
               render={({ field }) => (
-                <FormItem className='lg:col-span-2'>
-                  <FormLabel>Title</FormLabel>
+                <FormItem>
+                  <FormLabel>
+                    RFQ <span>*</span>
+                  </FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder='RFQ for Office Supplies Q1 2025'
-                      autoComplete='off'
-                      {...field}
-                    />
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select RFQ' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {rfqs?.data?.map((rfq) => (
+                          <SelectItem key={rfq.id} value={rfq.id!}>
+                            {rfq.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -68,125 +81,231 @@ export function BasicInformationSection({ form }: BasicSectionProps) {
             />
             <FormField
               control={form.control}
-              name='type'
+              name='vendor_id'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>RFQ Type</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value ?? undefined}
-                  >
-                    <FormControl className='w-full'>
-                      <SelectTrigger>
-                        <SelectValue placeholder='Select type' />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {zModelsRfqType.options.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>
+                    Vendor <span>*</span>
+                  </FormLabel>
+                  <FormControl>
+                    <Select
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                    >
+                      <FormControl className='w-full'>
+                        <SelectTrigger>
+                          <SelectValue placeholder='Select Vendor' />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {vendors?.data?.map((vendor) => (
+                          <SelectItem key={vendor.id} value={vendor.id!}>
+                            {vendor.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
-              name='priority'
+              name='submitted_by'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Priority</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    value={field.value ?? undefined}
-                  >
-                    <FormControl className='w-full'>
-                      <SelectTrigger>
-                        <SelectValue placeholder='Select priority' />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {zModelsRfqPriority.options.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <FormLabel>Submitted By</FormLabel>
+                  <FormControl>
+                    <Input placeholder='Name' {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='submitter_email'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Submitter Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder='email@example.com' {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='submitter_phone'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Submitter Phone</FormLabel>
+                  <FormControl>
+                    <Input placeholder='+1234567890' {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='valid_from'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Valid From</FormLabel>
+                  <FormControl>
+                    <Input type='date' {...field} value={field.value ?? ''} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='valid_until'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Valid Until</FormLabel>
+                  <FormControl>
+                    <Input type='date' {...field} value={field.value ?? ''} />
+                  </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
-
-          <FormField
-            control={form.control}
-            name='description'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Description</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Detailed description of the RFQ requirements...'
-                    rows={3}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
         </div>
       </AccordionContent>
     </AccordionItem>
   )
 }
 
-export function RfqItemsSection({ form }: SectionProps) {
-  const { useItems } = useApi()
-  const { data: itemsData, isLoading: itemsLoading } = useItems()
-  const items: ModelsItem[] = Array.isArray(itemsData?.data)
-    ? (itemsData.data as ModelsItem[])
-    : []
-
+export function ItemsSection({ form }: SectionProps) {
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: 'items',
   })
 
+  const [selectedRfqItem, setSelectedRfqItem] = useState<string>('')
+
+  const { useGetRfqById } = useApi()
+  const rfqId = form.watch('rfq_id')
+  const { data: rfqData } = useGetRfqById(rfqId || '')
+
+  const UNIT_OF_MEASURE_OPTIONS = [
+    { value: 'kg', label: 'Kilogram (kg)' },
+    { value: 'g', label: 'Gram (g)' },
+    { value: 'mg', label: 'Milligram (mg)' },
+    { value: 'lb', label: 'Pound (lb)' },
+    { value: 'oz', label: 'Ounce (oz)' },
+    { value: 'l', label: 'Litre (L)' },
+    { value: 'ml', label: 'Millilitre (mL)' },
+    { value: 'pcs', label: 'Pieces (pcs)' },
+    { value: 'unit', label: 'Unit' },
+  ]
+
+  const rfqItems = (rfqData?.data?.items || []) as any[]
+  const addedRfqItemIds = fields
+    .map((_, index) => {
+      const item = form.getValues(`items.${index}` as any)
+      return item?.rfq_item_id
+    })
+    .filter(Boolean)
+
   const addItem = () => {
     append({
-      item_id: '',
       item_description: '',
-      quantity: 1,
+      quoted_quantity: 1,
       unit_of_measure: 'kg',
-      target_unit_price: 0,
-      max_budget_price: 0,
-      technical_specs: '',
-      quality_requirements: '',
-      delivery_schedule: '',
-      notes: '',
-      line_number: fields.length + 1,
+      unit_price: 0,
+      discount_percent: 0,
+      tax_percent: 0,
     })
   }
 
+  const addFromRfq = (rfqItem: any) => {
+    append({
+      rfq_item_id: rfqItem.id,
+      item_id: rfqItem.item_id || undefined,
+      item_description: rfqItem.item_description || rfqItem.item?.name || '',
+      quoted_quantity: rfqItem.quantity || 1,
+      unit_of_measure: rfqItem.unit_of_measure || 'kg',
+      unit_price: rfqItem.target_unit_price
+        ? parseFloat(rfqItem.target_unit_price)
+        : 0,
+      discount_percent: 0,
+      tax_percent: 0,
+      technical_specs: rfqItem.technical_specs || '',
+    })
+    // Reset select after adding
+    setSelectedRfqItem('')
+  }
+
+  const availableRfqItems = rfqItems.filter(
+    (item: any) => !addedRfqItemIds.includes(item.id)
+  )
+
   return (
     <AccordionItem value='items'>
-      <AccordionTrigger className='text-lg'>RFQ Line Items</AccordionTrigger>
+      <AccordionTrigger className='text-lg'>Items</AccordionTrigger>
       <AccordionContent>
         <div className='space-y-4 py-4'>
+          {/* Action Buttons */}
+          <div className='flex flex-wrap items-center gap-2 border-b pb-4'>
+            {rfqId && availableRfqItems.length > 0 ? (
+              <Select
+                value={selectedRfqItem}
+                onValueChange={(value) => {
+                  setSelectedRfqItem(value)
+                  const selectedItem = rfqItems.find(
+                    (item: any) => item.id === value
+                  )
+                  if (selectedItem) {
+                    addFromRfq(selectedItem)
+                  }
+                }}
+              >
+                <SelectTrigger className='w-[220px]'>
+                  <SelectValue placeholder='Add from RFQ' />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableRfqItems.map((item: any) => (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.item?.name || item.item_description} (
+                      {item.quantity} {item.unit_of_measure})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : rfqId && availableRfqItems.length === 0 ? (
+              <Button
+                type='button'
+                variant='outline'
+                disabled
+                className='w-[220px]'
+              >
+                All RFQ items added
+              </Button>
+            ) : null}
+            <Button type='button' variant='outline' onClick={addItem}>
+              <Plus className='mr-2 h-4 w-4' /> Add Custom Item
+            </Button>
+          </div>
+
           {fields.length === 0 ? (
             <div className='text-muted-foreground flex flex-col items-center justify-center rounded-lg border border-dashed p-8'>
-              <p className='mb-4 text-sm'>No items added yet</p>
-              <Button type='button' onClick={addItem} size='sm'>
-                <Plus className='mr-2 h-4 w-4' />
-                Add First Item
-              </Button>
-
+              <p className='mb-4 text-sm'>
+                {rfqId
+                  ? 'No items added yet. Select from RFQ or add custom item.'
+                  : 'Please select an RFQ first, then add items.'}
+              </p>
+              {!rfqId && (
+                <p className='text-muted-foreground mb-4 text-xs'>
+                  Select an RFQ in Basic Information to add items from it.
+                </p>
+              )}
               {'items' in form.formState.errors &&
               form.formState.errors.items &&
               typeof form.formState.errors.items === 'object' &&
@@ -198,248 +317,244 @@ export function RfqItemsSection({ form }: SectionProps) {
             </div>
           ) : (
             <>
-              {fields.map((field, index) => (
-                <Card key={field.id}>
-                  <CardHeader>
-                    <div className='flex items-center justify-between'>
-                      <CardTitle className='text-base'>
-                        Line Item {index + 1}
-                      </CardTitle>
-                      <Button
-                        type='button'
-                        variant='destructive'
-                        size='icon'
-                        onClick={() => remove(index)}
-                      >
-                        <Trash2 className='h-4 w-4' />
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className='space-y-4'>
-                    <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
-                      <FormField
-                        control={form.control}
-                        name={`items.${index}.item_id`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Item</FormLabel>
-                            <Select
-                              onValueChange={field.onChange}
-                              value={field.value ?? undefined}
-                              disabled={itemsLoading}
-                            >
-                              <FormControl className='w-full'>
-                                <SelectTrigger>
-                                  <SelectValue placeholder='Select item' />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {items.map((item) => (
-                                  <SelectItem key={item.id} value={item.id!}>
-                                    {item.name} ({item.sku})
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+              {fields.map((field, index) => {
+                const rfqItemId = form.watch(`items.${index}.rfq_item_id`)
+                const linkedRfqItem = rfqItems.find(
+                  (item: any) => item.id === rfqItemId
+                )
 
+                return (
+                  <Card key={field.id}>
+                    <CardHeader>
+                      <div className='flex items-center justify-between'>
+                        <div className='flex items-center gap-2'>
+                          <CardTitle className='text-base'>
+                            Item {index + 1}
+                          </CardTitle>
+                          {rfqItemId && (
+                            <span className='rounded-full bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-600 dark:text-blue-400'>
+                              From RFQ
+                            </span>
+                          )}
+                          {!rfqItemId && (
+                            <span className='rounded-full bg-slate-500/10 px-2 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-400'>
+                              Custom
+                            </span>
+                          )}
+                        </div>
+                        <Button
+                          type='button'
+                          variant='destructive'
+                          size='icon'
+                          onClick={() => remove(index)}
+                        >
+                          <Trash2 className='h-4 w-4' />
+                        </Button>
+                      </div>
+                      {linkedRfqItem && (
+                        <div className='bg-muted mt-2 rounded-md p-2 text-sm'>
+                          <p className='font-medium'>
+                            RFQ Item:{' '}
+                            {linkedRfqItem.item?.name ||
+                              linkedRfqItem.item_description}
+                          </p>
+                          <p className='text-muted-foreground text-xs'>
+                            Required: {linkedRfqItem.quantity}{' '}
+                            {linkedRfqItem.unit_of_measure} | Target Price:{' '}
+                            {linkedRfqItem.target_unit_price
+                              ? `₹${parseFloat(linkedRfqItem.target_unit_price).toFixed(2)}`
+                              : 'N/A'}
+                          </p>
+                        </div>
+                      )}
+                    </CardHeader>
+                    <CardContent className='grid gap-4'>
+                      {/* Hidden rfq_item_id field */}
                       <FormField
                         control={form.control}
-                        name={`items.${index}.quantity`}
+                        name={`items.${index}.rfq_item_id`}
                         render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Quantity</FormLabel>
+                          <FormItem className='hidden'>
                             <FormControl>
-                              <Input
-                                type='number'
-                                placeholder='100'
-                                value={field.value ?? ''}
-                                onChange={(e) =>
-                                  field.onChange(
-                                    e.target.value
-                                      ? parseFloat(e.target.value)
-                                      : 0
-                                  )
-                                }
-                              />
+                              <Input type='hidden' {...field} />
                             </FormControl>
-                            <FormMessage />
                           </FormItem>
                         )}
                       />
 
-                      {/* <FormField
-                        control={form.control}
-                        name={`items.${index}.unit_of_measure`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Unit of Measure</FormLabel>
-                            <Select
-                              onValueChange={field.onChange}
-                              value={field.value ?? undefined}
-                            >
-                              <FormControl className='w-full'>
-                                <SelectTrigger>
-                                  <SelectValue placeholder='Select unit' />
-                                </SelectTrigger>
+                      <div className='grid grid-cols-3 gap-4'>
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.quoted_quantity`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>
+                                Quoted Quantity{' '}
+                                <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  type='number'
+                                  step='0.001'
+                                  {...field}
+                                  value={field.value || ''}
+                                  onChange={(e) =>
+                                    field.onChange(
+                                      parseFloat(e.target.value) || 0
+                                    )
+                                  }
+                                />
                               </FormControl>
-                              <SelectContent>
-                                {UNIT_OF_MEASURE_OPTIONS.map((option) => (
-                                  <SelectItem
-                                    key={option.value}
-                                    value={option.value}
-                                  >
-                                    {option.label}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      /> */}
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.unit_of_measure`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Unit of Measure</FormLabel>
+                              <Select
+                                onValueChange={field.onChange}
+                                value={field.value ?? undefined}
+                              >
+                                <FormControl className='w-full'>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder='Select unit' />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {UNIT_OF_MEASURE_OPTIONS.map((option) => (
+                                    <SelectItem
+                                      key={option.value}
+                                      value={option.value}
+                                    >
+                                      {option.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.unit_price`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>
+                                Unit Price{' '}
+                                <span className='text-red-500'>*</span>
+                              </FormLabel>
+                              <FormControl>
+                                <Input
+                                  type='number'
+                                  step='0.01'
+                                  {...field}
+                                  value={field.value || ''}
+                                  onChange={(e) =>
+                                    field.onChange(
+                                      parseFloat(e.target.value) || 0
+                                    )
+                                  }
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.discount_percent`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Discount %</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type='number'
+                                  step='0.01'
+                                  {...field}
+                                  value={field.value || ''}
+                                  onChange={(e) =>
+                                    field.onChange(
+                                      parseFloat(e.target.value) || 0
+                                    )
+                                  }
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.tax_percent`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Tax %</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type='number'
+                                  step='0.01'
+                                  {...field}
+                                  value={field.value || ''}
+                                  onChange={(e) =>
+                                    field.onChange(
+                                      parseFloat(e.target.value) || 0
+                                    )
+                                  }
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
 
                       <FormField
                         control={form.control}
-                        name={`items.${index}.target_unit_price`}
+                        name={`items.${index}.item_description`}
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              Target Unit Price
-                              <span className='text-muted-foreground ml-1 text-xs'>
-                                (Optional)
-                              </span>
+                              Description{' '}
+                              <span className='text-red-500'>*</span>
                             </FormLabel>
                             <FormControl>
-                              <Input
-                                type='number'
-                                step='0.01'
-                                placeholder='0.00'
-                                value={field.value ?? ''}
-                                onChange={(e) =>
-                                  field.onChange(
-                                    e.target.value
-                                      ? parseFloat(e.target.value)
-                                      : 0
-                                  )
-                                }
+                              <Textarea
+                                placeholder='Description of the item to be purchased...'
+                                {...field}
+                                value={field.value || ''}
+                                rows={2}
                               />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-
                       <FormField
                         control={form.control}
-                        name={`items.${index}.max_budget_price`}
+                        name={`items.${index}.technical_specs`}
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>
-                              Max Budget Price
-                              <span className='text-muted-foreground ml-1 text-xs'>
-                                (Optional)
-                              </span>
-                            </FormLabel>
+                            <FormLabel>Technical Specs</FormLabel>
                             <FormControl>
-                              <Input
-                                type='number'
-                                step='0.01'
-                                placeholder='0.00'
-                                value={field.value ?? ''}
-                                onChange={(e) =>
-                                  field.onChange(
-                                    e.target.value
-                                      ? parseFloat(e.target.value)
-                                      : 0
-                                  )
-                                }
+                              <Textarea
+                                placeholder='Technical specifications...'
+                                {...field}
+                                value={field.value || ''}
                               />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                    </div>
-
-                    <FormField
-                      control={form.control}
-                      name={`items.${index}.item_description`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Description</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder='Description of the item to be purchased...'
-                              rows={2}
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name={`items.${index}.quality_requirements`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Quality Requirements
-                            <span className='text-muted-foreground ml-1 text-xs'>
-                              (Optional)
-                            </span>
-                          </FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder='Quality standards and requirements...'
-                              rows={2}
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name={`items.${index}.notes`}
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Notes
-                            <span className='text-muted-foreground ml-1 text-xs'>
-                              (Optional)
-                            </span>
-                          </FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder='Additional notes...'
-                              rows={2}
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </CardContent>
-                </Card>
-              ))}
-              <Button
-                type='button'
-                variant='outline'
-                onClick={addItem}
-                className='w-full'
-              >
-                <Plus className='mr-2 h-4 w-4' />
-                Add Another Item
-              </Button>
+                    </CardContent>
+                  </Card>
+                )
+              })}
             </>
           )}
         </div>
@@ -448,319 +563,204 @@ export function RfqItemsSection({ form }: SectionProps) {
   )
 }
 
-export function SchedulingSection({
-  form,
-  isEdit,
-}: SectionProps & { isEdit?: boolean }) {
-  const { useDepartments } = useApi()
-  const { data: departmentsData, isLoading: departmentsLoading } =
-    useDepartments()
-  const departments: ModelsDepartment[] = Array.isArray(departmentsData?.data)
-    ? (departmentsData.data as ModelsDepartment[])
-    : []
-
+export function TermsSection({ form }: SectionProps) {
   return (
-    <AccordionItem value='scheduling'>
+    <AccordionItem value='terms'>
       <AccordionTrigger className='text-lg'>
-        Scheduling Information
+        Terms & Conditions
       </AccordionTrigger>
       <AccordionContent>
+        <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
+          <FormField
+            control={form.control}
+            name='payment_terms'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Payment Terms</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder='NET_30'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='delivery_terms'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Delivery Terms</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder='FOB Mumbai'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='delivery_lead_time'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Lead Time (Days)</FormLabel>
+                <FormControl>
+                  <Input
+                    type='number'
+                    value={field.value ?? ''}
+                    onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='warranty_period'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Warranty (Months)</FormLabel>
+                <FormControl>
+                  <Input
+                    type='number'
+                    value={field.value ?? ''}
+                    onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='quality_certificates'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Quality Certificates</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder='ISO 9001...'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='compliance_documents'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Compliance Documents</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder='RoHS, REACH...'
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name='partial_delivery'
+            render={({ field }) => (
+              <FormItem className='my-4 flex flex-row items-start pt-4'>
+                <FormControl>
+                  <Checkbox
+                    checked={field.value ?? false}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className='space-y-1 leading-none'>
+                  <FormLabel>Partial Delivery</FormLabel>
+                </div>
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <FormField
+          control={form.control}
+          name='warranty_terms'
+          render={({ field }) => (
+            <FormItem className='my-4'>
+              <FormLabel>Warranty Terms</FormLabel>
+              <FormControl>
+                <Textarea
+                  placeholder='Standard OEM warranty...'
+                  {...field}
+                  value={field.value ?? ''}
+                  rows={2}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      </AccordionContent>
+    </AccordionItem>
+  )
+}
+
+export function FinancialsSection({ form }: SectionProps) {
+  return (
+    <AccordionItem value='financials'>
+      <AccordionTrigger className='text-lg'>Financials</AccordionTrigger>
+      <AccordionContent>
         <div className='space-y-4 py-4'>
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
-            <FormField
+          <div className='grid grid-cols-1 gap-4 lg:grid-cols-3'>
+            {/* <FormField
               control={form.control}
-              name='quotation_deadline'
+              name='currency'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Quotation Deadline</FormLabel>
-                  <FormControl>
-                    <Input type='date' {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='required_delivery_date'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Required Delivery Date</FormLabel>
-                  <FormControl>
-                    <Input type='date' {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='evaluation_deadline'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Evaluation Deadline
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input type='date' {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='department_id'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Department
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
+                  <FormLabel>Currency</FormLabel>
                   <Select
                     onValueChange={field.onChange}
-                    value={field.value ?? undefined}
-                    disabled={departmentsLoading}
+                    defaultValue={field.value ?? undefined}
                   >
-                    <FormControl className='w-full'>
+                    <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder='Select department' />
+                        <SelectValue placeholder='Select currency' />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {departments.map((department) => (
-                        <SelectItem key={department.id} value={department.id!}>
-                          {department.name}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value='INR'>INR</SelectItem>
+                      <SelectItem value='USD'>USD</SelectItem>
+                      <SelectItem value='EUR'>EUR</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
                 </FormItem>
               )}
-            />
-          </div>
-        </div>
-      </AccordionContent>
-    </AccordionItem>
-  )
-}
-
-export function VendorTermsSection({ form }: SectionProps) {
-  return (
-    <AccordionItem value='vendor-terms'>
-      <AccordionTrigger className='text-lg'>
-        Vendor Terms & Conditions
-      </AccordionTrigger>
-      <AccordionContent>
-        <div className='space-y-4 py-4'>
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
+            /> */}
             <FormField
               control={form.control}
-              name='delivery_terms'
+              name='tax_amount'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Delivery Terms
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder='e.g., FOB, CIF, EXW'
-                      autoComplete='off'
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='payment_terms'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Payment Terms
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder='e.g., Net 30, Net 60'
-                      autoComplete='off'
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-
-          <FormField
-            control={form.control}
-            name='terms_and_conditions'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Terms and Conditions
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='General terms and conditions for vendors...'
-                    rows={3}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='quality_standards'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Quality Standards
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Quality standards and certifications required...'
-                    rows={3}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='packing_instructions'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Packing Instructions
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Special packing requirements...'
-                    rows={2}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='vendor_instructions'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Vendor Instructions
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Instructions for vendors...'
-                    rows={2}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='warranty_requirements'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Warranty Requirements
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Warranty and guarantee requirements...'
-                    rows={2}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-      </AccordionContent>
-    </AccordionItem>
-  )
-}
-
-export function EvaluationSection({ form }: SectionProps) {
-  return (
-    <AccordionItem value='evaluation'>
-      <AccordionTrigger className='text-lg'>
-        Evaluation Criteria & Budget
-      </AccordionTrigger>
-      <AccordionContent>
-        <div className='space-y-4 py-4'>
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
-            <FormField
-              control={form.control}
-              name='evaluation_criteria.price_weight'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Price Weight (%)
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
+                  <FormLabel>Tax Amount</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
-                      placeholder='40'
-                      min='0'
-                      max='100'
                       value={field.value ?? ''}
                       onChange={(e) =>
-                        field.onChange(
-                          e.target.value ? parseFloat(e.target.value) : 0
-                        )
+                        field.onChange(parseFloat(e.target.value))
                       }
                     />
                   </FormControl>
@@ -771,26 +771,16 @@ export function EvaluationSection({ form }: SectionProps) {
 
             <FormField
               control={form.control}
-              name='evaluation_criteria.quality_weight'
+              name='packing_charges'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Quality Weight (%)
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
+                  <FormLabel>Packing Charges</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
-                      placeholder='30'
-                      min='0'
-                      max='100'
                       value={field.value ?? ''}
                       onChange={(e) =>
-                        field.onChange(
-                          e.target.value ? parseFloat(e.target.value) : 0
-                        )
+                        field.onChange(parseFloat(e.target.value))
                       }
                     />
                   </FormControl>
@@ -798,29 +788,18 @@ export function EvaluationSection({ form }: SectionProps) {
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
-              name='evaluation_criteria.delivery_time_weight'
+              name='freight_charges'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Delivery Time Weight (%)
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
+                  <FormLabel>Freight Charges</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
-                      placeholder='20'
-                      min='0'
-                      max='100'
                       value={field.value ?? ''}
                       onChange={(e) =>
-                        field.onChange(
-                          e.target.value ? parseFloat(e.target.value) : 0
-                        )
+                        field.onChange(parseFloat(e.target.value))
                       }
                     />
                   </FormControl>
@@ -828,29 +807,18 @@ export function EvaluationSection({ form }: SectionProps) {
                 </FormItem>
               )}
             />
-
             <FormField
               control={form.control}
-              name='evaluation_criteria.vendor_rating_weight'
+              name='insurance_charges'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Vendor Rating Weight (%)
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
+                  <FormLabel>Insurance Charges</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
-                      placeholder='10'
-                      min='0'
-                      max='100'
                       value={field.value ?? ''}
                       onChange={(e) =>
-                        field.onChange(
-                          e.target.value ? parseFloat(e.target.value) : 0
-                        )
+                        field.onChange(parseFloat(e.target.value))
                       }
                     />
                   </FormControl>
@@ -858,70 +826,20 @@ export function EvaluationSection({ form }: SectionProps) {
                 </FormItem>
               )}
             />
-          </div>
-
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-4'>
             <FormField
               control={form.control}
-              name='estimated_budget'
+              name='other_charges'
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>
-                    Estimated Budget
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
+                  <FormLabel>Other Charges</FormLabel>
                   <FormControl>
                     <Input
                       type='number'
-                      step='0.01'
-                      placeholder='0.00'
                       value={field.value ?? ''}
                       onChange={(e) =>
-                        field.onChange(
-                          e.target.value ? parseFloat(e.target.value) : 0
-                        )
+                        field.onChange(parseFloat(e.target.value))
                       }
                     />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='cost_center'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Cost Center
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input placeholder='CC-001' {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name='project_code'
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>
-                    Project Code
-                    <span className='text-muted-foreground ml-1 text-xs'>
-                      (Optional)
-                    </span>
-                  </FormLabel>
-                  <FormControl>
-                    <Input placeholder='PROJ-2025-001' {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -931,76 +849,5 @@ export function EvaluationSection({ form }: SectionProps) {
         </div>
       </AccordionContent>
     </AccordionItem>
-  )
-}
-
-export function AdditionalDetailsSection({ form }: SectionProps) {
-  return (
-    <AccordionItem value='additional-details'>
-      <AccordionTrigger className='text-lg'>Additional Notes</AccordionTrigger>
-      <AccordionContent>
-        <div className='space-y-4 py-4'>
-          <FormField
-            control={form.control}
-            name='internal_notes'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Internal Notes
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Internal notes for processing team...'
-                    rows={3}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name='remarks'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  Remarks
-                  <span className='text-muted-foreground ml-1 text-xs'>
-                    (Optional)
-                  </span>
-                </FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder='Additional remarks...'
-                    rows={3}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-      </AccordionContent>
-    </AccordionItem>
-  )
-}
-
-export function RfqFormAccordion({
-  children,
-  defaultValue,
-}: {
-  children: ReactNode
-  defaultValue?: string | string[]
-}) {
-  return (
-    <Accordion type='multiple' defaultValue={defaultValue as string[]}>
-      {children}
-    </Accordion>
   )
 }

@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { ModelsRfq } from 'client'
+import { ModelsVendorQuotation } from 'client'
 
 import { Button } from '@/components/ui/button'
 import { ConfigDrawer } from '@/components/config-drawer'
@@ -13,28 +13,28 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-import { RfqForm } from './rfq-form'
+import { QuotationForm } from './quotations-form'
 
-const route = getRouteApi('/_authenticated/procurement/rfqs/$id/')
+const route = getRouteApi('/_authenticated/procurement/quotations/$id/')
 
-export function RfqFormEditRoute() {
+export function QuotationFormEditRoute() {
   const { id } = route.useParams()
 
   const navigate = route.useNavigate()
 
-  const { useGetRfqById } = useApi()
+  const { useGetQuotationById } = useApi()
 
   const {
-    data: rfq,
+    data: quotation,
     isLoading,
     isError,
     error,
     refetch,
-  } = useGetRfqById(id ?? '')
+  } = useGetQuotationById(id ?? '')
 
-  const currentRfq: ModelsRfq | undefined = useMemo(() => {
-    return rfq?.data as ModelsRfq
-  }, [rfq?.data])
+  const currentQuotation: ModelsVendorQuotation | undefined = useMemo(() => {
+    return quotation?.data as ModelsVendorQuotation
+  }, [quotation?.data])
 
   const handleNavigateBack = () => {
     navigate({
@@ -62,7 +62,7 @@ export function RfqFormEditRoute() {
           />
         ) : isError ? (
           <ErrorScreen
-            message={error?.message || 'Unable to fetch RFQ'}
+            message={error?.message || 'Unable to fetch Quotation'}
             onRetry={() => refetch()}
             className='min-h-[60vh]'
           />
@@ -70,16 +70,20 @@ export function RfqFormEditRoute() {
           <div className='space-y-6'>
             <div className='flex flex-wrap items-center justify-between gap-4'>
               <div>
-                <h2 className='text-2xl font-bold tracking-tight'>Edit RFQ</h2>
-                <p className='text-muted-foreground'>Update RFQ information</p>
+                <h2 className='text-2xl font-bold tracking-tight'>
+                  Edit Quotation
+                </h2>
+                <p className='text-muted-foreground'>
+                  Update Quotation information
+                </p>
               </div>
               <Button variant='outline' onClick={handleNavigateBack}>
                 Cancel
               </Button>
             </div>
 
-            <RfqForm
-              rfq={currentRfq}
+            <QuotationForm
+              quotation={currentQuotation}
               mode='edit'
               onSuccess={handleNavigateBack}
             />

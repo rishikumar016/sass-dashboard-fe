@@ -15,7 +15,7 @@ import {
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table'
-import { zPostProcurementQuotationsData } from 'client/zod.gen'
+import { ModelsVendorQuotation } from 'client'
 
 import { cn } from '@/lib/utils'
 import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
@@ -32,12 +32,9 @@ import { DataTableToolbar } from '@/components/data-table'
 import { quotationsListColumns as columns } from './quotations-column'
 
 // create the type from the zod schema and extend the user model
-type Quotation = z.infer<typeof zPostProcurementQuotationsData>['body'] & {
-  id: string
-}
 
 type DataTableProps = {
-  data: Quotation[]
+  data: ModelsVendorQuotation[]
   search: Record<string, unknown>
   navigate: NavigateFn
 }

@@ -8,16 +8,16 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-import { RfqForm } from './rfq-form'
+import { QuotationForm } from './quotations-form'
 
-const route = getRouteApi('/_authenticated/procurement/rfqs/')
+const route = getRouteApi('/_authenticated/procurement/quotations/')
 
-export function RfqFormAddRoute() {
+export function QuotationFormAddRoute() {
   const navigate = route.useNavigate()
 
   const handleNavigateBack = () => {
     navigate({
-      to: '../rfqs',
+      to: '../quotations',
       search: (prev) => ({ ...prev }),
     })
   }
@@ -37,17 +37,17 @@ export function RfqFormAddRoute() {
         <div className='space-y-6'>
           <div className='flex flex-wrap items-center justify-between gap-4'>
             <div>
-              <h2 className='text-2xl font-bold tracking-tight'>Create RFQ</h2>
-              <p className='text-muted-foreground'>
-                Submit a new request for quotation
-              </p>
+              <h2 className='text-2xl font-bold tracking-tight'>
+                Create Quotation
+              </h2>
+              <p className='text-muted-foreground'>Submit a new quotation</p>
             </div>
             <Button variant='outline' onClick={handleNavigateBack}>
               Cancel
             </Button>
           </div>
 
-          <RfqForm mode='add' onSuccess={handleNavigateBack} />
+          <QuotationForm mode='add' onSuccess={handleNavigateBack} />
         </div>
       </Main>
     </>

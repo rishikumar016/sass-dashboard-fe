@@ -7,6 +7,8 @@ import {
   getProcurementQuotationsQueryKey,
   getProcurementQuotationsStatsOptions,
   getProcurementQuotationsStatsQueryKey,
+  getProcurementVendorsOptions,
+  getProcurementVendorsQueryKey,
   postProcurementQuotationsByIdAcceptMutation,
   postProcurementQuotationsByIdRejectMutation,
   postProcurementQuotationsByIdSubmitMutation,
@@ -29,6 +31,14 @@ export function createQuotationsHooks() {
       return useQuery({
         ...getProcurementQuotationsOptions(),
         queryKey: getProcurementQuotationsQueryKey(),
+      })
+    },
+
+    // GET ALL VENDOR
+    useGetAllVendors: () => {
+      return useQuery({
+        ...getProcurementVendorsOptions(),
+        queryKey: getProcurementVendorsQueryKey(),
       })
     },
 
@@ -115,7 +125,7 @@ export function createQuotationsHooks() {
     // AWARD QUOTATION
     useAwardQuotation: () => {
       return useMutation({
-        ...postProcurementQuotationsByIdAwardMutation(),
+        // ...postProcurementQuotationsByIdAwardMutation(),
         onSettled: (_, __, ___, ____, context) => {
           context?.client?.invalidateQueries?.({
             queryKey: getProcurementQuotationsQueryKey(),
@@ -127,7 +137,7 @@ export function createQuotationsHooks() {
     // REQUEST CLARIFICATION
     useRequestClarification: () => {
       return useMutation({
-        ...postProcurementQuotationsByIdClarificationMutation(),
+        // ...postProcurementQuotationsByIdClarificationMutation(),
         onSettled: (_, __, ___, ____, context) => {
           context?.client?.invalidateQueries?.({
             queryKey: getProcurementQuotationsQueryKey(),

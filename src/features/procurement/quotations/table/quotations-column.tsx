@@ -1,7 +1,6 @@
-import { z } from 'zod'
 import { format } from 'date-fns'
 import { type ColumnDef } from '@tanstack/react-table'
-import { zPostProcurementQuotationsData } from 'client/zod.gen'
+import { ModelsVendorQuotation } from 'client'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
@@ -13,12 +12,7 @@ import { LongText } from '@/components/long-text'
 import { DataTableRowActions } from './data-table-row-actions'
 import { QuotationStatusBadge } from './quotations-status-badge'
 
-// create the type from the zod schema
-type Quotation = z.infer<typeof zPostProcurementQuotationsData>['body'] & {
-  id: string
-}
-
-export const quotationsListColumns: ColumnDef<Quotation>[] = [
+export const quotationsListColumns: ColumnDef<ModelsVendorQuotation>[] = [
   {
     id: 'expander',
     header: () => null,
@@ -149,8 +143,8 @@ export const quotationsListColumns: ColumnDef<Quotation>[] = [
     },
     meta: { className: 'w-48' },
   },
-  // {
-  //   id: 'actions',
-  //   cell: DataTableRowActions,
-  // },
+  {
+    id: 'actions',
+    cell: DataTableRowActions,
+  },
 ]
