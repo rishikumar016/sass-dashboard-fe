@@ -1,25 +1,16 @@
-import { z } from 'zod'
 import { Link, useRouter } from '@tanstack/react-router'
 import { Row } from '@tanstack/react-table'
 import { ModelsVendorQuotation } from 'client'
 import {
-  zPostProcurementQuotationsData,
-  zPostProcurementRfqsData,
-} from 'client/zod.gen'
-import {
   Award,
-  Box,
   CheckCircle,
   Download,
   Edit,
   Eye,
-  FileCheck,
   MessageSquare,
   MoreHorizontal,
-  Package,
   Send,
   Trash2,
-  X,
   XCircle,
 } from 'lucide-react'
 
@@ -41,10 +32,6 @@ interface DataTableRowActionsProps {
 export function DataTableRowActions({ row }: DataTableRowActionsProps) {
   const rfq = row.original
   const router = useRouter()
-  // const { openDialog } = useDialog()
-
-  // API hooks removed/commented out for UI-only mode as requested
-  const isSubmitting = false
 
   const STATUS = rfq.status as ModelsVendorQuotation['status']
 
@@ -129,7 +116,7 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           icon: <Edit className='mr-2 h-4 w-4' />,
           onClick: () => {
             router.navigate({
-              to: '/procurement/quotations/$id/edit',
+              to: '/procurement/quotations/$id',
               params: { id: rfq.id ?? '' },
             })
           },
@@ -140,7 +127,6 @@ export function DataTableRowActions({ row }: DataTableRowActionsProps) {
           icon: <Send className='mr-2 h-4 w-4' />,
           onClick: handleSubmit,
           permission: 'quotation:submit',
-          disabled: isSubmitting,
           className: 'text-green-600 focus:text-green-600',
           separator: true,
         })
