@@ -14,6 +14,7 @@ import {
   zServicesUpdateQuotationDto,
 } from 'client/zod.gen'
 
+import { formatDateForInput } from '@/lib/utils'
 import { Accordion } from '@/components/ui/accordion'
 import { Form } from '@/components/ui/form'
 import { StepConfig, StepperForm } from '@/components/stepper-form'
@@ -79,6 +80,8 @@ function getQuotationFormDefaults(
 
   return {
     ...quotation,
+    valid_from: formatDateForInput(quotation.valid_from),
+    valid_until: formatDateForInput(quotation.valid_until),
     delivery_lead_time: Number(quotation.delivery_lead_time),
     packing_charges: Number(quotation.packing_charges),
     freight_charges: Number(quotation.freight_charges),

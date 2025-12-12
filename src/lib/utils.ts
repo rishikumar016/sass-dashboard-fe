@@ -58,3 +58,25 @@ export function getPageNumbers(currentPage: number, totalPages: number) {
 
   return rangeWithDots
 }
+
+/**
+ * Converts an ISO date string (e.g., "2025-12-12T00:00:00Z") to YYYY-MM-DD format
+ * for use in HTML date inputs
+ * @param dateString - ISO date string or undefined
+ * @returns YYYY-MM-DD formatted string or empty string if invalid/undefined
+ *
+ * @example
+ * formatDateForInput("2025-12-12T00:00:00Z") // returns "2025-12-12"
+ * formatDateForInput(undefined) // returns ""
+ */
+export function formatDateForInput(dateString: string | undefined): string {
+  if (!dateString) return ''
+  try {
+    const date = new Date(dateString)
+    // Check if date is valid
+    if (isNaN(date.getTime())) return ''
+    return date.toISOString().split('T')[0]
+  } catch {
+    return ''
+  }
+}

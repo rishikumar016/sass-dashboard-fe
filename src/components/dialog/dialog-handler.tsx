@@ -14,6 +14,9 @@ import { HistoryFilterDialog } from '@/features/inventory/stock-global/component
 import { ResolveMaterialStatusDialog } from '@/features/procurement/material-request/components/resolve-material-status-dialog'
 import { IssueQuantityDialog } from '@/features/procurement/material-request/items/components/issue-quantity-dialog'
 import { MaterialRequestItemsFormDialog } from '@/features/procurement/material-request/items/components/material-request-item-dialog'
+import { AcceptQuotationsDialog } from '@/features/procurement/quotations/components/accept-quotations-dialog'
+import { RejectQuotationsDialog } from '@/features/procurement/quotations/components/reject-quotations-dialog'
+import { ReviewQuotationsDialog } from '@/features/procurement/quotations/components/review-quotations-dialog'
 import { RfqItemFormDialog } from '@/features/procurement/rfq/components/items/components/rfq-item-dialog'
 import { RfqAwardDialog } from '@/features/procurement/rfq/components/rfq-award-dialog'
 import { RfqCancelDialog } from '@/features/procurement/rfq/components/rfq-cancel-dialog'
@@ -45,6 +48,9 @@ export type DialogType =
   | 'rfqAward'
   | 'rfqItemsAdd'
   | 'rfqItemsEdit'
+  | 'acceptQuotations'
+  | 'reviewQuotations'
+  | 'rejectQuotations'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{
     dialogId?: string
@@ -76,6 +82,9 @@ const dialogContentComponents: DialogContentComponents = {
   rfqAward: RfqAwardDialog,
   rfqItemsAdd: RfqItemFormDialog,
   rfqItemsEdit: RfqItemFormDialog,
+  acceptQuotations: AcceptQuotationsDialog,
+  reviewQuotations: ReviewQuotationsDialog,
+  rejectQuotations: RejectQuotationsDialog,
 }
 
 export const DialogHandler = () => {
