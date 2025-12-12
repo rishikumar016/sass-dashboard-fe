@@ -16,6 +16,7 @@ import {
 } from 'client/zod.gen'
 
 import { useAuthStore } from '@/stores/auth-store'
+import { formatDateForInput } from '@/lib/utils'
 import { Form } from '@/components/ui/form'
 import { StepConfig, StepperForm } from '@/components/stepper-form'
 
@@ -63,7 +64,7 @@ const defaultRfqValues: ServicesCreateRfqdto = {
   description: '',
   type: zModelsRfqType.options[0],
   priority: zModelsRfqPriority.options[0],
-  created_by_user_id: '',
+  currency: 'INR',
   // default to today plus 7 days
   quotation_deadline: new Date(new Date().setDate(new Date().getDate() + 7))
     .toISOString()
@@ -106,36 +107,11 @@ function getRfqFormDefaults(rfq?: ModelsRfq): ServicesCreateRfqdto {
   }
 
   return {
-    title: rfq.title,
-    description: rfq.description,
-    type: rfq.type,
-    priority: rfq.priority,
-    created_by_user_id: rfq.created_by_user_id,
-    currency: rfq.currency,
-    quotation_deadline: rfq.quotation_deadline
-      ? new Date(rfq.quotation_deadline).toISOString().split('T')[0]
-      : '',
-    required_delivery_date: rfq.required_delivery_date
-      ? new Date(rfq.required_delivery_date).toISOString().split('T')[0]
-      : '',
-    department_id: rfq.department_id,
-    cost_center: rfq.cost_center,
-    project_code: rfq.project_code || '',
-    internal_notes: rfq.internal_notes,
-    remarks: rfq.remarks,
-    estimated_budget: Number(rfq.estimated_budget),
-    delivery_terms: rfq.delivery_terms,
-    payment_terms: rfq.payment_terms,
-    terms_and_conditions: rfq.terms_and_conditions,
-    quality_standards: rfq.quality_standards,
-    packing_instructions: rfq.packing_instructions,
-    vendor_instructions: rfq.vendor_instructions,
-    warranty_requirements: rfq.warranty_requirements,
-    evaluation_deadline: rfq.evaluation_deadline
-      ? new Date(rfq.evaluation_deadline).toISOString().split('T')[0]
-      : undefined,
-    evaluation_criteria: rfq.evaluation_criteria,
-    material_request_id: rfq.material_request_id,
+    ...rfq,
+    quotation_deadline: formatDateForInput(rfq.quotation_deadline),
+    required_delivery_date: formatDateForInput(rfq.required_delivery_date),
+    evaluation_deadline:
+      formatDateForInput(rfq.evaluation_deadline) || undefined,
     items:
       rfq.items?.map((item) => ({
         item_id: item.item_id,
@@ -160,14 +136,7 @@ const RFQ_FORM_STEPS = (isEdit: boolean): StepConfig<RfqFormValues>[] => {
       id: 'basic-info',
       title: 'Basic Information',
       description: 'RFQ details & classification',
-      fields: [
-        'title',
-        'description',
-        'type',
-        'priority',
-        'created_by_user_id',
-        'currency',
-      ],
+      fields: ['title', 'description', 'type', 'priority', 'currency'],
       content: (form) => (
         <RfqFormAccordion defaultValue={['basic-information']}>
           <BasicInformationSection form={form} isEdit={isEdit} />
