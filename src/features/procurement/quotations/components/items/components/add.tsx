@@ -8,7 +8,7 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-// import { QuotationItemForm } from './quotation-item-form'
+import { QuotationItemForm } from './quotation-item-form'
 
 // import { InventoryItemForm } from './inventory-item-form'
 
@@ -50,7 +50,7 @@ export function QuotationItemsFormAddRoute() {
             </Button>
           </div>
 
-          {/* <QuotationItemForm /> */}
+          <QuotationItemForm />
         </div>
       </Main>
     </>
