@@ -13,6 +13,7 @@ import {
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table'
+import { ModelsQuotationItem } from 'client'
 
 import { cn } from '@/lib/utils'
 import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
@@ -28,8 +29,22 @@ import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 
 import { itemsColumns as columns } from './items-columns'
 
+const formatCurrency = (value?: string | number) => {
+  if (value === undefined || value === null) return '-'
+  const parsed = typeof value === 'string' ? parseFloat(value) : value
+  if (Number.isNaN(parsed)) return '-'
+  return `₹${parsed.toFixed(2)}`
+}
+
+const formatPercentage = (value?: string | number) => {
+  if (value === undefined || value === null) return '-'
+  const parsed = typeof value === 'string' ? parseFloat(value) : value
+  if (Number.isNaN(parsed)) return '-'
+  return `${parsed}%`
+}
+
 type DataTableProps = {
-  data: any[]
+  data: ModelsQuotationItem[]
   search: Record<string, unknown>
   navigate: NavigateFn
 }
@@ -211,7 +226,9 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
                               </dt>
                               <dd className='mt-1 text-sm'>
                                 {row.original.item?.unit_price
-                                  ? `₹${parseFloat(row.original.item.unit_price).toFixed(2)}/${row.original.item.unit_of_measure}`
+                                  ? `${formatCurrency(row.original.item.unit_price)}/${
+                                      row.original.item.unit_of_measure ?? ''
+                                    }`
                                   : '-'}
                               </dd>
                             </div>
@@ -239,6 +256,95 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
                               </dt>
                               <dd className='mt-1 font-mono text-sm'>
                                 {row.original.item?.hsn_code || '-'}
+                              </dd>
+                            </div>
+                          </div>
+                          <div className='grid gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Quoted Quantity
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.quoted_quantity ??
+                                  row.original.rfq_item?.quantity ??
+                                  '-'}{' '}
+                                {row.original.unit_of_measure ||
+                                  row.original.rfq_item?.unit_of_measure ||
+                                  ''}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Quoted Unit Price
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {formatCurrency(row.original.unit_price)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Total Price
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {formatCurrency(row.original.total_price)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Net Price
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {formatCurrency(row.original.net_price)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Discount
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {formatPercentage(
+                                  row.original.discount_percent
+                                )}
+                                {row.original.discount_amount
+                                  ? ` (${formatCurrency(row.original.discount_amount)})`
+                                  : ''}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Tax %
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {formatPercentage(row.original.tax_percent)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Quoted Lead Time
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.lead_time_days
+                                  ? `${row.original.lead_time_days} days`
+                                  : '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Minimum Order Qty
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.minimum_order_qty ?? '-'}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className='text-muted-foreground text-sm font-medium'>
+                                Alternate Item
+                              </dt>
+                              <dd className='mt-1 text-sm'>
+                                {row.original.is_alternate ? 'Yes' : 'No'}
+                                {row.original.alternate_reason
+                                  ? ` (${row.original.alternate_reason})`
+                                  : ''}
                               </dd>
                             </div>
                           </div>

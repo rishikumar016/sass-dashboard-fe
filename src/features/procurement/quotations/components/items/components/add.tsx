@@ -8,13 +8,15 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-import { RfqItemsForm } from './items-form'
+// import { QuotationItemForm } from './quotation-item-form'
 
 // import { InventoryItemForm } from './inventory-item-form'
 
-const route = getRouteApi('/_authenticated/procurement/rfqs/$id/items/add')
+const route = getRouteApi(
+  '/_authenticated/procurement/quotations/$id/items/add'
+)
 
-export function RfqItemsFormAddRoute() {
+export function QuotationItemsFormAddRoute() {
   const navigate = route.useNavigate()
 
   const handleNavigateBack = () => {
@@ -37,16 +39,18 @@ export function RfqItemsFormAddRoute() {
           <div className='flex flex-wrap items-center justify-between gap-4'>
             <div>
               <h2 className='text-2xl font-bold tracking-tight'>
-                Add Item to RFQ
+                Add Item to Quotation
               </h2>
-              <p className='text-muted-foreground'>Add a new item to the RFQ</p>
+              <p className='text-muted-foreground'>
+                Add a new item to the Quotation
+              </p>
             </div>
             <Button variant='outline' onClick={handleNavigateBack}>
               Cancel
             </Button>
           </div>
 
-          <RfqItemsForm />
+          {/* <QuotationItemForm /> */}
         </div>
       </Main>
     </>

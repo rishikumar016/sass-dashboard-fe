@@ -10,6 +10,7 @@ import {
   getProcurementVendorsOptions,
   getProcurementVendorsQueryKey,
   postProcurementQuotationsByIdAcceptMutation,
+  postProcurementQuotationsByIdItemsMutation,
   postProcurementQuotationsByIdRejectMutation,
   postProcurementQuotationsByIdReviewMutation,
   postProcurementQuotationsByIdSubmitMutation,
@@ -151,6 +152,46 @@ export function createQuotationsHooks() {
     useRequestClarification: () => {
       return useMutation({
         // ...postProcurementQuotationsByIdClarificationMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+        },
+      })
+    },
+
+    // CREATE QUOTATION ITEM
+    useCreateQuotationItem: () => {
+      return useMutation({
+        ...postProcurementQuotationsByIdItemsMutation(),
+        onSettled: (_, __, ___, ____, context) => {
+          context?.client?.invalidateQueries?.({
+            queryKey: getProcurementQuotationsQueryKey(),
+          })
+          // Also invalidate specific quotation queries
+          const quotationId = ___.path?.id
+          if (quotationId) {
+            context?.client?.invalidateQueries?.({
+              queryKey: getProcurementQuotationsByIdQueryKey({
+                path: { id: quotationId },
+              }),
+            })
+          }
+        },
+      })
+    },
+
+    // UPDATE QUOTATION ITEM - Note: This might need to be implemented in the API if it doesn't exist
+    useUpdateQuotationItem: () => {
+      return useMutation({
+        // This would be putProcurementQuotationsByIdItemsByItemIdMutation() when available
+        mutationFn: async (options: {
+          path: { item_id: string }
+          body: any
+        }) => {
+          // Placeholder for when the API endpoint is available
+          throw new Error('Update quotation item API not yet implemented')
+        },
         onSettled: (_, __, ___, ____, context) => {
           context?.client?.invalidateQueries?.({
             queryKey: getProcurementQuotationsQueryKey(),

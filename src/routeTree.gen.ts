@@ -60,7 +60,6 @@ import { Route as AuthenticatedProcurementQuotationsIdItemsIndexRouteImport } fr
 import { Route as AuthenticatedProcurementMaterialRequestIdItemsIndexRouteImport } from './routes/_authenticated/procurement/material-request/$id/items/index'
 import { Route as AuthenticatedProcurementRfqsIdItemsEditRouteImport } from './routes/_authenticated/procurement/rfqs/$id/items/edit'
 import { Route as AuthenticatedProcurementRfqsIdItemsAddRouteImport } from './routes/_authenticated/procurement/rfqs/$id/items/add'
-import { Route as AuthenticatedProcurementQuotationsIdItemsEditRouteImport } from './routes/_authenticated/procurement/quotations/$id/items/edit'
 import { Route as AuthenticatedProcurementQuotationsIdItemsAddRouteImport } from './routes/_authenticated/procurement/quotations/$id/items/add'
 import { Route as AuthenticatedProcurementMaterialRequestIdItemsEditRouteImport } from './routes/_authenticated/procurement/material-request/$id/items/edit'
 import { Route as AuthenticatedProcurementMaterialRequestIdItemsAddRouteImport } from './routes/_authenticated/procurement/material-request/$id/items/add'
@@ -352,12 +351,6 @@ const AuthenticatedProcurementRfqsIdItemsAddRoute =
     path: '/procurement/rfqs/$id/items/add',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedProcurementQuotationsIdItemsEditRoute =
-  AuthenticatedProcurementQuotationsIdItemsEditRouteImport.update({
-    id: '/procurement/quotations/$id/items/edit',
-    path: '/procurement/quotations/$id/items/edit',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedProcurementQuotationsIdItemsAddRoute =
   AuthenticatedProcurementQuotationsIdItemsAddRouteImport.update({
     id: '/procurement/quotations/$id/items/add',
@@ -426,7 +419,6 @@ export interface FileRoutesByFullPath {
   '/procurement/material-request/$id/items/add': typeof AuthenticatedProcurementMaterialRequestIdItemsAddRoute
   '/procurement/material-request/$id/items/edit': typeof AuthenticatedProcurementMaterialRequestIdItemsEditRoute
   '/procurement/quotations/$id/items/add': typeof AuthenticatedProcurementQuotationsIdItemsAddRoute
-  '/procurement/quotations/$id/items/edit': typeof AuthenticatedProcurementQuotationsIdItemsEditRoute
   '/procurement/rfqs/$id/items/add': typeof AuthenticatedProcurementRfqsIdItemsAddRoute
   '/procurement/rfqs/$id/items/edit': typeof AuthenticatedProcurementRfqsIdItemsEditRoute
   '/procurement/material-request/$id/items': typeof AuthenticatedProcurementMaterialRequestIdItemsIndexRoute
@@ -481,7 +473,6 @@ export interface FileRoutesByTo {
   '/procurement/material-request/$id/items/add': typeof AuthenticatedProcurementMaterialRequestIdItemsAddRoute
   '/procurement/material-request/$id/items/edit': typeof AuthenticatedProcurementMaterialRequestIdItemsEditRoute
   '/procurement/quotations/$id/items/add': typeof AuthenticatedProcurementQuotationsIdItemsAddRoute
-  '/procurement/quotations/$id/items/edit': typeof AuthenticatedProcurementQuotationsIdItemsEditRoute
   '/procurement/rfqs/$id/items/add': typeof AuthenticatedProcurementRfqsIdItemsAddRoute
   '/procurement/rfqs/$id/items/edit': typeof AuthenticatedProcurementRfqsIdItemsEditRoute
   '/procurement/material-request/$id/items': typeof AuthenticatedProcurementMaterialRequestIdItemsIndexRoute
@@ -539,7 +530,6 @@ export interface FileRoutesById {
   '/_authenticated/procurement/material-request/$id/items/add': typeof AuthenticatedProcurementMaterialRequestIdItemsAddRoute
   '/_authenticated/procurement/material-request/$id/items/edit': typeof AuthenticatedProcurementMaterialRequestIdItemsEditRoute
   '/_authenticated/procurement/quotations/$id/items/add': typeof AuthenticatedProcurementQuotationsIdItemsAddRoute
-  '/_authenticated/procurement/quotations/$id/items/edit': typeof AuthenticatedProcurementQuotationsIdItemsEditRoute
   '/_authenticated/procurement/rfqs/$id/items/add': typeof AuthenticatedProcurementRfqsIdItemsAddRoute
   '/_authenticated/procurement/rfqs/$id/items/edit': typeof AuthenticatedProcurementRfqsIdItemsEditRoute
   '/_authenticated/procurement/material-request/$id/items/': typeof AuthenticatedProcurementMaterialRequestIdItemsIndexRoute
@@ -597,7 +587,6 @@ export interface FileRouteTypes {
     | '/procurement/material-request/$id/items/add'
     | '/procurement/material-request/$id/items/edit'
     | '/procurement/quotations/$id/items/add'
-    | '/procurement/quotations/$id/items/edit'
     | '/procurement/rfqs/$id/items/add'
     | '/procurement/rfqs/$id/items/edit'
     | '/procurement/material-request/$id/items'
@@ -652,7 +641,6 @@ export interface FileRouteTypes {
     | '/procurement/material-request/$id/items/add'
     | '/procurement/material-request/$id/items/edit'
     | '/procurement/quotations/$id/items/add'
-    | '/procurement/quotations/$id/items/edit'
     | '/procurement/rfqs/$id/items/add'
     | '/procurement/rfqs/$id/items/edit'
     | '/procurement/material-request/$id/items'
@@ -709,7 +697,6 @@ export interface FileRouteTypes {
     | '/_authenticated/procurement/material-request/$id/items/add'
     | '/_authenticated/procurement/material-request/$id/items/edit'
     | '/_authenticated/procurement/quotations/$id/items/add'
-    | '/_authenticated/procurement/quotations/$id/items/edit'
     | '/_authenticated/procurement/rfqs/$id/items/add'
     | '/_authenticated/procurement/rfqs/$id/items/edit'
     | '/_authenticated/procurement/material-request/$id/items/'
@@ -1091,13 +1078,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProcurementRfqsIdItemsAddRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/procurement/quotations/$id/items/edit': {
-      id: '/_authenticated/procurement/quotations/$id/items/edit'
-      path: '/procurement/quotations/$id/items/edit'
-      fullPath: '/procurement/quotations/$id/items/edit'
-      preLoaderRoute: typeof AuthenticatedProcurementQuotationsIdItemsEditRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/procurement/quotations/$id/items/add': {
       id: '/_authenticated/procurement/quotations/$id/items/add'
       path: '/procurement/quotations/$id/items/add'
@@ -1178,7 +1158,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProcurementMaterialRequestIdItemsAddRoute: typeof AuthenticatedProcurementMaterialRequestIdItemsAddRoute
   AuthenticatedProcurementMaterialRequestIdItemsEditRoute: typeof AuthenticatedProcurementMaterialRequestIdItemsEditRoute
   AuthenticatedProcurementQuotationsIdItemsAddRoute: typeof AuthenticatedProcurementQuotationsIdItemsAddRoute
-  AuthenticatedProcurementQuotationsIdItemsEditRoute: typeof AuthenticatedProcurementQuotationsIdItemsEditRoute
   AuthenticatedProcurementRfqsIdItemsAddRoute: typeof AuthenticatedProcurementRfqsIdItemsAddRoute
   AuthenticatedProcurementRfqsIdItemsEditRoute: typeof AuthenticatedProcurementRfqsIdItemsEditRoute
   AuthenticatedProcurementMaterialRequestIdItemsIndexRoute: typeof AuthenticatedProcurementMaterialRequestIdItemsIndexRoute
@@ -1234,8 +1213,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedProcurementMaterialRequestIdItemsEditRoute,
   AuthenticatedProcurementQuotationsIdItemsAddRoute:
     AuthenticatedProcurementQuotationsIdItemsAddRoute,
-  AuthenticatedProcurementQuotationsIdItemsEditRoute:
-    AuthenticatedProcurementQuotationsIdItemsEditRoute,
   AuthenticatedProcurementRfqsIdItemsAddRoute:
     AuthenticatedProcurementRfqsIdItemsAddRoute,
   AuthenticatedProcurementRfqsIdItemsEditRoute:

@@ -1,4 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table'
+import { ModelsQuotationItem } from 'client'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
@@ -17,7 +18,14 @@ declare module '@tanstack/react-table' {
   }
 }
 
-export const itemsColumns: ColumnDef<any>[] = [
+const formatCurrency = (value?: string | number) => {
+  if (value === undefined || value === null) return '-'
+  const parsed = typeof value === 'string' ? parseFloat(value) : value
+  if (Number.isNaN(parsed)) return '-'
+  return `₹${parsed.toFixed(2)}`
+}
+
+export const itemsColumns: ColumnDef<ModelsQuotationItem>[] = [
   {
     id: 'expander',
     header: () => null,
@@ -131,17 +139,65 @@ export const itemsColumns: ColumnDef<any>[] = [
   },
 
   {
-    accessorKey: 'quantity',
-    id: 'quantity',
+    accessorKey: 'quoted_quantity',
+    id: 'quoted_quantity',
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title='Quantity' />
+      <DataTableColumnHeader column={column} title='Quoted Qty' />
+    ),
+    cell: ({ row }) => {
+      const quantity =
+        row.original.quoted_quantity ?? row.original.rfq_item?.quantity
+      const uom =
+        row.original.unit_of_measure ?? row.original.rfq_item?.unit_of_measure
+      return (
+        <span className='text-muted-foreground'>
+          {quantity ?? '-'} {uom ?? ''}
+        </span>
+      )
+    },
+    meta: { className: 'w-32' },
+    enableSorting: false,
+  },
+  {
+    accessorKey: 'unit_price',
+    id: 'unit_price',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Quoted Price' />
     ),
     cell: ({ row }) => (
       <span className='text-muted-foreground'>
-        {row.original.quantity} {row.original.unit_of_measure}
+        {formatCurrency(row.original.unit_price)}
       </span>
     ),
-    meta: { className: 'w-32' },
+    meta: { className: 'max-w-32' },
+    enableSorting: false,
+  },
+  {
+    accessorKey: 'total_price',
+    id: 'total_price',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Total' />
+    ),
+    cell: ({ row }) => (
+      <span className='text-muted-foreground'>
+        {formatCurrency(row.original.total_price)}
+      </span>
+    ),
+    meta: { className: 'max-w-32' },
+    enableSorting: false,
+  },
+  {
+    accessorKey: 'net_price',
+    id: 'net_price',
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title='Net' />
+    ),
+    cell: ({ row }) => (
+      <span className='text-muted-foreground'>
+        {formatCurrency(row.original.net_price)}
+      </span>
+    ),
+    meta: { className: 'max-w-32' },
     enableSorting: false,
   },
 
@@ -151,14 +207,16 @@ export const itemsColumns: ColumnDef<any>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Target Price' />
     ),
-    cell: ({ row }) => (
-      <span className='text-muted-foreground'>
-        {row.original.target_unit_price &&
-        parseFloat(row.original.target_unit_price) > 0
-          ? `₹${parseFloat(row.original.target_unit_price).toFixed(2)}`
-          : '-'}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const targetPrice = row.original.rfq_item?.target_unit_price
+      return (
+        <span className='text-muted-foreground'>
+          {targetPrice && parseFloat(targetPrice) > 0
+            ? formatCurrency(targetPrice)
+            : '-'}
+        </span>
+      )
+    },
     meta: { className: 'max-w-32' },
     enableSorting: false,
   },
@@ -169,14 +227,16 @@ export const itemsColumns: ColumnDef<any>[] = [
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title='Max Budget' />
     ),
-    cell: ({ row }) => (
-      <span className='text-muted-foreground'>
-        {row.original.max_budget_price &&
-        parseFloat(row.original.max_budget_price) > 0
-          ? `₹${parseFloat(row.original.max_budget_price).toFixed(2)}`
-          : '-'}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const maxBudget = row.original.rfq_item?.max_budget_price
+      return (
+        <span className='text-muted-foreground'>
+          {maxBudget && parseFloat(maxBudget) > 0
+            ? formatCurrency(maxBudget)
+            : '-'}
+        </span>
+      )
+    },
     meta: { className: 'max-w-32' },
     enableSorting: false,
   },

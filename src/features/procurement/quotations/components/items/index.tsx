@@ -1,7 +1,6 @@
-import { z } from 'zod'
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { zServicesCreateRfqItemDto } from 'client/zod.gen'
+import { ModelsQuotationItem } from 'client'
 
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
@@ -12,28 +11,30 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-import { RfqItemsPrimaryButtons } from './components/items-primary-buttons'
+import { QuotationItemsPrimaryButtons } from './components/items-primary-buttons'
 import { ItemsTable } from './components/items-table'
 
-const route = getRouteApi('/_authenticated/procurement/rfqs/$id/items/')
+const route = getRouteApi('/_authenticated/procurement/quotations/$id/items/')
 
-export function RfqItems() {
+export function QuotationItems() {
   const { id } = route.useParams()
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  const { useGetRfqById } = useApi()
+  const { useGetQuotationById } = useApi()
   const {
-    data: rfqData,
+    data: quotationData,
     isLoading,
     isError,
     error,
     refetch,
-  } = useGetRfqById(id ?? '')
+  } = useGetQuotationById(id ?? '')
 
-  const items: z.infer<typeof zServicesCreateRfqItemDto>[] =
-    // @ts-ignore
-    Array.isArray(rfqData?.data.items) ? rfqData?.data.items : []
+  const quotationItems: ModelsQuotationItem[] = Array.isArray(
+    quotationData?.data?.items
+  )
+    ? quotationData?.data?.items
+    : []
 
   return (
     <>
@@ -60,18 +61,25 @@ export function RfqItems() {
             <div className='flex flex-wrap items-end justify-between gap-2'>
               <div>
                 <h2 className='text-2xl font-bold tracking-tight'>
-                  {/* @ts-ignore */}
-                  RFQ Items list for {rfqData?.data?.title ?? ''}
+                  Quotation Items list for{' '}
+                  {quotationData?.data?.quotation_number}
                 </h2>
                 <p className='text-muted-foreground'>
-                  Manage the items for the RFQ here.
+                  Manage the items for the Quotation here.
                 </p>
               </div>
 
               {/* @ts-ignore */}
-              {rfqData?.data?.status === 'DRAFT' && <RfqItemsPrimaryButtons />}
+              {quotationData?.data?.status === 'DRAFT' && (
+                <QuotationItemsPrimaryButtons />
+              )}
             </div>
-            <ItemsTable data={items} search={search} navigate={navigate} />
+
+            <ItemsTable
+              data={quotationItems}
+              search={search}
+              navigate={navigate}
+            />
           </>
         )}
       </Main>
