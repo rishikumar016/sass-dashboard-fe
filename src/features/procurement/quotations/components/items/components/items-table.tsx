@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   flexRender,
   getCoreRowModel,
@@ -9,14 +9,16 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  type ColumnFiltersState,
   type ExpandedState,
+  type PaginationState,
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table'
 import { ModelsQuotationItem } from 'client'
 
 import { cn } from '@/lib/utils'
-import { useTableUrlState, type NavigateFn } from '@/hooks/use-table-url-state'
+import { type NavigateFn } from '@/hooks/use-table-url-state'
 import {
   Table,
   TableBody,
@@ -49,7 +51,7 @@ type DataTableProps = {
   navigate: NavigateFn
 }
 
-export function ItemsTable({ data, search, navigate }: DataTableProps) {
+export function ItemsTable({ data }: DataTableProps) {
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
@@ -57,27 +59,34 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
   const [expanded, setExpanded] = useState<ExpandedState>({})
 
   // Local state management for table (uncomment to use local-only state, not synced with URL)
-  // const [columnFilters, onColumnFiltersChange] = useState<ColumnFiltersState>([])
-  // const [pagination, onPaginationChange] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 })
+  const [columnFilters, onColumnFiltersChange] = useState<ColumnFiltersState>(
+    []
+  )
+  const [pagination, onPaginationChange] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  })
+
+  // TODO: FILL THIS WITH URL STATE ⚠️
 
   // Synced with URL states (keys/defaults mirror users route search schema)
-  const {
-    columnFilters,
-    onColumnFiltersChange,
-    pagination,
-    onPaginationChange,
-    ensurePageInRange,
-  } = useTableUrlState({
-    search,
-    navigate,
-    pagination: { defaultPage: 1, defaultPageSize: 10 },
-    globalFilter: { enabled: false },
-    columnFilters: [
-      { columnId: 'item.name', searchKey: 'name', type: 'string' },
-      { columnId: 'item.is_active', searchKey: 'is_active', type: 'array' },
-      { columnId: 'item.item_type', searchKey: 'item_type', type: 'array' },
-    ],
-  })
+  // const {
+  //   columnFilters,
+  //   onColumnFiltersChange,
+  //   pagination,
+  //   onPaginationChange,
+  //   ensurePageInRange,
+  // } = useTableUrlState({
+  //   search,
+  //   navigate,
+  //   pagination: { defaultPage: 1, defaultPageSize: 10 },
+  //   globalFilter: { enabled: false },
+  //   columnFilters: [
+  //     { columnId: 'item.name', searchKey: 'name', type: 'string' },
+  //     { columnId: 'item.is_active', searchKey: 'is_active', type: 'array' },
+  //     { columnId: 'item.item_type', searchKey: 'item_type', type: 'array' },
+  //   ],
+  // })
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
@@ -107,9 +116,9 @@ export function ItemsTable({ data, search, navigate }: DataTableProps) {
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
 
-  useEffect(() => {
-    ensurePageInRange(table.getPageCount())
-  }, [table, ensurePageInRange])
+  // useEffect(() => {
+  //   ensurePageInRange(table.getPageCount())
+  // }, [table, ensurePageInRange])
 
   return (
     <div
