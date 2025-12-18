@@ -1,6 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router'
 import { useApi } from '@/api'
-import { ModelsQuotationItem } from 'client'
+import { ModelsPurchaseOrderLine } from 'client'
 
 import { ConfigDrawer } from '@/components/config-drawer'
 import { ErrorScreen } from '@/components/error-screen'
@@ -11,29 +11,31 @@ import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
 import { ThemeSwitch } from '@/components/theme-switch'
 
-import { QuotationItemsPrimaryButtons } from './components/items-primary-buttons'
-import { ItemsTable } from './components/items-table'
+import { PurchaseOrderLinesPrimaryButtons } from './components/items-primary-buttons'
+import { PurchaseOrderLinesTable } from './components/items-table'
 
-const route = getRouteApi('/_authenticated/procurement/quotations/$id/items/')
+const route = getRouteApi(
+  '/_authenticated/procurement/purchase-orders/$id/lines/'
+)
 
-export function QuotationItems() {
+export function PurchaseOrderItems() {
   const { id } = route.useParams()
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  const { useGetQuotationById } = useApi()
+  const { useGetPurchaseOrderById } = useApi()
   const {
-    data: quotationData,
+    data: purchaseOrderData,
     isLoading,
     isError,
     error,
     refetch,
-  } = useGetQuotationById(id ?? '')
+  } = useGetPurchaseOrderById(id ?? '')
 
-  const quotationItems: ModelsQuotationItem[] = Array.isArray(
-    quotationData?.data?.items
+  const purchaseOrderLines: ModelsPurchaseOrderLine[] = Array.isArray(
+    purchaseOrderData?.data?.lines
   )
-    ? quotationData?.data?.items
+    ? purchaseOrderData?.data?.lines
     : []
 
   return (
@@ -61,22 +63,22 @@ export function QuotationItems() {
             <div className='flex flex-wrap items-end justify-between gap-2'>
               <div>
                 <h2 className='text-2xl font-bold tracking-tight'>
-                  Quotation Items list for{' '}
-                  {quotationData?.data?.quotation_number}
+                  Purchase Order Lines list for{' '}
+                  {purchaseOrderData?.data?.po_number}
                 </h2>
                 <p className='text-muted-foreground'>
-                  Manage the items for the Quotation here.
+                  Manage the lines for the Purchase Order here.
                 </p>
               </div>
 
               {/* @ts-ignore */}
-              {quotationData?.data?.status === 'DRAFT' && (
-                <QuotationItemsPrimaryButtons />
+              {purchaseOrderData?.data?.status === 'DRAFT' && (
+                <PurchaseOrderLinesPrimaryButtons />
               )}
             </div>
 
-            <ItemsTable
-              data={quotationItems}
+            <PurchaseOrderLinesTable
+              data={purchaseOrderLines}
               search={search}
               navigate={navigate}
             />

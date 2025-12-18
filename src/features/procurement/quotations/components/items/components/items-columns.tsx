@@ -1,5 +1,5 @@
 import { type ColumnDef } from '@tanstack/react-table'
-import { ModelsQuotationItem } from 'client'
+import { ModelsPurchaseOrderLine } from 'client'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
@@ -25,7 +25,7 @@ const formatCurrency = (value?: string | number) => {
   return `₹${parsed.toFixed(2)}`
 }
 
-export const itemsColumns: ColumnDef<ModelsQuotationItem>[] = [
+export const purchaseOrderLinesColumns: ColumnDef<ModelsPurchaseOrderLine>[] = [
   {
     id: 'expander',
     header: () => null,

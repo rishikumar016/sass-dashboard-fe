@@ -167,6 +167,11 @@ export const sidebarData: SidebarData = {
               icon: ClipboardList,
             },
             {
+              title: 'GRNs',
+              url: '/procurement/grns',
+              icon: ClipboardCheck,
+            },
+            {
               title: 'Vendors',
               url: '/procurement/vendors',
               icon: Store,

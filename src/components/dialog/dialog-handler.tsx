@@ -11,9 +11,15 @@ import { ItemsActionDialog } from '@/features/inventory/items/components/items-a
 import { LocationsActionDialog } from '@/features/inventory/locations/components/locations-action-dialog'
 import { ResolveAlertDialog } from '@/features/inventory/reorder/components/resolve-alert-dialog'
 import { HistoryFilterDialog } from '@/features/inventory/stock-global/components/history-filter-dialog'
+import { ApproveGrnsDialog } from '@/features/procurement/grn/components/approve-grns-dialog'
+import { InspectGrnsDialog } from '@/features/procurement/grn/components/inspect-grns-dialog'
+import { RejectGrnsDialog } from '@/features/procurement/grn/components/reject-grns-dialog'
 import { ResolveMaterialStatusDialog } from '@/features/procurement/material-request/components/resolve-material-status-dialog'
 import { IssueQuantityDialog } from '@/features/procurement/material-request/items/components/issue-quantity-dialog'
 import { MaterialRequestItemsFormDialog } from '@/features/procurement/material-request/items/components/material-request-item-dialog'
+import { ApprovePoDialog } from '@/features/procurement/purchase-orders/components/approve-po-dialog'
+import { CancelPoDialog } from '@/features/procurement/purchase-orders/components/cancel-po-dialog'
+import { RejectPoDialog } from '@/features/procurement/purchase-orders/components/reject-po-dialog'
 import { AcceptQuotationsDialog } from '@/features/procurement/quotations/components/accept-quotations-dialog'
 import { RejectQuotationsDialog } from '@/features/procurement/quotations/components/reject-quotations-dialog'
 import { ReviewQuotationsDialog } from '@/features/procurement/quotations/components/review-quotations-dialog'
@@ -51,6 +57,12 @@ export type DialogType =
   | 'acceptQuotations'
   | 'reviewQuotations'
   | 'rejectQuotations'
+  | 'approvePo'
+  | 'rejectPo'
+  | 'cancelPo'
+  | 'inspectGrns'
+  | 'rejectGrns'
+  | 'approveGrns'
 type DialogContentComponents = {
   [type in DialogType]: React.ComponentType<{
     dialogId?: string
@@ -85,6 +97,12 @@ const dialogContentComponents: DialogContentComponents = {
   acceptQuotations: AcceptQuotationsDialog,
   reviewQuotations: ReviewQuotationsDialog,
   rejectQuotations: RejectQuotationsDialog,
+  approvePo: ApprovePoDialog,
+  rejectPo: RejectPoDialog,
+  cancelPo: CancelPoDialog,
+  inspectGrns: InspectGrnsDialog,
+  rejectGrns: RejectGrnsDialog,
+  approveGrns: ApproveGrnsDialog,
 }
 
 export const DialogHandler = () => {

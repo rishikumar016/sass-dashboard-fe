@@ -3,9 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createAuthHooks } from './modules/auth'
 import { createCategoriesHooks } from './modules/categories'
 import { createDepartmentHooks } from './modules/department'
+import { createGrnHooks } from './modules/grn'
 import { createItemsHooks } from './modules/items'
 import { createLocationsHooks } from './modules/locations'
 import { createProcurementHooks } from './modules/procurement'
+import { createPurchaseOrdersHooks } from './modules/purchase-orders'
 import { createQuotationsHooks } from './modules/quotations'
 import { createReorderHooks } from './modules/reorder'
 import { createRfqsHooks } from './modules/rfqs'
@@ -27,6 +29,8 @@ export function useApi() {
     ...createProcurementHooks(queryClient),
     ...createRfqsHooks(queryClient),
     ...createQuotationsHooks(),
+    ...createPurchaseOrdersHooks(),
+    ...createGrnHooks(),
   }
 }
 

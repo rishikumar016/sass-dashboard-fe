@@ -3,9 +3,11 @@ import { Box } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 
-const route = getRouteApi('/_authenticated/procurement/quotations/$id/items/')
+const route = getRouteApi(
+  '/_authenticated/procurement/purchase-orders/$id/lines/'
+)
 
-export function QuotationItemsPrimaryButtons() {
+export function PurchaseOrderLinesPrimaryButtons() {
   const { id } = route.useParams()
 
   console.log(id)
@@ -13,11 +15,11 @@ export function QuotationItemsPrimaryButtons() {
   return (
     <div className='flex gap-2'>
       <Link
-        to='/procurement/quotations/$id/items/add'
+        to='/procurement/purchase-orders/$id/lines/add'
         params={{ id: id ?? '' }}
       >
         <Button className='space-x-1'>
-          <span>Add Item</span>
+          <span>Add Line</span>
           <Box size={18} />
         </Button>
       </Link>

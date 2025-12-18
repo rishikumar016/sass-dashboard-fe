@@ -80,3 +80,25 @@ export function formatDateForInput(dateString: string | undefined): string {
     return ''
   }
 }
+
+/**
+ * Converts a date string (YYYY-MM-DD or ISO format) to ISO timestamp format (RFC3339)
+ * for API requests
+ * @param dateString - Date string in YYYY-MM-DD or ISO format
+ * @returns ISO timestamp string or empty string if invalid/undefined
+ *
+ * @example
+ * formatDateForApi("2025-12-18") // returns "2025-12-18T00:00:00.000Z"
+ * formatDateForApi("2025-12-18T00:00:00Z") // returns "2025-12-18T00:00:00.000Z"
+ */
+export function formatDateForApi(dateString: string | undefined): string {
+  if (!dateString) return ''
+  try {
+    const date = new Date(dateString)
+    // Check if date is valid
+    if (isNaN(date.getTime())) return ''
+    return date.toISOString()
+  } catch {
+    return ''
+  }
+}

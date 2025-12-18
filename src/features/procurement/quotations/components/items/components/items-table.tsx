@@ -15,7 +15,7 @@ import {
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table'
-import { ModelsQuotationItem } from 'client'
+import { ModelsPurchaseOrderLine } from 'client'
 
 import { cn } from '@/lib/utils'
 import { type NavigateFn } from '@/hooks/use-table-url-state'
@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/table'
 import { DataTablePagination, DataTableToolbar } from '@/components/data-table'
 
-import { itemsColumns as columns } from './items-columns'
+import { purchaseOrderLinesColumns as columns } from './items-columns'
 
 const formatCurrency = (value?: string | number) => {
   if (value === undefined || value === null) return '-'
@@ -46,12 +46,12 @@ const formatPercentage = (value?: string | number) => {
 }
 
 type DataTableProps = {
-  data: ModelsQuotationItem[]
+  data: ModelsPurchaseOrderLine[]
   search: Record<string, unknown>
   navigate: NavigateFn
 }
 
-export function ItemsTable({ data }: DataTableProps) {
+export function PurchaseOrderLinesTable({ data }: DataTableProps) {
   // Local UI-only states
   const [rowSelection, setRowSelection] = useState({})
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
